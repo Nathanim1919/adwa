@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Assets } from '../core/Assets.js';
 import { rng, fbm, smooth, noise } from '../core/noise.js';
 import { pathMask, HALF } from './Terrain.js';
-import { PLACES, TUKULS, HIDMOS } from './layout.js';
+import { PLACES, TUKULS, HIDMOS, WORLD } from './layout.js';
 
 import { wind, WIND_GLSL } from './Wind.js';
 export { wind };
@@ -135,11 +135,11 @@ export async function plantWorld(scene, terrain, col, q) {
   const succ = new THREE.MeshStandardMaterial({ color: 0x5f7338, roughness: .6 });
   const add = (parts, mats, list, tex, shadow = true) => { if (!list.length) return; const mk = (g, m, d) => scatterMesh(scene, g, m, list, { shadow, depth: d }); mk(parts.wood, mats[0]); mk(parts.leaf, mats[1], tex && depth(tex)); };
   const at = (x, z, s, a, sy = s) => new THREE.Matrix4().compose(new THREE.Vector3(x, terrain.height(x, z) - .05, z), new THREE.Quaternion().setFromAxisAngle(UP, a), new THREE.Vector3(s, sy, s));
-  const r = rng(2024), D = q.leaf, clear = (x, z, m) => { if (pathMask(x, z) > .05 || Math.hypot(x, z) < 13 + m) return false; for (const t of TUKULS) if (Math.hypot(x - t.x, z - t.z) < t.r + 2.2 + m) return false; for (const t of HIDMOS) if (Math.hypot(x - t.x, z - t.z) < t.w * .6 + 2 + m) return false; return !col.blocked(x, z, .5 + m) && Math.hypot(x - PLACES.meadow.x, z - PLACES.meadow.z) > 13 && Math.hypot(x - PLACES.ridge.x, z - PLACES.ridge.z) > 18 && Math.hypot(x - PLACES.church.x, z - PLACES.church.z) > 13; };
-  const scatter = (n, R0, R1, m, rad, fn) => { const o = []; for (let k = 0; k < n * 12 && o.length < n; k++) { const a = r() * 6.28, d = R0 + Math.pow(r(), .75) * (R1 - R0), x = Math.cos(a) * d, z = Math.sin(a) * d; if (Math.abs(x) > HALF - 8 || Math.abs(z) > HALF - 8 || terrain.normal(x, z).y < .82 || !clear(x, z, m) || (z < -115 && Math.abs(x - 24) < 70)) continue; const s = fn(); o.push(at(x, z, s, r() * 6.28, s * (.9 + r() * .2))); if (rad) col.circle(x, z, rad * s); } return o; };
+  const r = rng(2024), D = q.leaf, clear = (x, z, m) => { if (pathMask(x, z) > .05 || (WORLD === 'home' && Math.hypot(x, z) < 13 + m)) return false; for (const t of TUKULS) if (Math.hypot(x - t.x, z - t.z) < t.r + 2.2 + m) return false; for (const t of HIDMOS) if (Math.hypot(x - t.x, z - t.z) < t.w * .6 + 2 + m) return false; return !col.blocked(x, z, .5 + m) && Math.hypot(x - PLACES.meadow.x, z - PLACES.meadow.z) > 13 && Math.hypot(x - PLACES.ridge.x, z - PLACES.ridge.z) > 18 && Math.hypot(x - PLACES.church.x, z - PLACES.church.z) > 13; };
+  const scatter = (n, R0, R1, m, rad, fn) => { const o = []; for (let k = 0; k < n * 12 && o.length < n; k++) { const a = r() * 6.28, d = R0 + Math.pow(r(), .75) * (R1 - R0), x = Math.cos(a) * d, z = Math.sin(a) * d; if (Math.abs(x) > HALF - 8 || Math.abs(z) > HALF - 8 || terrain.normal(x, z).y < .82 || !clear(x, z, m) || (WORLD === 'home' ? z < -115 && Math.abs(x - 24) < 70 : rad && z < 100 && Math.abs(x) < 40)) continue; const s = fn(); o.push(at(x, z, s, r() * 6.28, s * (.9 + r() * .2))); if (rad) col.circle(x, z, rad * s); } return o; };
   const aM = leafMaterial(aT, 0xe8dc9c, .5), wM = leafMaterial(oT, 0xc6d08a, .35), oM = leafMaterial(oT, 0xb9c28e, .4), jM = leafMaterial(oT, 0x7f9560, .3);
   for (const s of [1, 2, 3]) add(makeTree('acacia', s * 31, D), [bark, aM], scatter(26, 24, 255, 0, .32, () => .8 + r() * .65), aT);
-  const big = [[PLACES.meadow.x - 9, PLACES.meadow.z + 6, 1.15], [-9.5, -9.5, .95], [48, -8, 1]]; for (const [x, z, s] of big) col.circle(x, z, .8 * s); add(makeTree('warka', 77, D), [bark, wM], big.map(([x, z, s], i) => at(x, z, s, i * 2)), oT);
+  const big = WORLD === 'home' ? [[PLACES.meadow.x - 9, PLACES.meadow.z + 6, 1.15], [-9.5, -9.5, .95], [48, -8, 1]] : [[PLACES.meadow.x - 13, PLACES.meadow.z + 8, 1.15], [34, 160, 1]]; for (const [x, z, s] of big) col.circle(x, z, .8 * s); add(makeTree('warka', 77, D), [bark, wM], big.map(([x, z, s], i) => at(x, z, s, i * 2)), oT);
   add(makeTree('olive', 13, D), [bark, oM], scatter(95, 18, 262, 0, .3, () => .75 + r() * .7), oT); add(euphorbia(5), [bark, succ], scatter(34, 22, 230, 0, .35, () => .7 + r() * .6));
   const jun = []; for (let i = 0; i < 26; i++) { const a = i / 26 * 6.28 + r() * .15, d = 14.5 + r() * 9, x = PLACES.church.x + Math.cos(a) * d, z = PLACES.church.z + Math.sin(a) * d; if (pathMask(x, z) > .1 || col.blocked(x, z, .6)) continue; const s = .85 + r() * .6; jun.push(at(x, z, s, r() * 6)); col.circle(x, z, .35 * s); } add(juniper(8), [bark, jM], jun, oT);
 

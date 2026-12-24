@@ -14,6 +14,8 @@ export const LOOKS = {
   woman: { skin: ['skin_woman', [1.50, 1.88, 1.90]], tunic: { color: 0xf1e8d5, border: [0x9a2018, 0xc99a2e, 0x24603a], borderWidth: .024, dirt: .2 }, turban: { color: 0x8a2c20, dirt: 0 }, sash: { color: 0xa6331f, scale: 14 }, netela: { color: 0xf8f2e4, border: [0x9a2018, 0xc99a2e, 0x24603a], borderWidth: .035, dirt: .08 }, hair: [0x120d0a, 0] },
   fighter: { skin: ['skin_old', [1.14, 1.50, 1.86]], tunic: { color: 0xd8c39a, dirt: .8 }, trousers: { color: 0xcdb78c, dirt: 1 }, sash: { color: 0x6e3a22, scale: 14 }, netela: { color: 0xe6d8b8, border: [0x7d1c17, 0xb58a2e, 0x24452f], borderWidth: .022, dirt: .6 }, turban: { color: 0xeadfc4, dirt: .15 }, beard: [0x120d0a, .10] },
   guard: { skin: ['skin_old', [.94, 1.22, 1.50]], tunic: { color: 0xb9a57c, dirt: .8 }, trousers: { color: 0xc2ad84, dirt: 1 }, sash: { color: 0x7a2a1c, scale: 14 }, netela: { color: 0xdccba6, border: [0x24452f, 0xb58a2e, 0x24452f], borderWidth: .02, dirt: .7 }, hair: [0x15100d, .05], beard: [0x15100d, .05] },
+  soldato: { skin: ['skin_recruit', [.98, .84, .74]], tunic: { color: 0xcdb784, dirt: .45, scale: 14 }, trousers: { color: 0xc0aa78, dirt: .8, scale: 14 }, boots: 0x2a1a10, sash: { color: 0x3a2413, scale: 20 }, hair: [0x21150d, 0], beard: [0x24170e, 0], brows: 0x23160d },
+  capitano: { skin: ['skin_italian', [.88, .73, .62]], tunic: { color: 0xd9c798, dirt: .25, scale: 14 }, trousers: { color: 0xcbb888, dirt: .5, scale: 14 }, boots: 0x1c110a, sash: { color: 0x2f5fa0, scale: 16 }, hair: [0x1a110b, .08], beard: [0x1e140d, .12], brows: 0x1c120b },
   kid: { skin: ['skin_young', [1.60, 1.72, 1.80]], tunic: { color: 0xe8dcc2, dirt: .55 }, trousers: { color: 0xcfbf9c, dirt: .8 }, sash: { color: 0x7d2f1f, scale: 14 }, netela: { color: 0xf3ead8, border: JANO, borderWidth: .026, dirt: .3 }, hair: [0x17110d, 0] },
   girl: { skin: ['skin_young', [1.72, 1.84, 1.95]], tunic: { color: 0xf1e8d5, border: [0x9a2018, 0xc99a2e, 0x24603a], borderWidth: .024, dirt: .35 }, trousers: { color: 0xd8c9aa, dirt: .5 }, turban: { color: 0xb78a2e, dirt: 0 }, sash: { color: 0x2f5a3c, scale: 14 }, netela: { color: 0xf8f2e4, border: [0x9a2018, 0xc99a2e, 0x24603a], borderWidth: .028, dirt: .15 }, hair: [0x120d0a, 0] },
 };
@@ -38,13 +40,13 @@ async function prototype(kind) {
     const root = g.scene, meta = root.userData, look = LOOKS[kind];
     const make = {
       skin: () => M.skinMaterial(...look.skin), tunic: () => M.clothMaterial(look.tunic), trousers: () => M.clothMaterial(look.trousers), sash: () => M.clothMaterial(look.sash), netela: () => M.clothMaterial(look.netela), turban: () => M.clothMaterial(look.turban),
-      fur: () => M.furMaterial(), belt: () => M.leatherMaterial(), eyes: () => M.eyeMaterial(), teeth: () => M.teethMaterial(), hair: () => M.hairMaterial(look.hair[0], .0021, look.hair[1]), beard: () => M.hairMaterial(look.beard[0], .0017, look.beard[1]),
-      brows: () => M.browMaterial('brows', kind === 'elder' ? 0x8a7f74 : 0x1a120d), lashes: () => M.browMaterial('lashes', 0x0c0806),
+      fur: () => M.furMaterial(), belt: () => M.leatherMaterial(), boots: () => { const m = M.leatherMaterial(); m.color.set(look.boots); return m; }, brass: () => new THREE.MeshStandardMaterial({ color: 0xb98d3a, metalness: .85, roughness: .38 }), eyes: () => M.eyeMaterial(), teeth: () => M.teethMaterial(), hair: () => M.hairMaterial(look.hair[0], .0021, look.hair[1]), beard: () => M.hairMaterial(look.beard[0], look.boots ? .0010 : .0017, look.beard[1]),
+      brows: () => M.browMaterial('brows', kind === 'elder' ? 0x8a7f74 : look.brows || 0x1a120d), lashes: () => M.browMaterial('lashes', 0x0c0806),
     };
     root.traverse((o) => {
       if (!o.isMesh) return; const part = o.name;
       if (part === 'hair') shells(o, kind === 'kid' ? 7 : kind === 'girl' ? 4 : 12); if (part === 'beard') shells(o, 10);
-      o.material = make[part](); o.castShadow = ['skin', 'tunic', 'turban', 'fur', 'trousers'].includes(part); o.receiveShadow = true; o.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, meta.height * .5, 0), meta.height * 1.1);
+      o.material = make[part](); o.castShadow = ['skin', 'tunic', 'turban', 'fur', 'trousers', 'boots'].includes(part); o.receiveShadow = true; o.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, meta.height * .5, 0), meta.height * 1.1);
       if (part === 'lashes' || part === 'brows') o.renderOrder = 2;
     });
     const clips = {};

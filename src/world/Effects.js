@@ -1,4 +1,5 @@
 import { wind, gustAt } from './Wind.js';
+import { WORLD } from './layout.js';
 import * as THREE from 'three';
 import { rng } from '../core/noise.js';
 
@@ -24,7 +25,7 @@ export class Ambience {
   constructor(scene, fx, fire, terrain) {
     this.fx = fx; this.fire = fire; this.t = 0; this.acc = 0; this.light = new THREE.PointLight(0xff8a3a, 5, 6, 2); this.light.position.copy(fire).add(new THREE.Vector3(0, .5, 0)); scene.add(this.light); this.terrain = terrain;
     const wing = new THREE.BufferGeometry(); wing.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, .5, 0, 0, -.45, 1.3, 0, .05, 0, 0, .5, -1.3, 0, .05, 0, 0, -.45, 0, 0, -.3, .22, 0, -.85, -.22, 0, -.85], 3)); this.birds = []; const bm = new THREE.MeshBasicMaterial({ color: 0x2a1c12, side: THREE.DoubleSide }); for (let i = 0; i < 7; i++) { const b = new THREE.Mesh(wing.clone(), bm); b.userData = { r: 28 + i * 9, h: 34 + i * 5, s: .10 + i * .012, o: i * 1.7 }; scene.add(b); this.birds.push(b); }
-    this.hens = []; const r = rng(3), cols = [0x6b3216, 0xe6dccb, 0x2a1a12, 0x9a5a28]; for (let i = 0; i < 9; i++) { const h = hen(cols[i % 4]); const x = -3 + r() * 9 + (i > 5 ? 14 : 0), z = 7 + r() * 5; h.position.set(x, terrain.height(x, z), z); h.userData = { hx: x, hz: z, w: 0, t: r() * 4, a: r() * 6, v: 0 }; scene.add(h); this.hens.push(h); }
+    this.hens = []; if (WORLD !== 'home') return; const r = rng(3), cols = [0x6b3216, 0xe6dccb, 0x2a1a12, 0x9a5a28]; for (let i = 0; i < 9; i++) { const h = hen(cols[i % 4]); const x = -3 + r() * 9 + (i > 5 ? 14 : 0), z = 7 + r() * 5; h.position.set(x, terrain.height(x, z), z); h.userData = { hx: x, hz: z, w: 0, t: r() * 4, a: r() * 6, v: 0 }; scene.add(h); this.hens.push(h); }
   }
   update(dt, cam, who) {
     this.t += dt; this.acc += dt; const f = this.fire; this.light.intensity = 4 + Math.sin(this.t * 13) * .8 + Math.sin(this.t * 7.7) * .8;

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { rng } from '../core/noise.js';
-import { PLACES } from './layout.js';
+import { PLACES, WORLD } from './layout.js';
 import { Flag } from './Flag.js';
 import { Character, LOOKS } from '../characters/Character.js';
 
@@ -83,8 +83,16 @@ export class Host {
   }
   start() { this.on = true; this.onStart?.(); this.groups.forEach((g) => g.lods.forEach((l) => { l.m.visible = true; })); this.flags.forEach((f) => { f.visible = true; }); }
   spot(o, x) { const R = PLACES.ridge, X = R.x + 95 - x, bend = Math.sin(x * .025 + o.col) * 7; return [X, R.z - 42 - o.col * 10 + o.l * 2.6 + bend]; }
+  /** At Amba Alagi the regiments climb both flanks toward `front`, then hold the ground they have won. */
+  slot(o) { if (o.slot) return o.slot; const s = o.col % 2 ? 1 : -1, lane = 24 + (o.col > 1 ? 15 : 0) + Math.abs(o.l) * 7; return (o.slot = { x: s * lane + (o.ph ?? .5) * 5, back: (1 - o.x / 190) * 78, z: 176 - (o.x / 190) * 50, step: 0 }); }
+  charge(dt, cam, camera) {
+    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), U = new THREE.Vector3(0, 1, 0), S = new THREE.Vector3(), P = new THREE.Vector3(), F = new THREE.Frustum(), B = new THREE.Sphere(new THREE.Vector3(), 1.6), front = this.front ?? 120; camera.updateMatrixWorld(); F.setFromProjectionMatrix(M.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    const go = (o, k) => { const s = this.slot(o), goal = Math.max(front, front + s.back - 8), d = s.z - goal; if (d > .3) { const v = Math.min(3.1 * (o.s || 1), .6 + d) * dt; s.z -= v; s.step += v; } s.X = s.x + Math.sin(s.z * .05 + k) * 2.4; return s; };
+    for (const g of this.groups) { const k = [0, 0]; for (const o of g.people) { const s = go(o, o.ph * 6); P.set(s.X, this.terrain.height(s.X, s.z), s.z); B.center.copy(P); B.center.y += 1; if (!F.intersectsSphere(B)) continue; const q = P.distanceTo(cam) < 34 && k[0] < g.lods[0].count ? 0 : 1, L = g.lods[q], i = k[q]++; Q.setFromAxisAngle(U, Math.PI + Math.sin(o.ph * 40) * .25); L.m.setMatrixAt(i, M.compose(P, Q, S.setScalar(o.s))); L.ph.setXY(i, o.ph + s.step * .70 / this.dur, o.skin); L.tone.setXYZ(i, ...o.tone); } g.lods.forEach((L, i) => { L.m.count = k[i]; L.m.instanceMatrix.needsUpdate = L.ph.needsUpdate = L.tone.needsUpdate = true; }); }
+    this.banner.tick(dt); this.flags.forEach((f, i) => { const o = f.userData; o.ph ??= i / 9; const s = go(o, i); f.position.set(s.X, this.terrain.height(s.X, s.z), s.z); f.rotation.set(-.10, 0, Math.sin(this.t * 1.3 + i) * .04); });
+  }
   update(dt, cam, camera) {
-    if (!this.on) return; this.t += dt; if (cam.z > -40) return;
+    if (!this.on) return; this.t += dt; if (WORLD === 'home' ? cam.z > -40 : false) return; if (WORLD === 'alagi') return this.charge(dt, cam, camera);
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), U = new THREE.Vector3(0, 1, 0), S = new THREE.Vector3(), P = new THREE.Vector3(), F = new THREE.Frustum(), B = new THREE.Sphere(new THREE.Vector3(), 1.6); camera.updateMatrixWorld(); F.setFromProjectionMatrix(M.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     for (const g of this.groups) {
       const k = [0, 0]; for (const o of g.people) {

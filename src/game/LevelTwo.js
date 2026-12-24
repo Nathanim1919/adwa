@@ -36,7 +36,7 @@ export class LevelTwo {
   }
 
   /** Desta carries the lion flag on a tall pole beside his shoulder. */
-  standard(n) { const g = this.g; if (n.flag) return; const f = n.flag = g.host.banner.copy(g.scene, 3.7); n.idle = 'idle'; g.bearers.push(() => { const s = n.ch.height * .19, h = n.ch.bones.hand_r.getWorldPosition(V()); f.visible = !n.hidden && n.ch.root.visible; f.position.set(n.pos.x - Math.cos(n.yaw) * s + (h.x - n.pos.x) * .25, n.pos.y + .02 + Math.min(.12, n.speed * .06), n.pos.z + Math.sin(n.yaw) * s + (h.z - n.pos.z) * .25); }); }
+  standard(n) { const g = this.g; if (n.flag) return; const f = n.flag = g.host.banner.copy(g.scene, 3.7); n.idle = 'idle'; g.bearers.push(() => { if (n.flag !== f) return; if (n.fallen) { f.rotation.x += (1.38 - f.rotation.x) * .035; return; } const s = n.ch.height * .19, h = n.ch.bones.hand_r.getWorldPosition(V()); f.visible = !n.hidden && n.ch.root.visible; f.position.set(n.pos.x - Math.cos(n.yaw) * s + (h.x - n.pos.x) * .25, n.pos.y + .02 + Math.min(.12, n.speed * .06), n.pos.z + Math.sin(n.yaw) * s + (h.z - n.pos.z) * .25); }); }
 
   /** Eritrean askari in Italian service made up much of the colonial army of 1895. */
   async patrol() {
@@ -77,6 +77,6 @@ export class LevelTwo {
       ['me', 'Then that is where we are going.', { mood: { browDown: .6 } }],
     ], { stay: true });
     ui.endSay(); p.tail.mesh.visible = p.weapon.visible = true; g.talking = true; p.control = false; g.rig.play({ from: this.y(p.pos.x + 4, p.pos.z + 2.5, 1.8), to: this.y(p.pos.x + 9, p.pos.z + 5, 4.5), lookFrom: this.y(p.pos.x - 6, p.pos.z - 2, 2.5), lookTo: V(p.pos.x - 60, 14, p.pos.z - 60), time: 12, fov: 48 }); await g.wait(2.5);
-    ui.card('ወደ አምባ አላጌ', 'To Amba Alagi', 'You have reached the end of what is built so far. Level Two continues at the mountain.', [['Keep exploring', () => { g.finished = false; g.talking = false; ui.hideCard(); ui.cine(false); g.rig.end(1.5); p.control = true; g.input.capture(); ui.objective('Free roam', 'Ride or walk the valley beside the marching army. Koster is yours.'); }], ['Return to title', () => location.reload()]]); g.input.release(); g.finished = true;
+    ui.card('ወደ አምባ አላጌ', 'To Amba Alagi', 'Level Two is complete. The army turns toward the mountain where the Italians are waiting.', [['Level Three: Amba Alagi', () => g.goLevel(5)], ['Keep exploring', () => { g.finished = false; g.talking = false; ui.hideCard(); ui.cine(false); g.rig.end(1.5); p.control = true; g.input.capture(); ui.objective('Free roam', 'Ride or walk the valley beside the marching army. Koster is yours.'); }], ['Return to title', () => location.reload()]]); g.input.release(); g.finished = true;
   }
 }

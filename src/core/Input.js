@@ -1,4 +1,4 @@
-const KEYS = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', ShiftLeft: 'run', ShiftRight: 'run', Space: 'jump', KeyE: 'interact', Enter: 'interact', KeyQ: 'dodge', KeyC: 'crouch', KeyH: 'call', KeyF: 'heavy', KeyR: 'fury', KeyJ: 'attack', KeyK: 'block', Tab: 'lock' };
+const KEYS = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', ShiftLeft: 'run', ShiftRight: 'run', Space: 'jump', KeyE: 'interact', Enter: 'interact', KeyQ: 'dodge', KeyC: 'crouch', KeyH: 'call', KeyF: 'heavy', KeyV: 'kick', KeyG: 'throw', KeyR: 'fury', KeyJ: 'attack', KeyK: 'block', Tab: 'lock' };
 /** Unifies keyboard + mouse, gamepad and touch into one set of named actions. */
 export class Input {
   constructor(canvas) {
@@ -22,7 +22,7 @@ export class Input {
   }
   poll(dt) {
     const g = navigator.getGamepads?.().find?.((p) => p?.connected && p.mapping === 'standard'); this.padMove = null; if (!g || !this.enabled) return; const dz = (v) => (Math.abs(v) < .16 ? 0 : v); this.padMove = { x: dz(g.axes[0]), y: dz(g.axes[1]) }; this.lookX += dz(g.axes[2]) * dt * 2.9; this.lookY += dz(g.axes[3]) * dt * 2.2;
-    [['jump', 0], ['dodge', 1], ['attack', 2], ['heavy', 3], ['fury', 4], ['block', 6], ['run', 7], ['interact', 12], ['crouch', 10], ['lock', 11]].forEach(([a, i]) => { const d = g.buttons[i]?.pressed; if (d && !this.pad[a]) this.down(a); if (!d && this.pad[a]) this.held.delete(a); this.pad[a] = d; });
+    [['jump', 0], ['dodge', 1], ['attack', 2], ['heavy', 3], ['fury', 4], ['block', 6], ['kick', 5], ['throw', 13], ['run', 7], ['interact', 12], ['crouch', 10], ['lock', 11]].forEach(([a, i]) => { const d = g.buttons[i]?.pressed; if (d && !this.pad[a]) this.down(a); if (!d && this.pad[a]) this.held.delete(a); this.pad[a] = d; });
   }
   get move() { let x = this.stick.x + (this.is('right') ? 1 : 0) - (this.is('left') ? 1 : 0), y = this.stick.y + (this.is('down') ? 1 : 0) - (this.is('up') ? 1 : 0); if (this.padMove) { x += this.padMove.x; y += this.padMove.y; } const l = Math.hypot(x, y); return l > 1 ? { x: x / l, y: y / l, l: 1 } : { x, y, l }; }
   get running() { return this.is('run') || (this.touch && Math.hypot(this.stick.x, this.stick.y) > .97); }

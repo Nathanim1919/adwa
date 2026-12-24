@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Assets } from '../core/Assets.js';
 import { fbm, noise, ridge, smooth, lerp } from '../core/noise.js';
-import { PATHS, PLACES, TUKULS, HIDMOS } from './layout.js';
+import { PATHS, PLACES, TUKULS, HIDMOS, WORLD } from './layout.js';
 
 export const SIZE = 560, CELLS = 280, STEP = SIZE / CELLS, HALF = SIZE / 2;
 
@@ -10,14 +10,22 @@ function segDist(x, z, a, b) { const dx = b[0] - a[0], dz = b[1] - a[1], t = Mat
 export function pathMask(x, z) {
   let m = 0; const wob = (noise(x * .35, z * .35) - .5) * 1.4;
   for (const { w, p } of PATHS) for (let i = 1; i < p.length; i++) { const d = segDist(x, z, p[i - 1], p[i]) + wob; if (d < w * 2) m = Math.max(m, 1 - smooth(w * .55, w * 1.7, d)); }
-  m = Math.max(m, 1 - smooth(7.5, 12, Math.hypot(x, z) + wob), 1 - smooth(6.5, 9.5, Math.hypot(x - PLACES.training.x, z - PLACES.training.z) + wob));
+  m = Math.max(m, WORLD === 'home' ? 1 - smooth(7.5, 12, Math.hypot(x, z) + wob) : 0, 1 - smooth(6.5, 9.5, Math.hypot(x - PLACES.training.x, z - PLACES.training.z) + wob));
   for (const t of TUKULS) m = Math.max(m, .85 * (1 - smooth(t.r + .4, t.r + 2.4, Math.hypot(x - t.x, z - t.z) + wob)));
   for (const t of HIDMOS) m = Math.max(m, .85 * (1 - smooth(t.w * .55, t.w * .55 + 2.4, Math.hypot(x - t.x, z - t.z) + wob)));
   return m;
 }
 const flat = (x, z, p, r0, r1) => 1 - smooth(r0, r1, Math.hypot(x - p.x, z - p.z));
 
+/** Amba Alagi, much reduced: three terraces climbing to a saddle beneath the cliffs of the summit. */
+function alagiHeight(x, z) {
+  const up = (a, b) => smooth(a, b, z), side = Math.abs(x - 9 * Math.sin(z * .021)), flatT = Math.max(flat(x, z, { x: 0, z: 14 }, 20, 42), flat(x, z, { x: 0, z: -57 }, 18, 40), flat(x, z, { x: 0, z: -108 }, 14, 30), flat(x, z, PLACES.training, 10, 24), flat(x, z, PLACES.meadow, 16, 40), flat(x, z, PLACES.church, 13, 30), flat(x, z, { x: 40, z: 175 }, 12, 26));
+  let h = 2 + 14 * up(90, 32) + 18 * up(4, -40) + 17 * up(-66, -100); h += ((fbm(x * .03 + 9, z * .03, 4) - .48) * 9 + (fbm(x * .11, z * .11, 2) - .45) * 1.8) * (1 - flatT * .9) * smooth(1, 12, side);
+  const wall = smooth(48, 118, side + (fbm(x * .02, z * .02 + 4, 3) - .5) * 40) * smooth(150, 70, z); h += wall * (26 + ridge(x * .012 + 4, z * .012, 4) * 62); h += smooth(110, 235, Math.hypot(x, z - 150)) * smooth(60, 150, z) * ridge(x * .010, z * .010, 4) * 34;
+  const cliff = smooth(-124, -138, z + (noise(x * .06, 2) - .5) * 14); h += cliff * (46 + noise(x * .05, z * .05) * 16) + smooth(-138, -190, z) * 26 * cliff; return h;
+}
 function rawHeight(x, z) {
+  if (WORLD === 'alagi') { const e = HALF - Math.max(Math.abs(x), Math.abs(z)); return lerp(-9, alagiHeight(x, z), smooth(0, 62, e + (noise(x * .03, z * .03) - .5) * 22 * smooth(0, 20, e))); }
   const d = Math.hypot(x, z);
   let h = (fbm(x * .011 + 5, z * .011 + 3, 5) - .47) * 26 + (fbm(x * .05, z * .05, 3) - .45) * 2.6;
   const hills = smooth(120, 270, d) * (ridge(x * .0085 + 2, z * .0085 + 8, 4) * 46); h += hills * (z < -110 && Math.abs(x - 20) < 150 ? .12 : 1);

@@ -9,6 +9,7 @@ export const MOVES = {
   finisher: { clip: 'atkC', speed: 1.45, start: .08, hit: [.28, .42], reach: 1.95, arc: 100, dmg: 18, lunge: 4.2, end: .72, knock: 1, big: 1 },
   heavy: { clip: 'heavy', speed: 1.15, hit: [.22, .36], reach: 1.95, arc: 70, dmg: 22, lunge: 3.4, end: .70, knock: 1, breaks: 1, big: 1 },
   dash: { clip: 'dash', speed: 1.25, start: .08, hit: [.16, .32], reach: 2.0, arc: 70, dmg: 18, lunge: 9, end: .62, knock: 1, big: 1 },
+  jab: { clip: 'jab', speed: 1.1, hit: [.25, .6], reach: 1.35, arc: 60, dmg: 4, lunge: 2 },
   bash: { clip: 'shieldBash', speed: 1.3, hit: [.08, .30], reach: 1.5, arc: 80, dmg: 6, lunge: 4, end: .7, stagger: 1.2 },
 };
 /** Shared body for player and NPCs: position, facing, health, strikes and reactions. */
@@ -49,8 +50,11 @@ export class Npc extends Body {
   walkTo(x, z, { run = false, stop = .35 } = {}) { this.dest = { x, z, run, stop }; return new Promise((r) => { this.arrive?.(); this.arrive = r; }); }
   async follow(pts, o) { this.walking = true; for (const [x, z] of pts) await this.walkTo(x, z, { ...o, stop: .8 }); this.walking = false; }
   spar(foe, on = true) { this.foe = on ? foe : null; this.hp = this.maxHp; this.out = false; this.ai = { t: .4 + Math.random() * .5, mode: 'circle', dir: Math.random() < .5 ? 1 : -1 }; if (!on) { this.free(); this.ch.release(.3); this.ch.play(this.idle); } }
+  /** In a battle a soldier faces whoever threatens him most, and no more than a few crowd one man. */
+  retarget() { const g = this.game, p = g.player, c = (b) => g.foes.reduce((n, f) => n + (f !== this && !f.out && f.foe === b ? 1 : 0), 0); let best = p, s = p.out ? 1e9 : this.distTo(p) * .8 + c(p) * 5; for (const a of g.allies) if (!a.out && !a.hidden) { const v = this.distTo(a) + c(a) * 6; if (v < s) { s = v; best = a; } } if (best !== this.foe) { this.release(); this.hush?.(); this.foe = best; } }
   update(dt) {
-    if (this.riding) return; if (this.ally && this.state === 'free') { let b = null, bd = 1e9; for (const f of this.game.foes) { const d = this.distTo(f); if (!f.out && d < bd) { bd = d; b = f; } } if (b !== this.foe) { this.foe = b; this.ai = { t: .3, mode: 'circle', dir: 1 }; } }
+    if (this.riding) return; if (!this.ally && this.foe && !this.out && this.state === 'free' && this.game.allies.length && !this.duelist && (this.reT = (this.reT ?? Math.random() * 2) - dt) < 0) { this.reT = 2 + Math.random() * 2; this.retarget(); }
+    if (this.ally && this.state === 'free') { let b = null, bd = 1e9; for (const f of this.game.foes) { const d = this.distTo(f); if (!f.out && d < bd) { bd = d; b = f; } } if (b !== this.foe) { this.hush?.(); if (!b) { this.gunMode = 'port'; } this.foe = b; this.ai = { t: .3, mode: 'circle', dir: 1 }; } }
     this.collider.x = this.pos.x; this.collider.z = this.pos.z; const far = this.pos.distanceTo(this.game.camera.position); this.ch.root.visible = !this.hidden && (far < 95 || !!this.dest); this.ch.setDetail(far < 20); if (this.foe && !this.out) this.fight(dt); else if (this.dest) this.travel(dt); else { this.vel.multiplyScalar(Math.exp(-dt * 9)); if (!this.busy && !this.out) this.ch.play(this.idle, .35); }
     if (this.stunT > 0 && (this.stunT -= dt) <= 0 && this.state === 'stun') { this.free(); this.ch.release(.25); }
     const p = this.game.player; this.ch.look = !this.foe && !this.dest && p && this.distTo(p) < 5 && !this.noLook ? p.ch.bones.Head.getWorldPosition(new THREE.Vector3()) : null;
@@ -58,15 +62,15 @@ export class Npc extends Body {
   }
   travel(dt) { const d = this.dest, dx = d.x - this.pos.x, dz = d.z - this.pos.z, l = Math.hypot(dx, dz); if (l < d.stop) { this.dest = null; const a = this.arrive; this.arrive = null; a?.(); return; } const v = d.run ? this.pace || 4.7 : 1.45; this.turnTo(Math.atan2(dx, dz), dt * 6); this.vel.set(Math.sin(this.yaw) * v, 0, Math.cos(this.yaw) * v); this.ch.play(d.run ? 'jog' : 'walk', .25, d.run ? .98 * 1.43 / this.ch.height * v / 4.7 : 1.5 * 1.43 / this.ch.height); }
   fight(dt) {
-    const f = this.foe, a = this.ai, d = this.distTo(f); this.focusFoe = f; if (this.state === 'attack') { if (this.ch.actionTime < (this.move?.hit[0] || 0) * .8) this.face(f.pos, dt * 7); this.updateStrike(dt, [f]); return; } if (this.state !== 'free') return;
-    this.face(f.pos, dt * 8); a.t -= dt; if (this.guardT > 0) this.guardT -= dt; const token = this.ally ? null : this.game.attackToken; let fx = 0, sx = 0;
-    if (a.mode === 'circle') { fx = d > 3.1 ? 1 : d < 2.1 ? -.8 : 0; sx = a.dir * .7; if (a.t <= 0 && (!token || token === this || token.out) && !f.out) { a.mode = 'close'; a.t = 2.2; if (!this.ally) this.game.attackToken = this; } else if (a.t <= 0) { a.t = .5 + Math.random(); a.dir *= -1; } }
-    else if (a.mode === 'close') { fx = 1.5; if (d < 1.65) { a.mode = 'wind'; a.t = .34 / this.tempo; this.game.telegraph(this); } else if (a.t <= 0) { if (d > 3 && this.skill > .6) { this.strike('dash'); a.mode = 'rest'; a.t = 1; } else { a.mode = 'circle'; a.t = 1; this.release(); } } }
-    else if (a.mode === 'wind') { if (a.t <= 0) { const r = Math.random(); this.strike(r < .22 * this.skill * 2 ? 'heavy' : 'slash1'); if (Math.random() < this.skill) this.buffer = 'attack'; a.mode = 'rest'; a.t = 1.1 + (1 - this.skill); } }
+    const f = this.foe, a = this.ai, d = this.distTo(f); this.focusFoe = f; if (this.state === 'attack' && this.move) { if (this.ch.actionTime < (this.move?.hit[0] || 0) * .8) this.face(f.pos, dt * 7); this.updateStrike(dt, [f]); return; } if (this.state !== 'free') return;
+    this.face(f.pos, dt * 8); a.t -= dt; if (this.guardT > 0) this.guardT -= dt; const atPlayer = f === this.game.player, token = this.ally || !atPlayer ? null : this.game.attackToken; let fx = 0, sx = 0;
+    if (a.mode === 'circle') { fx = d > 3.1 ? 1 : d < 2.1 ? -.8 : 0; sx = a.dir * .7; if (a.t <= 0 && (!token || token === this || token.out) && !f.out) { a.mode = 'close'; a.t = 2.2; if (!this.ally && atPlayer) this.game.attackToken = this; } else if (a.t <= 0) { a.t = .5 + Math.random(); a.dir *= -1; } }
+    else if (a.mode === 'close') { fx = 1.5; if (d < 1.65) { a.mode = 'wind'; a.t = .34 / this.tempo; if (atPlayer) this.game.telegraph(this); } else if (a.t <= 0) { if (d > 3 && this.skill > .6 && !this.fists) { this.strike('dash'); a.mode = 'rest'; a.t = 1; } else { a.mode = 'circle'; a.t = 1; this.release(); } } }
+    else if (a.mode === 'wind') { if (a.t <= 0) { const r = Math.random(); this.strike(this.fists ? 'jab' : r < .22 * this.skill * 2 ? 'heavy' : 'slash1'); if (Math.random() < this.skill) this.buffer = 'attack'; a.mode = 'rest'; a.t = 1.1 + (1 - this.skill); } }
     else { fx = d < 2.3 ? -.6 : 0; sx = a.dir * .4; if (a.t <= 0) { a.mode = 'circle'; a.t = (.4 + Math.random() * 1.2) / (.6 + this.skill); a.dir = Math.random() < .5 ? 1 : -1; this.release(); } }
     const s = 1.7, fw = [Math.sin(this.yaw), Math.cos(this.yaw)]; const vx = (fw[0] * fx + fw[1] * sx) * s, vz = (fw[1] * fx - fw[0] * sx) * s; this.vel.x += (vx - this.vel.x) * Math.min(1, dt * 8); this.vel.z += (vz - this.vel.z) * Math.min(1, dt * 8); this.ch.play(this.guardT > 0 ? 'shieldIdle' : this.speed > .5 ? 'walk' : 'swordIdle', .22, fx < 0 ? -1.3 : 1.5);
   }
   release() { if (this.game.attackToken === this) this.game.attackToken = null; }
   /** Decide whether this fighter reads and guards an incoming strike. */
-  guards(m) { if (m.breaks) return false; if ((this.chain || 0) >= 4 - this.skill * 1.6 && m.name !== 'fury') { this.chain = 0; this.ai.mode = 'close'; this.ai.t = .8; this.game.attackToken = this; return true; } if (this.state !== 'free') return false; return Math.random() < this.skill * .55; }
+  guards(m) { if (m.breaks || m.shot || this.fists || !this.ai) return false; if ((this.chain || 0) >= 4 - this.skill * 1.6 && m.name !== 'fury') { this.chain = 0; this.ai.mode = 'close'; this.ai.t = .8; if (!this.ally && this.foe === this.game.player) this.game.attackToken = this; return true; } if (this.state !== 'free') return false; return Math.random() < this.skill * .55; }
 }

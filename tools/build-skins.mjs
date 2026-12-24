@@ -3,7 +3,7 @@
 import path from 'node:path';
 import sharp from 'sharp';
 const [, , SRC, OUT] = process.argv, S = 2048;
-for (const [from, to] of [['young_darkskinned_male', 'skin_young'], ['old_darkskinned_male', 'skin_old'], ['young_darkskinned_female', 'skin_woman']]) {
+for (const [from, to] of [['young_darkskinned_male', 'skin_young'], ['old_darkskinned_male', 'skin_old'], ['young_darkskinned_female', 'skin_woman'], ['young_lightskinned_male', 'skin_recruit'], ['middleage_lightskinned_male', 'skin_italian']]) {
   const src = path.join(SRC, 'mhsys', from + '_diffuse.png'), file = (n) => path.join(OUT, 'textures', n + '.webp');
   // torso and hips are always clothed: replace that area with plain skin tone
   const { data: t } = await sharp(src).removeAlpha().extract({ left: 400, top: 600, width: 720, height: 240 }).resize(1, 1, { kernel: 'cubic' }).raw().toBuffer({ resolveWithObject: true });

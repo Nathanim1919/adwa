@@ -48,3 +48,9 @@ nav { margin-top:26px; display:flex; flex-direction:column; align-items:flex-sta
 @media (max-width:640px) { .touch #hint { left:16px; right:16px; bottom:262px; } }
 #card.solid { background:var(--ink); }
 #menu .lede.small { font-size:18px; opacity:1; color:var(--gold); margin-top:6px; }
+
+#spears { display:block; font-size:17px; opacity:.9; }
+.pads { height:290px; } .pads [data-a=kick]{right:4px;bottom:172px} .pads [data-a=throw]{right:222px;bottom:78px;display:none;border-color:var(--gold)} .hasspear .pads [data-a=throw]{display:block} .pads [data-a=call]{right:0;bottom:240px}
+@media (max-height:420px) { .pads [data-a=call]{right:222px;bottom:150px} }
+/* Phones held sideways: the whole title menu, every level included, fits without scrolling. */
+@media (max-height:520px) { #menu .panel:has(h1) { width:min(640px,92vw); padding:10px 0; } #menu .panel:has(h1) h1 { font-size:44px; line-height:1; margin:0; } #menu .panel:has(h1) .ge { font-size:20px; } #menu .panel:has(h1) .tib { margin:6px 0; } #menu .panel:has(h1) .lede { font-size:16px; line-height:1.3; margin:4px 0; } #menu .panel:has(h1) nav { display:grid; grid-template-columns:1fr 1fr; gap:0 20px; margin-top:8px; } #menu .panel:has(h1) nav button { font-size:19px; min-height:44px; padding:6px 0; text-align:left; } }

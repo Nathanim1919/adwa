@@ -254,6 +254,19 @@ function build(name, cfg) {
     tr = clip(clip(tr, (p) => hem + .11 * k - p[1]), (p) => (Math.abs(p[0]) > Math.abs(sh.x) * 1.25 && p[1] > hipY - .1 * k ? -1 : p[1] - end));
     emit('trousers', tr, { uvOf: clothUV });
   }
+  // laced boots with tall leather gaiters: the smoothed leg, so no toes show through
+  const bootTop = cfg.boots ? cfg.boots(knee, J.foot_l.y) : -1;
+  if (cfg.boots) {
+    let b = inflate((p) => (.012 + .010 * (1 - smooth(p[1], 0, .10 * k))) * k, 7, .009 * k); const n = normalsOf(b.pos, b.faces);
+    b.pos = b.pos.map((p, i) => vadd(p, n[i], (p[1] > J.foot_l.y + .05 * k ? .0016 * Math.sin(p[1] * 150 / k) : 0) * k)); b = clip(b, (p) => (Math.abs(p[0]) > Math.abs(sh.x) * 1.25 ? -1 : bootTop - p[1]), () => 1);
+    b.pos = b.pos.map((p) => [p[0], Math.max(p[1], .002), p[2]]); emit('boots', b, { uvOf: clothUV });
+  }
+  // a row of brass buttons down the front of a uniform coat
+  if (cfg.buttons) {
+    const o = { pos: [], w: [], faces: [] }, ball = new THREE.SphereGeometry(.0082 * k, 8, 6), bp = ball.attributes.position, bi = ball.index.array;
+    for (let q = 0; q < cfg.buttons; q++) { const y = lerp(waist + .075 * k, J.neck_01.y - .055 * k, q / (cfg.buttons - 1)); let best = -1, bd = 1e9; tunicTop.pos.forEach((p, i) => { if (p[2] < 0 || Math.abs(p[0]) > .03 * k) return; const d = Math.abs(p[1] - y) + Math.abs(p[0]) * .6 - p[2] * .25; if (d < bd) { bd = d; best = i; } }); const c = tunicTop.pos[best], b = o.pos.length; for (let i = 0; i < bp.count; i++) { o.pos.push([bp.getX(i), y + bp.getY(i), c[2] + .003 * k + bp.getZ(i) * .6]); o.w.push(tunicTop.w[best]); } for (let i = 0; i < bi.length; i += 3) o.faces.push([b + bi[i], b + bi[i + 1], b + bi[i + 2]]); }
+    emit('brass', o);
+  }
   // waist sash (mequenet)
   {
     const m = inflate((p) => .03 * k, 8, .024 * k), h = .042 * k * (cfg.sash || 1);
@@ -326,7 +339,7 @@ function build(name, cfg) {
 
   /* ---------- body: drop faces hidden under the cloth ---------- */
   const body = extract('body', P), bmap = []; { const seen = new Map(); for (const f of base.groups.body) for (const [i] of f) if (!seen.has(i)) { seen.set(i, 1); bmap.push(i); } }
-  const hide = body.pos.map((p, i) => { const w = body.w[i], limb = isArm(w); if (limb > .5) return armT(p) < sleeve - .06 * k; if ((w[BI.Head] || 0) + (w[BI.neck_01] || 0) > .3) return false; if (p[1] > waist) return neckF(p) > .035 * k; const e = cfg.trousers ? cfg.trousers(knee, J.foot_l.y) + .05 * k : hem + .12 * k; return p[1] > e && p[1] < waist + .1 && Math.abs(p[0]) < Math.abs(sh.x) * 1.15; });
+  const hide = body.pos.map((p, i) => { const w = body.w[i], limb = isArm(w); if (cfg.boots && p[1] < bootTop - .04 * k) return true; if (limb > .5) return armT(p) < sleeve - .06 * k; if ((w[BI.Head] || 0) + (w[BI.neck_01] || 0) > .3) return false; if (p[1] > waist) return neckF(p) > .035 * k; const e = cfg.trousers ? cfg.trousers(knee, J.foot_l.y) + .05 * k : hem + .12 * k; return p[1] > e && p[1] < waist + .1 && Math.abs(p[0]) < Math.abs(sh.x) * 1.15; });
   const keep = [], uv = []; body.faces.forEach((f, i) => { if (!f.every((q) => hide[q])) { keep.push(f); uv.push(base.groups.body[i].map(([, t]) => base.vt[t])); } });
   const bn = normalsOf(body.pos, body.faces), dm = {}; for (const e in D) dm[e] = bmap.map((i) => D[e][i]);
   emit('skin', { pos: body.pos, w: body.w, faces: keep }, { uv, morphs: dm, normals: bn });
@@ -339,8 +352,8 @@ function build(name, cfg) {
   if (cfg.hair) { const h = clip(head, (p) => hairF(p) + .004); emit('hair', h, { uvOf: (p) => [smooth(hairF(p), -.004, .024), lerp(cfg.hair[1], cfg.hair[0], smooth(hairF(p), .0, .055))] }); }
   if (cfg.beard) {
     let mouthY = 0, n = 0, mz = 0; for (const f of base.groups['helper-upper-teeth']) for (const [i] of f) { mouthY += P[i][1]; mz = Math.max(mz, P[i][2]); n++; } mouthY = mouthY / n - .004;
-    const F = (p) => { const x = Math.abs(p[0]) / hs, y = (p[1] - mouthY) / hs, z = (p[2] - eye.z) / hs; if (z < -.095) return -.01; const lip = Math.hypot(x / .029, (y + .001) / .0135) - 1; const line = .004 + smooth(x, .024, .066) * (cfg.stubble ? .006 : .024); const jaw = Math.min(line - y, y + .078, lip * .013, z + .095); const mous = Math.min(.0185 - y, y + .004, .034 - x, lip * .013 + .001); return Math.max(jaw, mous); };
-    const b = clip(head, F); emit('beard', b, { uvOf: (p) => [smooth(F(p), -.002, .020), cfg.beard * (.5 + .5 * smooth(mouthY - p[1], -.02, .03))] });
+    const F = (p) => { const x = Math.abs(p[0]) / hs, y = (p[1] - mouthY) / hs, z = (p[2] - eye.z) / hs; if (z < -.095) return -.01; const lip = Math.hypot(x / .029, (y + .001) / .0135) - 1; const line = .004 + smooth(x, .024, .066) * (cfg.stubble ? .006 : .024); const jaw = Math.min(line - y, y + .078, lip * .013, z + .095); const mous = Math.min(.0185 - y, y + .004, .034 - x, lip * .013 + .001); if (cfg.moustache) return Math.min(.0200 - y - .10 * Math.max(0, x - .018), y + .003 - .25 * Math.max(0, x - .024), .044 - x, lip * .013 + .0015); return Math.max(jaw, mous); };
+    const b = clip(head, F); emit('beard', b, { uvOf: (p) => [smooth(F(p), -.002, cfg.moustache ? .0045 : .020), cfg.beard * (.5 + .5 * smooth(mouthY - p[1], -.02, .03))] });
   }
 
   /* eyes, teeth, brows, lashes */
@@ -381,6 +394,9 @@ const CAST = {
   // the soldiers: farmers and herders who answered the drum, each with a face of his own
   fighter: { targets: { ...race('male-young', .42), ...scale(race('male-old', .5), .22), 'universal-male-young-averagemuscle-minweight': .35, 'universal-male-young-maxmuscle-averageweight': .35, ...face(1.15), 'nose-hump-incr': .6, 'chin-triangle': .45 }, scale: 1.0, sleeve: .50, hem: (kn, k) => kn - .01 * k, flare: .12, trousers: (kn, an) => lerp(kn, an, .6), drape: 'wrap', turban: 'wrap', beard: .022, belt: true },
   guard: { targets: { ...race('male-young', .72), ...scale(race('male-old', .7), .12), 'universal-male-young-maxmuscle-averageweight': .5, ...face(.6), 'head-fat-decr': .5, 'nose-hump-incr': .15 }, scale: 1.01, sleeve: .34, hem: (kn, k) => kn + .01 * k, flare: .11, trousers: (kn, an) => lerp(kn, an, .45), drape: 'sash', hair: [.050, .014], beard: .010, stubble: true, belt: true },
+  // the Italians: Mediterranean faces, closed collars, laced boots
+  soldato: { targets: { ...race('male-young', .04), 'universal-male-young-averagemuscle-averageweight': .3, 'universal-male-young-maxmuscle-averageweight': .3, 'nose-hump-incr': .45, 'nose-width1-decr': .3, 'chin-triangle': .15, 'l-cheek-bones-incr': .2, 'r-cheek-bones-incr': .2 }, scale: .985, sleeve: .535, neck: .80, hem: (kn, k) => kn + .17 * k, flare: .05, trousers: (kn, an) => lerp(kn, an, .5), boots: (kn, an) => lerp(kn, an, .22), buttons: 6, hair: [.010, .005], beard: .010, moustache: true, belt: true, sash: .62 },
+  capitano: { targets: { ...race('male-young', .02), ...scale(race('male-old', .02), .34), 'universal-male-young-maxmuscle-averageweight': .3, 'nose-hump-incr': .85, 'nose-width1-decr': .4, 'nose-width2-decr': .2, 'chin-triangle': .35, 'l-cheek-bones-incr': .5, 'r-cheek-bones-incr': .5 }, scale: 1.02, sleeve: .54, neck: .80, hem: (kn, k) => kn + .15 * k, flare: .05, trousers: (kn, an) => lerp(kn, an, .4), boots: (kn, an) => lerp(kn, an, .06), buttons: 7, hair: [.010, .005], beard: .014, moustache: true, sash: 1.15 },
   // younger children: before puberty one body serves both, so dress and headscarf tell them apart
   kid: { targets: { ...race('male-child', .52), 'universal-male-child-averagemuscle-minweight': .35, ...face(.6), 'l-eye-scale-incr': .6, 'r-eye-scale-incr': .6 }, scale: .86, sleeve: .22, hem: (kn, k) => kn - .02 * k, flare: .11, trousers: (kn, an) => lerp(kn, an, .1), drape: 'sash', hair: [.032, .009] },
   girl: { targets: { ...race('male-child', .5), 'universal-male-child-averagemuscle-minweight': .35, ...face(.8), 'l-eye-scale-incr': .75, 'r-eye-scale-incr': .75 }, scale: .84, sleeve: .34, hem: (kn, k) => kn - .26 * k, flare: .17, drape: 'sash', turban: true, hair: [.012, .006] },
@@ -395,7 +411,7 @@ const CLIPS = {
   crouchIdle: [1, 'Crouch_Idle_Loop'], crouchWalk: [1, 'Crouch_Fwd_Loop'], jumpStart: [1, 'Jump_Start'], jumpLoop: [1, 'Jump_Loop'], jumpLand: [1, 'Jump_Land'],
   roll: [1, 'Roll'], hitChest: [1, 'Hit_Chest'], hitHead: [1, 'Hit_Head'], fall: [1, 'Death01'], interact: [1, 'Interact'], swordIdle: [1, 'Sword_Idle'], sit: [1, 'Sitting_Idle_Loop'], sitTalk: [1, 'Sitting_Talking_Loop'], kneel: [1, 'Fixing_Kneeling'], cheer: [1, 'Dance_Loop'], kick: [2, 'Melee_Hook'],
   atkA: [2, 'Sword_Regular_A'], atkARec: [2, 'Sword_Regular_A_Rec'], atkB: [2, 'Sword_Regular_B'], atkBRec: [2, 'Sword_Regular_B_Rec'], atkC: [2, 'Sword_Regular_C'], heavy: [1, 'Sword_Attack'], dash: [2, 'Sword_Dash_RM'], block: [2, 'Sword_Block'],
-  shieldIdle: [2, 'Idle_Shield_Loop'], shieldHit: [2, 'Idle_Shield_Break'], shieldBash: [2, 'Shield_OneShot'], knockback: [2, 'Hit_Knockback'], getUp: [2, 'LayToIdle'], armsFolded: [2, 'Idle_FoldArms_Loop'], call: [2, 'Idle_Rail_Call'], yes: [2, 'Yes'], carryWalk: [2, 'Walk_Carry_Loop'], chop: [2, 'TreeChopping_Loop'], harvest: [2, 'Farm_Harvest'], throw: [2, 'OverhandThrow'],
+  shieldIdle: [2, 'Idle_Shield_Loop'], shieldHit: [2, 'Idle_Shield_Break'], shieldBash: [2, 'Shield_OneShot'], knockback: [2, 'Hit_Knockback'], getUp: [2, 'LayToIdle'], armsFolded: [2, 'Idle_FoldArms_Loop'], call: [2, 'Idle_Rail_Call'], yes: [2, 'Yes'], carryWalk: [2, 'Walk_Carry_Loop'], chop: [2, 'TreeChopping_Loop'], harvest: [2, 'Farm_Harvest'], throw: [2, 'OverhandThrow'], jab: [1, 'Punch_Jab'], cross: [1, 'Punch_Cross'], slideIn: [2, 'Slide_Start'], slide: [2, 'Slide_Loop'], slideOut: [2, 'Slide_Exit'], shieldRush: [2, 'Shield_Dash_RM'], push: [1, 'Push_Loop'], torch: [1, 'Idle_Torch_Loop'],
 };
 {
   const doc = new Document(), buf = doc.createBuffer(), scene = doc.createScene('anims'), nodes = {};
@@ -413,6 +429,16 @@ const CLIPS = {
     const a = doc.createAnimation(n), tA = A('SCALAR', times);
     const add = (b, pth, arr, t) => { const s = doc.createAnimationSampler().setInput(tA).setOutput(A(t, arr)); a.addSampler(s).addChannel(doc.createAnimationChannel().setTargetNode(nodes[b]).setTargetPath(pth).setSampler(s)); };
     for (const b of BONES) add(b, 'rotation', rot[b], 'VEC4'); add('pelvis', 'translation', pel, 'VEC3'); // hip-height units
+  }
+  /* a front kick made from the guard stance: chamber the knee, drive the heel, draw back */
+  {
+    const N = 22, dur = .72, times = Float32Array.from({ length: N }, (_, i) => i / (N - 1) * dur), an = A1.g.animations.find((a) => a.name === 'Sword_Idle'), W = sampler(A1, an)(0), id = (b) => A1.idx[UAL1[b]], hip = T1(id('pelvis')).p.y;
+    const K = [[0, 0, 0, 0], [.24, -98, 106, 8], [.40, -96, 6, 20], [.50, -92, 10, 19], [.68, -70, 96, 8], [1, 0, 0, 0]], at = (t, c) => { let i = 1; while (i < K.length - 1 && K[i][0] < t) i++; const a = K[i - 1], b = K[i], u = smooth(t, a[0], b[0]); return lerp(a[c], b[c], u) * Math.PI / 180; };
+    const rot = Object.fromEntries(BONES.map((b) => [b, new Float32Array(N * 4)])), pel = new Float32Array(N * 3), X = V(1, 0, 0), base0 = {}; for (const b of BONES) base0[b] = W(id(b)).q.clone().multiply(T1(id(b)).q.clone().invert().multiply(REST[b].q));
+    for (let i = 0; i < N; i++) { const t = i / (N - 1), th = at(t, 1), kn = at(t, 2), ln = at(t, 3), w = {}; const amt = Math.min(1, Math.abs(th) / 1.2);
+      for (const [b, p] of HIER) { let q = base0[b].clone(); const up = /^(spine|neck|Head|clavicle|upperarm|lowerarm|hand|thumb|index|middle|ring|pinky)/.test(b); if (up) q.premultiply(new THREE.Quaternion().setFromAxisAngle(X, -ln * (/^spine_01/.test(b) ? .6 : 1))); if (b === 'thigh_r') q = REST[b].q.clone().slerp(q, 1 - amt).premultiply(new THREE.Quaternion().setFromAxisAngle(X, th)); if (/^(calf|foot|ball)_r/.test(b)) q = REST[b].q.clone().slerp(q, 1 - amt).premultiply(new THREE.Quaternion().setFromAxisAngle(X, th + kn + (b === 'calf_r' ? 0 : -.25 * amt))); w[b] = q; const l = p ? w[p].clone().invert().multiply(q) : q.clone(); l.normalize(); rot[b].set(l.toArray(), i * 4); }
+      const P = W(id('pelvis')).p.clone().multiplyScalar(1 / hip); P.z += .05 * amt; pel.set(P.toArray(), i * 3); }
+    const a = doc.createAnimation('frontKick'), tA = A('SCALAR', times), add = (b, pth, arr, t) => { const s = doc.createAnimationSampler().setInput(tA).setOutput(A(t, arr)); a.addSampler(s).addChannel(doc.createAnimationChannel().setTargetNode(nodes[b]).setTargetPath(pth).setSampler(s)); }; for (const b of BONES) add(b, 'rotation', rot[b], 'VEC4'); add('pelvis', 'translation', pel, 'VEC3');
   }
   await io.write(path.join(OUT, 'anims.glb'), doc);
 }

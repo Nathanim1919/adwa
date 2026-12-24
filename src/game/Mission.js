@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { PLACES } from '../world/layout.js';
 import { hold, shotel } from '../characters/gear.js';
 import { LevelTwo } from './LevelTwo.js';
+import { LevelThree } from './LevelThree.js';
+import { LevelFour } from './LevelFour.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const NEIGHBOURS = [
@@ -47,7 +49,7 @@ export class Mission {
       /* a bystander is speaking: Belay and the first speaker step out of the lens */ sp.ch.talking = true; if (o.clip) sp.ch.once(o.clip, { fade: .3, out: .4 }); else if (!sp.sitY && sp.isNpc && !o.still) sp.ch.play('talk', .4); g.ui.onTyped = () => { sp.ch.talking = false; }; await g.ui.say(who === 'me' ? 'Belay' : sp.name, who === 'me' ? 'በላይ' : sp.title, text); sp.ch.talking = false; if (sp.isNpc) sp.ch.play(sp.idle, .4); n++;
     } npc.hidden = false; p.ch.root.visible = true; if (!stay) this.endTalk();
   }
-  endTalk() { const g = this.g; g.ui.endSay(); g.ui.cine(false); g.rig.end(1); g.player.control = true; g.talking = false; g.player.weapon.visible = g.player.tail.mesh.visible = true; g.player.ch.setMood({ browUp: .3, smile: .25 }); g.audio.ui(); }
+  endTalk() { const g = this.g; g.ui.endSay(); g.ui.cine(false); g.rig.end(1); g.player.control = true; g.talking = false; g.player.weapon.visible = g.player.tail.mesh.visible = true; g.player.ch.setMood(g.player.baseMood || { browUp: .3, smile: .25 }); g.audio.ui(); }
   /** Set the current goal and wait for a condition. */
   async goal(title, text, target, done) { const g = this.g; g.ui.objective(title, text); g.audio.objective(); g.setMarker(target); await g.until(done); g.setMarker(null); }
   /** Story conversations start when Belay walks up, so nobody can miss one; E works too. */
@@ -56,6 +58,8 @@ export class Mission {
   async run(from = 0) {
     if (from > 0) this.g.rig.end(.1); // chapter links skip the opening shot, so release the title camera here
     if (from === 4) { this.arm(); return new LevelTwo(this.g, this).run(); }
+    if (from === 5) { this.arm(); return new LevelThree(this.g, this).run(); }
+    if (from === 6) return new LevelFour(this.g, this).run();
     const g = this.g, { elder, mother, gebre, alemu, tariku, kebede } = g.cast, p = g.player, M = PLACES.meadow, T = PLACES.training, ui = g.ui, y = (x, z, h) => V(x, g.terrain.height(x, z) + h, z);
     if (from > 1) { g.children.hush(); g.setMood(1); g.audio.mode = 'war'; gebre.pos.set(T.x + 2.5, 0, T.z + 1); p.pos.set(T.x + 6, g.terrain.height(T.x + 6, T.z + 3), T.z + 3); p.control = true; }
     if (from < 1) {
