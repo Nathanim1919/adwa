@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# reference pictures: not used by the game, rights unknown
+adwaImages/

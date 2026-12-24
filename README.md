@@ -1,0 +1,55 @@
+# ADWA (አድዋ)
+
+A playable prototype of a third-person historical action-adventure, set in the Ethiopian highlands in September 1895, months before the Battle of Adwa. You are Belay, a village boy with a herder's staff. It runs in the browser on PC and mobile, built with Three.js.
+
+## Run it
+
+```bash
+npm ci --ignore-scripts
+npm run dev        # http://localhost:5173, also reachable from a phone on the same network
+npm run build      # static site in dist/
+```
+
+## Controls
+
+| Action | PC | Touch |
+| --- | --- | --- |
+| Move / run | WASD / Shift | Left stick / push it all the way |
+| Camera | Mouse | Drag on the right side |
+| Jump, crouch | Space, C | Jump, Crouch |
+| Ride or get down | E beside your horse | Ride, Get off |
+| Horse: stay or come | H | Horse |
+| On horseback | Shift gallop, Space leap, C walk | Stick fully, Jump, Crouch |
+| Talk, continue (story conversations start when you walk up) | E or click | Talk, tap |
+| Strike (three in a row ends in a finisher) | Left click | Strike |
+| Heavy blow, breaks a guard | F | Heavy |
+| Guard; raise it as the blow lands to parry | Right click | Guard |
+| Roll | Q | Roll |
+| Rushing strike / leaping slam | Shift + click / Space, click | Run or jump, then Strike |
+| Lion's Fury, when the gold bar is full | R | Fury |
+
+## Story
+
+A short prologue, your mother on the meadow, your grandfather by the fire, Gebre in the training yard, the messenger's news, the trial, the gift of the sword, then the northern ridge. Level Two starts on the march north: walk with Gebre and drive off a colonial patrol together. For testing, `?chapter=1` starts at the training yard, `2` at the trial, `3` before the ridge and `4` at Level Two.
+
+Graphics quality is in Settings, or `?q=low|medium|high|ultra`. Resolution drops automatically when frames are slow.
+
+## Code
+
+- `src/core`: assets, input, renderer and post-processing, synthesised audio
+- `src/world`: terrain, sky, plants, village, collision, the marching army. `layout.js` holds the map
+- `src/characters`: loading, materials, hair, faces, weapons and clothing
+- `src/game`: camera, `Fighter.js` (moves and opponent AI), `Player.js`, `Mission.js` (story), `UI.js`
+- `tools`: rebuild `public/assets` from raw downloads, which are not in this folder
+- `dev/characters.html`: character viewer, for example `/dev/characters.html?k=boy&a=talk`
+
+## Historical notes
+
+- Belay is a fictional boy, named in honour of Belay Zeleke, who led resistance to the Italian occupation of 1936 to 1941. The game is set a generation before him.
+- The people and the village are fictional. Gebre having fought at Dogali is invented backstory.
+- The messenger's words paraphrase Menelik II's mobilisation proclamation of September 1895. They are not a quotation.
+- The flag with the crowned Lion of Judah, over the village and carried by the army, follows a picture of the imperial flag dated 1935. In 1895 the colours usually flew as three separate pennants, so this is a symbolic choice. `tools/build-flag.py` makes its texture.
+- Belay's horse is named after Abba Koster, the horse-name of Belay Zeleke. The horse, its coat and saddlery are original work, sculpted by `tools/build-horse.mjs`; the saddlery is inspired by Ethiopian tack and has not been checked by a historian.
+- `tools/build-skins.mjs` prepares the skins and `tools/build-characters.mjs` the people, including the soldiers.
+- The grandfather's stories name real events: Dogali (1887), Gundet and Gura (1875 and 1876) and the stelae of Aksum. The children play ganna, a traditional stick-and-ball game linked with Ethiopian Christmas.
+- Landscape, plants and the boy's clothes and hair rest on general knowledge and the images in `adwaImages/`, not on a specific source. Have someone who knows the region and period review them.

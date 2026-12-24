@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf8"><title>ADWA character viewer</title><style>body{margin:0;background:#888}</style>
+<script type="module">
+import * as THREE from 'three';
+import { Assets } from '../src/core/Assets.js';
+import { Character } from '../src/characters/Character.js';
+const q = new URLSearchParams(location.search), kinds = (q.get('k') || 'boy,warrior,youth,elder,woman').split(','), clip = q.get('a') || 'idle', at = +(q.get('t') || 0), cam = (q.get('c') || '0,1.2,5,1').split(',').map(Number);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; document.body.append(r.domElement);
+const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, .05, 50); c.position.set(cam[0], cam[1], cam[2]); c.lookAt(cam[4] || 0, cam[3], 0);
+const h = await Assets.hdr(); h.mapping = THREE.EquirectangularReflectionMapping; s.environment = h; s.environmentIntensity = .5; s.background = new THREE.Color(0x9a8a70);
+const l = new THREE.DirectionalLight(0xffe2b8, 3.4); l.position.set(3, 4, 4); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); Object.assign(l.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 }); l.shadow.bias = -.0004; l.shadow.normalBias = .02; s.add(l);
+const g = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshStandardMaterial({ color: 0x8a6a45 })); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; s.add(g);
+document.title = r.getContext().getParameter(r.getContext().getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL); console.log(document.title); let i = 0; const cs = []; for (const k of kinds) { const a = await Character.create(k); a.root.position.x = (i++ - (kinds.length - 1) / 2) * 1.1; a.root.rotation.y = +(q.get('r') || 0); s.add(a.root); a.play(clip); a.setMood(JSON.parse(q.get('m') || '{}')); a.update(at); cs.push(a); }
+for (let n = 0; n < 30; n++) cs.forEach((a) => { a.blinkT = 2; a.updateFace(.05); });
+await new Promise((f) => setTimeout(f, 800)); r.render(s, c); console.log('tris', r.info.render.triangles); window.ready = true;
+</script>

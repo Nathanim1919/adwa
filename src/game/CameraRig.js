@@ -1,0 +1,24 @@
+import * as THREE from 'three';
+const V = THREE.Vector3, ease = (t) => t * t * (3 - 2 * t);
+/** Third-person orbit camera with collision, combat framing, shake, and a small cinematic director. */
+export class CameraRig {
+  constructor(cam, terrain, col) { Object.assign(this, { cam, terrain, col }); this.yaw = 0; this.pitch = .16; this.dist = 3.5; this.cur = 3.5; this.focus = new V(); this.shakeP = 0; this.shot = null; this.idle = 0; this.fov = 52; this.blend = 1; this.fp = new V(); this.fq = new THREE.Quaternion(); this.t = 0; }
+  snap(p) { this.focus.copy(p); }
+  shake(a) { this.shakeP = Math.max(this.shakeP, a); }
+  /** Play a shot: {from,to,lookFrom,lookTo,time,fov}. Stays on the last frame until the next shot or end(). */
+  play(s) { this.shot = { t: 0, time: 1, ...s, to: s.to || s.from, lookTo: s.lookTo || s.lookFrom }; if (this.waiter) this.waiter(); return new Promise((r) => { this.waiter = r; }); }
+  end(time = 1) { if (!this.shot) return; this.fp.copy(this.cam.position); this.fq.copy(this.cam.quaternion); this.ffov = this.cam.fov; this.shot = null; this.blend = 0; this.bt = time; this.waiter?.(); this.waiter = null; }
+  clear(p) { const y = this.terrain.height(p.x, p.z); return p.y > y + .18 && !this.col.blocked(p.x, p.z, .16, p.y); }
+  update(dt, player, input) {
+    this.t += dt; const c = this.cam;
+    if (this.shot) { const s = this.shot; s.t += dt; const u = ease(Math.min(1, s.t / s.time)); c.position.lerpVectors(s.from, s.to, u); const l = new V().lerpVectors(s.lookFrom, s.lookTo, u); c.position.x += Math.sin(this.t * .7) * .012; c.position.y += Math.sin(this.t * .9 + 1) * .010; c.position.y = Math.max(c.position.y, this.terrain.height(c.position.x, c.position.z) + .25); c.lookAt(l); this.setFov(s.fov || 42, 1); if (s.t >= s.time && this.waiter) { const w = this.waiter; this.waiter = null; w(); } this.shakeIt(dt); return; }
+    const moved = Math.abs(input.lookX) + Math.abs(input.lookY); this.yaw -= input.lookX * input.sens; this.pitch = Math.max(-.62, Math.min(1.15, this.pitch + input.lookY * input.sens)); this.idle = moved > .0005 ? 0 : this.idle + dt;
+    const sp = player.speed, tgt = player.target; if (tgt) { const a = Math.atan2(player.pos.x - tgt.pos.x, player.pos.z - tgt.pos.z), d = Math.atan2(Math.sin(a - this.yaw), Math.cos(a - this.yaw)); if (this.idle > .5) this.yaw += d * Math.min(1, dt * 1.6); } else if (this.idle > 1.4 && sp > 1) { const a = player.yaw + Math.PI, d = Math.atan2(Math.sin(a - this.yaw), Math.cos(a - this.yaw)); if (Math.abs(d) < 2.4) this.yaw += d * Math.min(1, dt * .75); this.pitch += (.15 - this.pitch) * dt * .6; }
+    const h = player.ch.height * (player.crouch ? .62 : .90), want = player.pos.clone(); want.y += h + (player.riding ? player.riding.k * .62 : 0); if (tgt) want.lerp(new V(tgt.pos.x, tgt.pos.y + h, tgt.pos.z), .22); this.focus.x += (want.x - this.focus.x) * Math.min(1, dt * 13); this.focus.z += (want.z - this.focus.z) * Math.min(1, dt * 13); this.focus.y += (want.y - this.focus.y) * Math.min(1, dt * 8);
+    const goal = tgt ? 3.9 : player.crouch ? 2.7 : 3.15 + Math.min(1, sp / 6) * .55 + (player.riding ? player.riding.k * (1.7 + Math.min(1, sp / 11) * .9) : 0), cp = Math.cos(this.pitch), dir = new V(Math.sin(this.yaw) * cp, Math.sin(this.pitch), Math.cos(this.yaw) * cp), side = new V(Math.cos(this.yaw), 0, -Math.sin(this.yaw)).multiplyScalar(tgt ? .25 : .34), o = this.focus.clone().add(side.clone().multiplyScalar(.5)); let d = goal; const p = new V(); for (let k = .4; k <= goal + .01; k += .18) { p.copy(o).addScaledVector(dir, k).addScaledVector(side, k / goal * .5); if (!this.clear(p)) { d = Math.max(.55, k - .22); break; } } this.cur += (d - this.cur) * Math.min(1, dt * (d < this.cur ? 22 : 3.2));
+    c.position.copy(o).addScaledVector(dir, this.cur).addScaledVector(side, this.cur / goal * .5); c.lookAt(this.focus.clone().add(side).addScaledVector(dir, -2)); this.setFov(52 + Math.min(14, Math.max(0, sp - 4) * (player.riding ? 1.1 : 2.6)), Math.min(1, dt * 4));
+    if (this.blend < 1) { this.blend = Math.min(1, this.blend + dt / this.bt); const e = ease(this.blend); c.position.lerpVectors(this.fp, c.position.clone(), e); c.quaternion.slerpQuaternions(this.fq, c.quaternion.clone(), e); } this.shakeIt(dt);
+  }
+  setFov(f, k) { const c = this.cam; f = c.aspect < 1 ? Math.min(80, f * 1.35) : f; if (Math.abs(c.fov - f) > .02) { c.fov += (f - c.fov) * k; c.updateProjectionMatrix(); } }
+  shakeIt(dt) { if (this.shakeP < .001) return; const a = this.shakeP, t = this.t * 60; this.cam.position.add(new V(Math.sin(t * .9) * a * .09, Math.sin(t * 1.3 + 2) * a * .09, Math.sin(t * 1.1 + 4) * a * .05)); this.cam.rotateZ(Math.sin(t * .7) * a * .012); this.shakeP *= Math.exp(-dt * 7); }
+}
