@@ -19,10 +19,48 @@ There were no aeroplanes in 1896: the first powered flight was in 1903. The bomb
 - Adolf Parlesák, a Czech traveller, wrote *Habešská odyssea* (first published 1948). Techane Jobre Mekonnen translated it into Amharic; Addis Ababa University Press published it.
 - **History:** Parlesák was a military adviser to Ras Kassa on the northern front in 1935 and 1936, and left Ethiopia on 5 May 1936.
 - According to pages about the book, it describes the Ethiopian army fighting modern Italian divisions with rifles and often only swords, and the use of banned gas against soldiers and civilians.
-- **Status: the book itself has not been read for this project.** The notes above come from a museum page, a bookseller and a library record. The book is under copyright, so its text is not copied here. Scenes remembered by someone who has read it can be added below, in their own words, with page numbers.
+- **Status: partly read.** We have read one long passage of the Amharic translation, the story of Abichu, and an article about the book by Tesfalem Woldeyes. The Harar Academy alumni published both online. We have not read the rest of the book.
+- The book is under copyright. These notes retell it in our own words, and no text from it is copied into the game. Before the game is released widely, ask the translator and Addis Ababa University Press for permission to adapt Abichu's story.
 
-### Scenes from the book to use
-- (none yet)
+### Abichu's story, from the book
+
+Parlesák presents these events as things he saw or was told. We have found no second source for them.
+
+**Who he was**
+- Abichu was 16 or 17, the youngest son of a fitawrari of Jarso, in Selale. He went to school in Addis Ababa and was to study in France the next year. Then the war came.
+- His father died suddenly before the army left. His mother asked the commander, Dejazmach Abera Kassa, to look after him.
+
+**The rock and the fig tree**
+- On the first day of fighting in Tembien, one brother was killed and the other went missing. Abichu buried the first under a great fig tree (warka), then sat on a rock beside it into a second day.
+- The Jarso soldiers wanted a leader. Abera did not know how he would face the boy's mother if he sent him to fight.
+- Anbessa, a friend from Parlesák's camp, brought him a drink and sat at his feet to listen.
+- Abichu gave a feast with his last three oxen. He told everyone that his brother's purpose had not died, and he asked for about 200 quick young fighters.
+- Sheik Hussein Abawerqu said he was too old to leap from rock to rock, and gave his eldest son instead. Other elders did the same.
+
+**The boy's army**
+- They moved camp two or three times a night, surprised Italian camps, and shared the captured supplies with the main army.
+- Young people came from many places. Habtom led those from Hamasien in Eritrea, Tesfa Tsion those from Tigray, Gashu those from Gojjam and Worku those from Selale. Later they fought beside the men of Kembata.
+- The army used no titles. Some commanders called them bandits.
+- The Emperor still hoped for peace and ordered the boy stopped. Friends tricked Abichu into coming, to hold him back. He walked in by daylight, unarmed as far as anyone could see, and asked "But why?" Nobody could answer him.
+- **A hard part:** after bandits killed two of his fighters, he let the old people, women and children leave a village and then burned it. Some of his supporters turned against him. Parlesák was proud of his courage but troubled by this.
+
+**The march, and Maychew**
+- The army walked for days with little water. They dug in a dry riverbed, and the last soldiers got only mud.
+- At Korem a soldier sang a song about Abichu to the masinko.
+- At Maychew his riders freed the trapped men of Kembata. Two of them pulled Parlesák to safety when his horse was shot.
+- Sheik Hussein died shielding his son Worku. Tesfa Tsion and Gashu were killed, and were buried side by side under a half-burned fig tree. Abichu was hit twice in the shoulder and kept gathering his people.
+
+**The farewell in Selale**
+- Asked about school, Abichu said Italy must first be taught that Ethiopia has an owner.
+- He was afraid to face his mother with two sons lost. Abera gave him a letter for her.
+- He gave away a captured pistol, his friend's sword and his own sword, and kept only his brother's.
+- His last words were about the ancestors who kept the country without choosing by people or religion, and his hope that children would one day play there in peace.
+- The passage ends here. We do not know what became of him.
+
+### Daily life, from the article about the book
+- Addis Ababa's open market had no shops. Sellers spread their goods on cloth, and cloth, grain, wood and cattle each had their own place.
+- Many soldiers of the northern army had no shoes, tents or uniforms, and carried only spears and swords.
+- People were sure of victory because of Adwa.
 
 ## Amba Alagi, 7 December 1895
 
@@ -68,6 +106,91 @@ The aeroplane is modelled loosely on Italian three-engined bombers of the time a
 - **History:** born 1909 in Gojjam; led patriots against the occupation; horse-name Abba Koster; executed in Addis Ababa on 12 January 1945.
 - **Invented:** our Belay is a different, fictional person named in his honour, and so is the grandson.
 
+# The levels to come
+
+A plan, not yet built. It is written for children, so that they meet their country's history through people of their own age.
+
+## How the story fits together
+
+The grandson Belay leaves for the mountains at the end of Level Four. By the fire in a cave, his grandfather finally tells the children about Adwa (Level Five). Then Belay meets Abichu and rides with him (Levels Six to Ten). The last level brings us back to the village and to children playing under the flag, as in Level One.
+
+Belay is invented. Abichu's scenes come from the book. The player is always Belay, so we never invent great deeds for Abichu.
+
+## Level Five: Adwa, 1896
+
+- **Story:** The old man tells it, and we play it as the young Belay. First a small fort whose water is cut off, then the mountains of Adwa before sunrise.
+- **You do:** Carry water and messages at night, find the lost Italian column, then fight beside Gebre.
+- **New play:** Night climbing, helping the wounded, a battle in three parts.
+- **History:** Empress Taytu proposed cutting off a fort's water. Most sources say Mekelle; one says Adigrat. At Adwa she brought about 5,000 soldiers, and one source says 10,000 to 12,000 women carried water and cared for the wounded. The battle was on 1 March 1896.
+- **Children learn:** Adwa was won by many peoples together, and by women as well as men.
+
+## Level Six: The rock and the fig tree, January 1936
+
+- **Story:** Belay reaches the camp in Tembien and finds a boy sitting alone on a rock. It is Abichu.
+- **You do:** Bring him water, sit with him and listen. Help prepare the feast. Then run and climb to earn a place among the 200.
+- **New play:** Conversations where being quiet is a choice. A climbing and running trial.
+- **From the book:** The burial, the rock, the feast, the elder who gives his son.
+- **Children learn:** Brave people grieve too, and a friend can help just by staying.
+
+## Level Seven: The boy's army
+
+- **Story:** The young fighters move by night and bring food back to hungry soldiers.
+- **You do:** Creep past guards, take supplies, lead mules home before dawn. Meet Habtom, Tesfa Tsion, Gashu and Worku, each from a different region.
+- **New play:** Hiding, distracting guards, choosing which friend's skill to use.
+- **From the book:** The night raids, the four leaders, the order to stop the boy, and "But why?"
+- **The hard part:** The burned village is told honestly in a quiet scene afterwards. The player does not do it. Belay helps the families, and the friends argue about whether it was right.
+- **Children learn:** Friends from different places can be one team, and even heroes can do wrong.
+
+## Level Eight: The long walk
+
+- **Story:** The army walks to Lake Ashenge under the bombers.
+- **You do:** Find water, share it, carry the tired, hide from aeroplanes. There is almost no fighting.
+- **New play:** Digging for water and deciding who drinks first. Playing the masinko by the fire.
+- **From the book:** The dry riverbed, the roasted chickpeas, the song at Korem.
+- **Children learn:** Sharing is a kind of courage. They hear a masinko and learn what an azmari is.
+
+## Level Nine: Maychew, 31 March 1936
+
+- **Story:** The last great battle of the north. Ethiopia fights bravely and loses.
+- **You do:** Ride with Abichu to free the men of Kembata, pull a fallen adviser to safety, bring the wounded home.
+- **New play:** Large cavalry rescue. The aim is to save people, not to count enemies.
+- **From the book:** The rescue, Sheik Hussein shielding his son, the two friends under one tree.
+- **History:** The battle lasted about 13 hours. Italy used aircraft and poison gas in this war.
+- **Children learn:** You can lose a battle and not lose your country.
+
+## Level Ten: The farewell in Selale
+
+- **Story:** A short, quiet level. Three riders cross the plain to say goodbye.
+- **You do:** Ride with Abichu, carry the letter, and stand with him before he goes to his mother.
+- **From the book:** The gifts, the two swords, the question about school, the hope for children.
+- **Shown as unknown:** The book's passage does not tell us how the meeting with his mother went, so the level ends at her door.
+- **Children learn:** What people give up for others, and why school in peacetime is precious.
+
+## Level Eleven: The flag again, 1941
+
+- **Story:** Five years of resistance, then freedom.
+- **You do:** Carry messages for the patriots hidden inside the towns, then walk home and raise the flag.
+- **History:** Patriots attacked convoys, roads and garrisons, and secret helpers worked inside occupied towns. Addis Ababa was freed on 6 April 1941, and the Emperor returned on 5 May 1941.
+- **Ending:** Belay, now grown, sits where his grandfather sat. The children run and play, and one asks for a story.
+
+## Made for children
+
+- **Young player setting:** no blood, no bodies, shorter fights, and falling only means trying again. Needed before children play Levels Three and Four, which already show people killed.
+- **"What really happened" card** after each level: three short lines marked history, from the book, or invented.
+- **A question to take home,** such as "Who in your family remembers a story from long ago?"
+- **Amharic first:** Amharic text and voices, with a few words to learn in each level.
+- **A map** that grows with each level: Adwa, Tembien, Korem, Maychew, Selale, Addis Ababa.
+- **Fairness:** the enemy is the invading army, never a people. The book blames some Ethiopian groups for helping the enemy. We do not repeat that, because children from those places will play too.
+- **Before release:** a teacher and a historian of Ethiopia should check every level.
+
+## Order of work
+
+1. The young player setting and the "What really happened" cards, for the levels we already have.
+2. Level Five, Adwa.
+3. Levels Six and Seven, which introduce Abichu.
+4. Levels Eight to Ten.
+5. Level Eleven, then Amharic voices throughout.
+
 ## Sources
 
 - https://en.wikipedia.org/wiki/Battle_of_Amba_Alagi_(1895) and https://en.wikipedia.org/wiki/Pietro_Toselli
@@ -76,3 +199,6 @@ The aeroplane is modelled loosely on Italian three-engined bombers of the time a
 - https://www.sipri.org/sites/default/files/Italo-Ethiopian-war.pdf and https://blogs.icrc.org/cross-files/?p=13327 (gas, attacks on hospitals)
 - https://warfarehistorynetwork.com/article/italys-failed-african-gambit/ (khaki uniforms, pith helmets, older rifles)
 - https://en.wikipedia.org/wiki/Belay_Zeleke
+- http://hararacademy.org/centenial/ABICHU.pdf (passage from the Amharic translation) and http://hararacademy.org/centenial/YehabeshaJebdu.pdf (article about the book)
+- https://www.history.com/articles/battle-adwa-ethiopia-africa-colonization (Mekelle) and https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/taytu-c-1850-1918 (Adigrat, the women at Adwa)
+- https://en.wikipedia.org/wiki/Battle_of_Maychew, https://en.wikipedia.org/wiki/First_Battle_of_Tembien, https://en.wikipedia.org/wiki/Arbegnoch and https://en.wikipedia.org/wiki/East_African_campaign_(World_War_II)
