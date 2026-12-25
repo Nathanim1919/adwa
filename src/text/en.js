@@ -13,7 +13,7 @@ export default {
     comingSoon: 'Coming soon',
     close: 'Close',
     begin: (level) => `Begin Level ${level}`,
-    songCredit: 'Music: “Adwa” by Ejigayehu “Gigi” Shibabaw. © Ejigayehu Shibabaw and the respective rights holders. “Fano Fano” (ፋኖ ፋኖ), © its respective rights holders.',
+    songCredit: 'Music: “Adwa” by Ejigayehu “Gigi” Shibabaw. © Ejigayehu Shibabaw and the respective rights holders. “Fanno” (ፋኖ ፋኖ) by Kassa Tessema. © Kassa Tessema and the respective rights holders.',
   },
 
   levels: {
