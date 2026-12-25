@@ -139,6 +139,37 @@ export default {
         ],
       },
       {
+        picture: 'tewodros',
+        lines: [
+          {
+            who: 'elder',
+            say: 'Then came bad years. Every lord was king of his own hill, and brother barred the door against brother. But in Qwara, at the edge of the land, a boy named Kassa dreamed of one house with one roof.',
+          },
+          {
+            who: 'elder',
+            say: 'He had no throne. He had a sword and a stubborn heart. Hill by hill he won that house back, and they crowned him Tewodros, King of Kings.',
+          },
+          {
+            who: 'elder',
+            say: 'He saw great guns in the hands of strangers, and he said: we shall make our own! They cast one so heavy that hundreds of men had to pull it over the mountains. And when the road was bad, the king got down and moved the stones with his own hands.',
+          },
+          { who: 'boy', say: 'A king, Ababa? Carrying stones?' },
+          {
+            who: 'elder',
+            say: 'A king, carrying stones. But hear all of it. Grief made him hard, and his anger fell on his own people too. A song that hides the sorrow is only half a song.',
+          },
+          {
+            who: 'elder',
+            say: 'Then an army came from over the sea, to his mountain, Magdala. Most of his friends had left him. He let his prisoners go home. Give yourself up, they told him. He would not. No one ever led Tewodros away in chains.',
+          },
+          { who: 'girl', say: 'Was he alone, Ababa?' },
+          {
+            who: 'elder',
+            say: 'At the end, nearly alone. And a boy who had grown up on that same mountain remembered it. His name was Menelik. One heart can love a country, little one. It takes all of us to keep it.',
+          },
+        ],
+      },
+      {
         picture: 'defenders',
         lines: [
           {

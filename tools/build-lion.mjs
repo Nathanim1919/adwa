@@ -1,20 +1,17 @@
 // Builds the resting lion: a scanned-quality face on a body sculpted from simple muscles, with a mane of hair.
 // Usage: node tools/build-lion.mjs <raw-dir> <output-dir>
 // Input : <raw-dir>/lion_head/lion_head.gltf, "Lion Head" from Poly Haven (CC0), 1k.
-// Output: lion.glb with the meshes head, body and mane. Metres; +Z is forward, the ground is y = 0.
+// Output: lion.glb with the meshes head, body, headMane (it turns with the head) and mane. Metres; +Z is forward, the ground is y = 0.
 import path from 'node:path';
 import * as THREE from 'three';
 import { Document, NodeIO } from '@gltf-transform/core';
 import { MeshoptSimplifier } from 'meshoptimizer';
+import { Strands, random, spread, surfaceSampler } from './strands.mjs';
 
 const [, , SOURCE, OUT] = process.argv;
 const { clamp, lerp } = THREE.MathUtils;
 const vec = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 await MeshoptSimplifier.ready;
-
-let seed = 11;
-const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const spread = (amount) => (random() - 0.5) * 2 * amount;
 
 /* -------------------------------------------------------------- the head */
 const HEAD_SCALE = 2.1;
@@ -24,6 +21,22 @@ const SCULPTURE_CENTRE = vec(0, 0.27, 0); // between the eyes and the mouth
 const HEAD_CENTRE = vec(0, 0.93, 0.62);
 
 const onLion = (point) => point.sub(SCULPTURE_CENTRE).multiplyScalar(HEAD_SCALE).add(HEAD_CENTRE);
+
+/** The sculpture has a mane of carved stone. We press it back, so that real hair can cover it. */
+function flattenCarvedMane(position) {
+  const FACE = [0.15, 0.195];
+  const MIDDLE = 0.955;
+  for (let i = 0; i < position.length; i += 3) {
+    const x = position[i];
+    const y = position[i + 1] - MIDDLE;
+    const reach = Math.hypot(x / FACE[0], y / FACE[1]);
+    if (reach < 1.02) continue;
+    const pressed = (1.02 + (reach - 1.02) * 0.5) / reach;
+    position[i] = x * pressed;
+    position[i + 1] = MIDDLE + y * pressed;
+    position[i + 2] -= Math.min(0.05, (reach - 1.02) * 0.09);
+  }
+}
 
 async function readHead() {
   const source = await new NodeIO().read(path.join(SOURCE, 'lion_head', 'lion_head.gltf'));
@@ -38,6 +51,7 @@ async function readHead() {
   }
   const moved = new Float32Array(position.length);
   for (let i = 0; i < position.length; i += 3) onLion(vec(position[i], position[i + 1], position[i + 2])).toArray(moved, i);
+  flattenCarvedMane(moved);
   const { index: few } = simplify({ position: moved, index: new Uint32Array(kept) }, HEAD_TRIANGLES);
   return { position: moved, normal: read('NORMAL'), uv: read('TEXCOORD_0'), index: few };
 }
@@ -184,40 +198,40 @@ function buildBody() {
 }
 
 /* -------------------------------------------------------------- the mane */
-const mane = { position: [], normal: [], uv: [], index: [] };
 
-/** One tapering lock of hair. uv = (shade from 0 dark to 1 golden, root to tip). */
-function growLock(root, direction, length, { shade, droop = 0.35, width = 0.012, steps = 4 }) {
-  const heading = direction.clone().normalize();
-  const outward = heading.clone();
-  const across = heading
-    .clone()
-    .cross(vec(spread(1), spread(0.4), spread(1)))
-    .normalize();
-  const point = root.clone();
-  const first = mane.position.length / 3;
-  for (let step = 0; step <= steps; step++) {
-    const t = step / steps;
-    const half = width * (1 - t ** 1.8 * 0.95);
-    for (const side of [-1, 1]) {
-      mane.position.push(...point.clone().addScaledVector(across, side * half));
-      mane.normal.push(
-        ...outward
-          .clone()
-          .addScaledVector(across, side * 0.45)
-          .add(vec(0, 0.25, 0))
-          .normalize(),
-      );
-      mane.uv.push(shade, t);
-    }
-    if (step < steps) {
-      const a = first + step * 2;
-      mane.index.push(a, a + 1, a + 3, a, a + 3, a + 2);
-    }
-    point.addScaledVector(heading, length / steps);
-    if (point.y < 0.02) point.y = 0.02;
-    heading.add(vec(0, -droop, 0)).normalize();
+/** True on the bare face, where only short fur grows. */
+function onFace({ x, y, z }) {
+  return Math.hypot(x / 0.15, (y - 0.955) / 0.195) < 0.97 && z > 0.6;
+}
+
+/** The hair that frames the face: golden near the skin of the face, darker outside, swept back and down. */
+function growHeadMane(head) {
+  const hair = new Strands();
+  const sample = surfaceSampler(head);
+  for (let i = 0; i < 3600; i++) {
+    const { point, normal } = sample();
+    if (onFace(point) || point.z < 0.3) continue;
+    const outward = vec(point.x, point.y - 0.93, 0);
+    const rim = clamp((outward.length() - 0.16) / 0.16, 0, 1);
+    outward.normalize();
+    const chin = clamp((0.86 - point.y) / 0.12, 0, 1);
+    hair.grow({
+      root: point.clone().addScaledVector(normal, -0.004),
+      direction: outward
+        .clone()
+        .multiplyScalar(0.7)
+        .addScaledVector(normal, 0.3)
+        .add(vec(spread(0.2), lerp(0, -0.6, chin) + spread(0.12), lerp(-0.55, 0.05, chin))),
+      outward: normal,
+      length: lerp(0.09, 0.2, rim) * (0.7 + random() * 0.6),
+      width: 0.042,
+      steps: 4,
+      shade: lerp(0.8, 0.4, rim) - chin * 0.15 + spread(0.16),
+      droop: 1.7,
+      curl: 0.2,
+    });
   }
+  return hair;
 }
 
 /** Moves a point along `direction` until it touches the skin. */
@@ -228,51 +242,62 @@ function toSkin(point, direction) {
 
 const touchesSkin = (point) => Math.abs(lionShape(point.x, point.y, point.z)) < 0.01;
 
-function growMane() {
-  for (let i = 0; i < 1500; i++) {
-    // the ring around the face
-    const angle = random() * Math.PI * 2;
-    const radial = vec(Math.sin(angle), Math.cos(angle), 0);
-    const root = HEAD_CENTRE.clone().add(vec(radial.x * 0.25, 0.01 + radial.y * (radial.y > 0 ? 0.26 : 0.33), -0.05 - random() * 0.09));
-    growLock(root, radial.clone().add(vec(spread(0.25), 0.1, -0.55 + spread(0.35))), 0.13 + random() * 0.12, {
-      shade: 0.3 + random() * 0.6,
-      droop: 0.5,
-      steps: 4,
-    });
-  }
-  for (let i = 0; i < 3000; i++) {
-    // neck, shoulders and chest
+/** Neck, shoulders and chest: long, heavy locks that fall over each other like tiles. */
+function growBodyMane() {
+  const hair = new Strands();
+  for (let i = 0; i < 2900; i++) {
     const back = random() ** 0.8;
     const angle = spread(Math.PI);
-    const centre = vec(0, lerp(0.86, 0.52, back), lerp(0.5, 0.1, back));
+    const centre = vec(0, lerp(0.88, 0.52, back), lerp(0.5, 0.06, back));
     const radial = vec(Math.sin(angle), Math.cos(angle), spread(0.3)).normalize();
     const root = toSkin(centre.addScaledVector(radial, 0.55), radial.clone().negate());
-    if (root.y < 0.2 || root.z < -0.2 || !touchesSkin(root)) continue;
-    growLock(
+    if (root.y < 0.2 || root.z < -0.22 || !touchesSkin(root)) continue;
+    const normal = skinNormal(root);
+    hair.grow({
       root,
-      radial
+      direction: normal
         .clone()
-        .multiplyScalar(0.8)
-        .add(vec(0, -0.25, -0.75)),
-      0.2 + random() * 0.16,
-      { shade: lerp(0.85, 0.2, back) * (0.6 + random() * 0.7), droop: 0.4 },
-    );
+        .multiplyScalar(0.55)
+        .add(vec(spread(0.25), -0.35, -0.6 + spread(0.25))),
+      outward: normal,
+      length: (0.17 + random() * 0.13) * lerp(1, 0.75, back),
+      width: 0.05,
+      steps: 4,
+      shade: lerp(0.55, 0.16, clamp(back * 1.3, 0, 1)) + spread(0.18),
+      droop: 1.2,
+      curl: 0.25,
+    });
   }
-  for (let i = 0; i < 1300; i++) {
-    // the beard of the chest, under the chin
-    const root = toSkin(vec(spread(0.24), lerp(0.28, 0.72, random()), 1.1), vec(0, 0, -1));
+  for (let i = 0; i < 1000; i++) {
+    const root = toSkin(vec(spread(0.27), lerp(0.24, 0.8, random()), 1.1), vec(0, 0, -1));
     if (!touchesSkin(root)) continue;
-    growLock(root, vec(root.x * 1.6, -0.75, 0.55), 0.18 + random() * 0.14, { shade: 0.25 + random() * 0.45, droop: 0.3 });
+    const normal = skinNormal(root);
+    hair.grow({
+      root,
+      direction: vec(root.x * 1.5 + spread(0.2), -0.75, 0.5),
+      outward: normal,
+      length: 0.16 + random() * 0.12,
+      width: 0.05,
+      steps: 4,
+      shade: lerp(0.12, 0.5, (root.y - 0.24) / 0.56) + spread(0.18),
+      droop: 0.9,
+      curl: 0.3,
+    });
   }
   const tip = TAIL.getPoint(1);
   const forward = TAIL.getTangent(1);
-  for (let i = 0; i < 130; i++)
-    growLock(
-      tip.clone().add(vec(spread(0.015), spread(0.012), spread(0.02))),
-      forward.clone().add(vec(spread(0.4), 0.05 + spread(0.2), spread(0.3))),
-      0.13 + random() * 0.08,
-      { shade: 0.05 + random() * 0.15, droop: 0.12, width: 0.007 },
-    );
+  for (let i = 0; i < 90; i++) {
+    hair.grow({
+      root: tip.clone().add(vec(spread(0.015), spread(0.012), spread(0.02))),
+      direction: forward.clone().add(vec(spread(0.4), 0.05 + spread(0.2), spread(0.3))),
+      outward: vec(0, 1, 0),
+      length: 0.11 + random() * 0.07,
+      width: 0.022,
+      shade: 0.05 + random() * 0.15,
+      droop: 0.4,
+    });
+  }
+  return hair;
 }
 
 /* -------------------------------------------------------------- saving */
@@ -281,7 +306,7 @@ const buffer = doc.createBuffer();
 const scene = doc.createScene('lion');
 const accessor = (type, array) => doc.createAccessor().setType(type).setArray(array).setBuffer(buffer);
 
-function save(name, { position, normal, uv, index }) {
+function save(name, { position, normal, uv, tint, index }) {
   const used = new Map(); // drop the points no triangle uses any more
   const order = [];
   const packed = Uint32Array.from(index, (i) => {
@@ -299,12 +324,14 @@ function save(name, { position, normal, uv, index }) {
     .setAttribute('POSITION', accessor('VEC3', pick(position, 3)))
     .setAttribute('NORMAL', accessor('VEC3', pick(normal, 3)));
   if (uv) primitive.setAttribute('TEXCOORD_0', accessor('VEC2', pick(uv, 2)));
+  if (tint) primitive.setAttribute('TEXCOORD_1', accessor('VEC2', pick(tint, 2)));
   scene.addChild(doc.createNode(name).setMesh(doc.createMesh(name).addPrimitive(primitive)));
   console.log(name, packed.length / 3, 'triangles');
 }
 
-growMane();
-save('head', await readHead());
+const head = await readHead();
+save('head', head);
 save('body', buildBody());
-save('mane', mane);
+save('headMane', growHeadMane(head));
+save('mane', growBodyMane());
 await new NodeIO().write(path.join(OUT, 'lion.glb'), doc);

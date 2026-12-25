@@ -12,6 +12,8 @@ const BROWN = '#6b3423';
 const GREEN = '#4f7a34';
 const WHITE = '#ece6d8';
 
+const WHITE_CLOTH = 0xe4dfd3;
+
 const SEATED = ['sit', 'sitTalk']; // the only poses their robes are cut for
 const COLLAR = 0.03; // metres above the neck joint
 const MANTLE_LENGTH = 0.38;
@@ -75,6 +77,13 @@ export async function createTaytu() {
   wearClasp(ch, mantle, seatedHeight(ch, 'neck_01') + COLLAR - NECKLINE);
   wearBraids(ch);
   wearDiadem(ch);
+  return ch;
+}
+
+/** Emperor Tewodros II: braided hair and a plain white shamma, for he dressed like his soldiers. */
+export async function createTewodros() {
+  const ch = await Character.create('tewodros', { scale: 1.04 });
+  wearBraids(ch, WARRIOR_BRAIDS);
   return ch;
 }
 
@@ -312,7 +321,7 @@ function wearCrown(ch) {
   top.position.y = 0.19;
 
   const hat = new THREE.Group();
-  hat.add(crown, top, headCloth());
+  hat.add(crown, top, headCloth(), browCloth());
   hat.position.set(0, eyeHeight(ch) + 0.032 * size, 0.016 * size);
   hat.rotation.x = -0.1;
   hat.scale.setScalar(size);
@@ -324,20 +333,31 @@ function wearCrown(ch) {
 
 /** White cloth that frames the face, from the crown down past the ears and around the back. */
 function headCloth() {
-  const opening = 1.12; // radians left free on each side of the face
+  const opening = 1.0; // radians left free on each side of the face
   const length = 0.13;
   const geometry = new THREE.CylinderGeometry(1, 1, length, 64, 10, true, opening, Math.PI * 2 - opening * 2);
   const { position } = geometry.attributes;
   for (let i = 0; i < position.count; i++) {
     const down = 0.5 - position.getY(i) / length;
     const crease = 1 + 0.018 * Math.sin(position.getY(i) * 210 + position.getZ(i) * 4);
-    position.setX(i, position.getX(i) * THREE.MathUtils.lerp(0.093, 0.082, down) * crease);
+    position.setX(i, position.getX(i) * THREE.MathUtils.lerp(0.101, 0.095, down) * crease);
     position.setZ(i, position.getZ(i) * THREE.MathUtils.lerp(0.119, 0.124, down) * crease - 0.004);
   }
   geometry.computeVertexNormals();
-  const cloth = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: 0xbdb8ad, roughness: 0.95, side: THREE.DoubleSide }));
+  const cloth = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: WHITE_CLOTH, roughness: 0.95, side: THREE.DoubleSide }));
   cloth.position.y = -length / 2 + 0.02;
   return cloth;
+}
+
+/** The fold of the same cloth that shows on the forehead, under the rim of the crown. */
+function browCloth() {
+  const fold = new THREE.Mesh(
+    new THREE.TorusGeometry(0.1, 0.011, 12, 72),
+    new THREE.MeshStandardMaterial({ color: WHITE_CLOTH, roughness: 0.95 }),
+  );
+  fold.rotation.x = Math.PI / 2;
+  fold.scale.set(0.98, 1.18, 1.3);
+  return fold;
 }
 
 function crossOrnament(x, y, size) {
@@ -658,14 +678,15 @@ function frontOf(object, y) {
   return { point: hit.point, normal: hit.normal.clone().transformDirection(hit.object.matrixWorld) };
 }
 
-const BRAID_ROWS = 13;
-const KNOTS_PER_ROW = 43;
+/** Rows over the head, braids that hang behind, and the thickness of one plait in metres. */
+const FINE_BRAIDS = { rows: 13, knotsPerRow: 43, hanging: 9, hangingKnots: 26, thickness: 0.0062 };
+const WARRIOR_BRAIDS = { rows: 9, knotsPerRow: 44, hanging: 7, hangingKnots: 26, thickness: 0.0092 };
 const SCALP_POINTS = 10; // measured on the head for each row; the knots between them follow a smooth curve
-const HANGING_BRAIDS = 9;
 const BRAID_COLOR = 0x120d0b;
 
 /** Braids laid back over the head in rows, then falling behind the shoulders. */
-function wearBraids(ch) {
+function wearBraids(ch, style = FINE_BRAIDS) {
+  const { rows, knotsPerRow, hanging, hangingKnots, thickness } = style;
   const size = ch.meta.headScale;
   const knots = [];
   const centre = new THREE.Vector3(0, eyeHeight(ch) + 0.035 * size, 0.012 * size);
@@ -674,8 +695,8 @@ function wearBraids(ch) {
   const forehead = new THREE.Vector3(0, 0.45, 1).normalize();
   const crown = new THREE.Vector3(0, 1, -0.45).normalize();
   const side = new THREE.Vector3(1, 0, 0);
-  for (let row = 0; row < BRAID_ROWS; row++) {
-    const tilt = ((row / (BRAID_ROWS - 1)) * 2 - 1) * 1.42;
+  for (let row = 0; row < rows; row++) {
+    const tilt = ((row / (rows - 1)) * 2 - 1) * 1.42;
     const over = crown.clone().multiplyScalar(Math.cos(tilt)).addScaledVector(side, Math.sin(tilt));
     const start = 0.42 + 0.3 * Math.abs(Math.sin(tilt)); // the hairline sits further back at the temples
     const measured = Array.from({ length: SCALP_POINTS }, (_, i) => {
@@ -683,18 +704,19 @@ function wearBraids(ch) {
       const direction = forehead.clone().multiplyScalar(Math.cos(angle)).addScaledVector(over, Math.sin(angle));
       return scalp(direction).addScaledVector(direction, 0.003);
     });
-    knots.push(...new THREE.CatmullRomCurve3(measured).getSpacedPoints(KNOTS_PER_ROW - 1));
+    knots.push(...new THREE.CatmullRomCurve3(measured).getSpacedPoints(knotsPerRow - 1));
   }
 
   const nape = scalp(new THREE.Vector3(0, -0.45, -1).normalize());
-  for (let braid = 0; braid < HANGING_BRAIDS; braid++) {
-    const x = ((braid / (HANGING_BRAIDS - 1)) * 2 - 1) * 0.062 * size;
-    for (let i = 0; i < 26; i++)
-      knots.push(new THREE.Vector3(x * (1 + i * 0.012), nape.y + 0.02 - i * 0.0062, nape.z - 0.006 - Math.sin(i * 0.12) * 0.012));
+  for (let braid = 0; braid < hanging; braid++) {
+    const x = ((braid / (hanging - 1)) * 2 - 1) * 0.062 * size;
+    for (let i = 0; i < hangingKnots; i++)
+      knots.push(new THREE.Vector3(x * (1 + i * 0.012), nape.y + 0.02 - i * thickness * 0.75, nape.z - 0.006 - Math.sin(i * 0.12) * 0.012));
   }
 
   const braids = new THREE.Group();
-  braids.add(knotMesh(knots), earring(scalp, 1), earring(scalp, -1));
+  braids.add(knotMesh(knots, thickness));
+  if (style === FINE_BRAIDS) braids.add(earring(scalp, 1), earring(scalp, -1));
   ch.attach('Head', braids);
 }
 
@@ -703,6 +725,8 @@ function wearDiadem(ch) {
   const size = ch.meta.headScale;
   const gold = goldMetal();
   const pearl = new THREE.MeshStandardMaterial({ color: 0xefe6d2, roughness: 0.25 });
+  const ruby = new THREE.MeshStandardMaterial({ color: 0x8c1016, roughness: 0.12, metalness: 0.2 });
+  const green = new THREE.MeshStandardMaterial({ color: 0x14603a, roughness: 0.12, metalness: 0.2 });
   const diadem = new THREE.Group();
   const band = new THREE.Mesh(new THREE.CylinderGeometry(0.094, 0.09, 0.026, 64, 1, true), gold.clone());
   band.material.side = THREE.DoubleSide;
@@ -713,21 +737,23 @@ function wearDiadem(ch) {
     rim.position.y = y;
     diadem.add(rim);
   }
-  for (let i = -5; i <= 5; i++) {
+  for (let i = -4; i <= 4; i++) {
     // tall in the middle, lower toward the ears
-    const angle = i * 0.27;
-    const tall = 0.052 - Math.abs(i) * 0.0055;
-    const point = new THREE.Mesh(new THREE.ConeGeometry(0.0115, tall, 4), gold);
-    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 10, 8), pearl);
-    point.position.set(Math.sin(angle) * 0.094, 0.012 + tall / 2, Math.cos(angle) * 0.094);
-    tip.position.set(Math.sin(angle) * 0.094, 0.015 + tall, Math.cos(angle) * 0.094);
-    point.rotation.y = angle;
-    diadem.add(point, tip);
+    const angle = i * 0.33;
+    const tall = 0.056 - Math.abs(i) * 0.006;
+    const leaf = new THREE.Mesh(crownLeaf(tall), gold);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.0036, 12, 8), pearl);
+    const heart = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 12, 8), i % 2 ? green : ruby);
+    tip.position.y = tall + 0.003;
+    heart.position.set(0, tall * 0.42, 0.004);
+    heart.scale.z = 0.6;
+    const place = new THREE.Group();
+    place.add(leaf, tip, heart);
+    place.position.set(Math.sin(angle) * 0.092, 0.011, Math.cos(angle) * 0.092);
+    place.rotation.set(0.1, angle, 0, 'YXZ');
+    diadem.add(place);
   }
-  const jewel = new THREE.Mesh(
-    new THREE.SphereGeometry(0.009, 16, 12),
-    new THREE.MeshStandardMaterial({ color: 0x8c1016, roughness: 0.12, metalness: 0.2 }),
-  );
+  const jewel = new THREE.Mesh(new THREE.SphereGeometry(0.009, 16, 12), ruby);
   jewel.position.z = 0.094;
   diadem.add(jewel);
   diadem.scale.set(size, size, size * 1.2);
@@ -739,14 +765,37 @@ function wearDiadem(ch) {
   ch.attach('Head', diadem);
 }
 
-/** Small overlapping knots, alternating left and right, read as a plait. */
-function knotMesh(knots) {
+/** One rounded, pointed leaf of beaten gold. */
+function crownLeaf(tall) {
+  const half = 0.0145;
+  const outline = new THREE.Shape();
+  outline.moveTo(-half * 0.7, 0);
+  outline.bezierCurveTo(-half * 1.5, tall * 0.4, -half * 0.5, tall * 0.65, 0, tall);
+  outline.bezierCurveTo(half * 0.5, tall * 0.65, half * 1.5, tall * 0.4, half * 0.7, 0);
+  return new THREE.ExtrudeGeometry(outline, {
+    depth: 0.0012,
+    bevelSize: 0.0012,
+    bevelThickness: 0.0012,
+    bevelSegments: 2,
+    curveSegments: 10,
+  });
+}
+
+/** Small knots, flattened and laid crosswise in turn, read as a plait. */
+function knotMesh(knots, thickness) {
   const material = new THREE.MeshStandardMaterial({ color: BRAID_COLOR, roughness: 0.75 });
-  const mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0062, 7, 5), material, knots.length);
-  const matrix = new THREE.Matrix4();
+  const mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(thickness, 9, 6), material, knots.length);
+  const up = new THREE.Vector3(0, 1, 0);
+  const flat = new THREE.Vector3(1.05, 0.62, 0.85);
+  let along = up;
   knots.forEach((knot, i) => {
-    matrix.makeTranslation(knot.x + (i % 2 ? 0.0016 : -0.0016), knot.y, knot.z);
-    mesh.setMatrixAt(i, matrix);
+    const next = knots[i + 1];
+    if (next && next.distanceTo(knot) < thickness * 3) along = next.clone().sub(knot).normalize(); // the last knot of a braid keeps its direction
+    const side = i % 2 ? 1 : -1;
+    const turn = new THREE.Quaternion().setFromUnitVectors(up, along);
+    turn.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), side * 0.6));
+    const place = new THREE.Vector3(side * 0.3 * thickness, 0, 0).applyQuaternion(turn).add(knot);
+    mesh.setMatrixAt(i, new THREE.Matrix4().compose(place, turn, flat));
   });
   mesh.castShadow = true;
   return mesh;

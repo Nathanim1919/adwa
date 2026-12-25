@@ -88,6 +88,7 @@ All of this is invented, set inside the real battle.
 - **Left out:** the meeting places, and the threat to those who stayed at home. The call named Shewa and the northern regions, not every people of Ethiopia; show many peoples *answering* it instead.
 - **The court:** a painting in the British Museum shows Menelik on a throne with attendants carrying a royal umbrella and a fly-whisk, and soldiers beside him: https://www.britishmuseum.org/collection/object/E_Af1969-33-8
 - **Invented:** this hall and its decoration, the lions lying at the throne, Taytu's crown, Taytu seated beside him as he speaks, and the moment itself. Such calls were announced to the royal drum, the negarit.
+- **The army on the road:** thousands marched to Adwa on foot and on horseback, and thousands of women went with them. They carried food and water, and Taytu had water jugs filled for the battle: https://www.thereporterethiopia.com/9365/ and https://blogs.loc.gov/international-collections/2022/03/taytu-betul-the-cunning-empress-of-ethiopia/ . How many people we show, and their order on the road, are our own.
 - **How they look:** the Emperor after a painted portrait, the Empress after a tinted photograph, both supplied by the project's owner.
 
 ## The fireside story: what we have, and how to keep it
@@ -97,8 +98,10 @@ The old man tells it as a sung tale: call and answer ("Teret, teret!" "Yelam ber
 **The three ways to keep a country** run through the whole game: *learn it, share it, and if someone comes to take it, stand in front of it.* The boy hears them in Level One. He says them back as an old man in Level Five. Later levels should let the player do all three.
 
 - **History:** Aksum's carved stelae, of which the tallest standing is about 24 metres, its Red Sea trade and its gold coins with the kings' portraits; the churches of Lalibela, cut downward from living rock; the Ethiopic letters with their seven forms; Gundet (1875), Gura (1876) and Dogali (1887).
+- **Tewodros II, history:** born Kassa, in Qwara; he fought the regional lords and was crowned in 1855. The mortar Sebastopol was cast at Gafat and hauled to Magdala; sources name 500 or 800 men, and disagree widely on its weight, so the old man gives no weight. A former prisoner, Henry Blanc, wrote that Tewodros cleared stones from the road "with his own hands". In April 1868 a British army stormed Magdala, and he died there rather than be taken. Menelik had been held on that mountain as a youth, until he escaped in 1865. https://en.wikipedia.org/wiki/Tewodros_II , https://en.wikipedia.org/wiki/Sebastopol_(mortar) and https://twlethiopia.org/article/6-emperor-tewodros-as-innovator-cannon-and-roads/
+- **Tewodros II, told gently:** the old man says that his anger hurt his own people, because it did. For the children he says only that no one ever led Tewodros away in chains, not that he took his own life.
 - **Tradition:** angels worked on Lalibela's churches at night. Muslim tradition tells how the king of Aksum sheltered the first Muslims and sent back the gifts brought to win them over; the old man calls these gifts gold. https://en.wikipedia.org/wiki/Migration_to_Abyssinia and https://www.metmuseum.org/essays/the-rock-hewn-churches-of-lalibela
-- **Invented:** the old man's wording, and people raising the stele with ropes. How it was really raised is not known for certain.
+- **Invented:** the old man's wording, how Tewodros looks here, his night on the mountain road, and people raising the stele with ropes. How it was really raised is not known for certain.
 - **To check with an Amharic speaker:** the closing words "ተረቴን መልሱ፣ አፌን በዳቦ አብሱ". We found no printed source yet.
 
 ## Adwa, 1 March 1896 (planned)

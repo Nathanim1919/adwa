@@ -15,6 +15,7 @@ const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshSta
 const model = query.get('js') ? await (await import(/* @vite-ignore */ query.get('js')))[query.get('fn')]() : (await Assets.model(query.get('m'))).scene;
 const root = model.group || model.root || model; root.traverse((node) => { if (node.isMesh) node.castShadow = node.receiveShadow = true; }); scene.add(root);
 if (query.get('grid')) for (let i = -20; i <= 20; i++) { const s = +query.get('grid'), line = (a, b, c) => scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), new THREE.LineBasicMaterial({ color: c }))); line(new THREE.Vector3(-20 * s, i * s, .2), new THREE.Vector3(20 * s, i * s, .2), i % 5 ? 0x4444aa : 0xff2222); line(new THREE.Vector3(i * s, -20 * s, .2), new THREE.Vector3(i * s, 20 * s, .2), i % 5 ? 0x4444aa : 0xff2222); }
-model.update?.(.5);
+if (query.get('look')) model.look = camera.position.clone(); // people look into the lens
+for (let i = 0; i < 8; i++) model.update?.(.1);
 await new Promise((done) => setTimeout(done, 900)); renderer.render(scene, camera); console.log('tris', renderer.info.render.triangles); window.ready = true;
 </script>

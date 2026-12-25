@@ -11,7 +11,7 @@
 
 All third-party art is CC0 (public domain). Fonts use the SIL Open Font License.
 
-- **MakeHuman**: base body, face and body shapes, skins, eyebrows, eyelashes
+- **MakeHuman**: base body, face and body shapes (also reshaped into Menelik, Taytu and Tewodros), skins, eyebrows, eyelashes
 - **Quaternius**: Universal Animation Library 1 and 2
 - **Poly Haven**
   - Textures: dry_ground_01, red_laterite_soil_stones, withered_grass, rocky_trail, rock_face_03, stacked_stone_wall, rustic_stone_wall, clay_plaster, thatch_roof_angled, bark_brown_02, rough_linen, brown_leather, weathered_planks

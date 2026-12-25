@@ -284,7 +284,7 @@ class Game {
     }
     this.fill = new THREE.PointLight(0xffe2bf, 0, 6, 1.4);
     s.add(this.fill);
-    this.host = new Host(s, this.terrain, this.fx, { low: 260, medium: 480, high: 700, ultra: 900 }[this.quality]);
+    this.host = new Host(s, this.terrain, this.fx, { low: 360, medium: 700, high: 1050, ultra: 1400 }[this.quality]);
     this.host.onStart = () =>
       ['zewde', 'worku', 'desta'].forEach((k) => {
         this.cast[k].hidden = false;

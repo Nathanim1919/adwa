@@ -3,6 +3,7 @@ import { deinterleaveAttribute } from 'three/addons/utils/BufferGeometryUtils.js
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { Assets } from '../core/Assets.js';
 import * as M from './materials.js';
+import { strandMaterial } from './strands.js';
 
 const JANO = [0x8e1b16, 0xc99a2e, 0x1f5a34]; // deep red band with gold and green: woven tibeb
 /** Wardrobe per body. Values are art direction only; shapes come from the GLB. */
@@ -69,18 +70,24 @@ export const LOOKS = {
   },
   // the Emperor and the Empress wear other people's bodies; royals.js dresses them
   menelik: {
-    model: 'fighter',
     skin: ['skin_old', [1.28, 1.56, 1.8]],
     tunic: { color: 0x7a1218, border: [0xc8922c, 0x7a1218, 0xe3b955], borderWidth: 0.05, dirt: 0 },
     trousers: { color: 0xe9e2d2, dirt: 0.1 },
     sash: { color: 0x7a1218, scale: 14 },
     netela: { color: 0xf4edde, dirt: 0 },
     turban: { color: 0xf3ecdc, dirt: 0 },
-    beard: [0x4a433d, 0.58],
+    whiskers: { dark: 0x1b1714, middle: 0x5a534c, light: 0xb3aba0, strandsPerCard: 5 },
     brows: 0x2a221d,
   },
+  tewodros: {
+    skin: ['skin_old', [1.3, 1.62, 1.9]],
+    tunic: { color: 0xf1e9d8, dirt: 0.15 },
+    trousers: { color: 0xe9e2d2, dirt: 0.25 },
+    sash: { color: 0xf1e9d8, scale: 14 },
+    netela: { color: 0xf6f0e2, border: [0x8e1b16, 0x8e1b16, 0x8e1b16], borderWidth: 0.04, dirt: 0.05 },
+    whiskers: { dark: 0x070504, middle: 0x15100d, light: 0x2c231d, strandsPerCard: 5 },
+  },
   taytu: {
-    model: 'woman',
     skin: ['skin_woman', [1.72, 2.06, 2.0]],
     tunic: { color: 0x4a0d12, border: [0xc8922c, 0x6b3423, 0xe3b955], borderWidth: 0.05, dirt: 0 },
     turban: { color: 0xf3ecdc, dirt: 0 },
@@ -179,6 +186,7 @@ async function prototype(kind) {
           teeth: () => M.teethMaterial(),
           hair: () => M.hairMaterial(look.hair[0], 0.0021, look.hair[1]),
           beard: () => M.hairMaterial(look.beard[0], look.boots ? 0.001 : 0.0017, look.beard[1]),
+          whiskers: () => strandMaterial(look.whiskers),
           brows: () => M.browMaterial('brows', kind === 'elder' ? 0x8a7f74 : look.brows || 0x1a120d),
           lashes: () => M.browMaterial('lashes', 0x0c0806),
         };

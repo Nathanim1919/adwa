@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { Assets } from '../core/Assets.js';
 import { NOISE } from '../characters/materials.js';
+import { strandMaterial } from '../characters/strands.js';
 
 const BREATHS_PER_SECOND = 0.28;
 const HEAD_PIVOT = new THREE.Vector3(0, 0.78, 0.4); // the neck, where the head turns
-const HEAD_PARTS = ['head'];
+const HEAD_PARTS = ['head', 'headMane'];
 
 /** Colours of the coat, shared by the body and the face. All positions are in the metres of lion.glb. */
 const COAT = `
@@ -76,23 +77,47 @@ function hideMaterial(isHead) {
   return material;
 }
 
-/** uv = (shade from dark to golden, root to tip). */
-function maneMaterial() {
-  const material = new THREE.MeshStandardMaterial({ roughness: 0.72, side: THREE.DoubleSide });
+const MANE_TONES = { dark: 0x120c08, middle: 0x4d3019, light: 0xa67c48, strandsPerCard: 26, roughness: 0.7 };
+
+const FUR_LAYERS = 4; // each one draws the whole skin again
+
+/**
+ * Short fur: the same skin drawn again and again, each time a little further out, keeping only the points where a hair still stands.
+ * The hairs lean back from the nose to the tail.
+ */
+function furMaterial(isHead) {
+  const material = hideMaterial(isHead);
+  const paintHide = material.onBeforeCompile;
   material.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vLock;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLock = uv;');
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vLock;').replace(
-      '#include <map_fragment>',
+    paintHide(shader);
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying float vLayer;').replace(
+      '#include <begin_vertex>',
+      `#include <begin_vertex>
+        vLayer = float(gl_InstanceID + 1) / float(${FUR_LAYERS});
+        vec3 lean = vec3(0., -.35, ${isHead ? '-.25' : '-.9'});
+        transformed += (normal + lean * vLayer) * vLayer * ${isHead ? '.0055' : '.011'};
+        vLion = position + (lean * vLayer) * .004;`,
+    );
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLayer;').replace(
+      '#include <alphatest_fragment>',
       `
-        vec3 dark = vec3(.050, .024, .012), brown = vec3(.22, .105, .038), gold = vec3(.50, .29, .11);
-        vec3 lock = vLock.x < .5 ? mix(dark, brown, vLock.x * 2.) : mix(brown, gold, vLock.x * 2. - 1.);
-        diffuseColor.rgb = lock * (.35 + .85 * vLock.y);`,
+        vec3 place = vLion * ${isHead ? '620.' : '430.'};
+        float stands = vh(floor(place) + .5);
+        float hairWidth = length(fract(place) - .5);
+        if (stands < vLayer * .92 || hairWidth > .75 - vLayer * .35 || wetness > .02) discard;
+        diffuseColor.rgb *= mix(.55, 1.25, vLayer);`,
     );
   };
-  material.customProgramCacheKey = () => 'lion-mane';
+  material.customProgramCacheKey = () => (isHead ? 'lion-face-fur' : 'lion-body-fur');
   return material;
+}
+
+/** The layers of fur over one part of the lion. */
+function growFur(mesh, isHead) {
+  const fur = new THREE.InstancedMesh(mesh.geometry, furMaterial(isHead), FUR_LAYERS);
+  for (let i = 0; i < FUR_LAYERS; i++) fur.setMatrixAt(i, new THREE.Matrix4());
+  fur.receiveShadow = true;
+  return fur;
 }
 
 /** A lion at rest: it breathes, and now and then looks from side to side. */
@@ -109,13 +134,15 @@ export class Lion {
     this.body = new THREE.Group();
     this.group.add(this.body, this.neck);
 
-    const materials = { head: hideMaterial(true), body: hideMaterial(false), mane: maneMaterial() };
+    const mane = strandMaterial(MANE_TONES);
+    const materials = { head: hideMaterial(true), body: hideMaterial(false), headMane: mane, mane };
     for (const mesh of [...model.children]) {
       mesh.material = materials[mesh.name];
       mesh.castShadow = mesh.receiveShadow = true;
       const turns = HEAD_PARTS.includes(mesh.name);
       if (turns) mesh.position.sub(HEAD_PIVOT);
       (turns ? this.neck : this.body).add(mesh);
+      if (mesh.name === 'head' || mesh.name === 'body') mesh.add(growFur(mesh, turns));
     }
   }
 
