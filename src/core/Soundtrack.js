@@ -4,7 +4,7 @@ const UNDER_DIALOGUE = 0.35; // the march steps back while people speak
 
 /**
  * Chooses the recorded song for the moment: one for the menus, one for the march toward the Italian army.
- * The recordings are copyrighted and not in git (see CREDITS.md). Without them the game plays its own music.
+ * The recordings are copyrighted and not in git (see CREDITS.md). Without them the game has no music, only the sounds of the world.
  */
 export class Soundtrack {
   constructor(volume) {

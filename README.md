@@ -44,7 +44,7 @@ Graphics quality is in Settings, or `?q=low|medium|high|ultra`. Resolution drops
 
 ## Code
 
-- `src/core`: assets, input, renderer and post-processing, synthesised audio
+- `src/core`: assets, input, renderer and post-processing, synthesised sound effects
 - `src/world`: terrain, sky, plants, village, collision, the marching army. `layout.js` holds the map
 - `src/characters`: loading, materials, hair, faces, weapons and clothing
 - `src/game`: camera, `Fighter.js` (moves and opponent AI), `Techniques.js` (kick, whirl, counter, spears), `Riflemen.js`, `CapturedRifle.js`, `Enemies.js`, `Player.js`, `UI.js`, `LevelPicker.js`, and the story: `Mission.js` (Level One), `LevelTwo.js`, `Battle.js` (shared battle tools), `LevelThree.js`, `LevelSky.js`
@@ -58,9 +58,9 @@ Graphics quality is in Settings, or `?q=low|medium|high|ultra`. Resolution drops
 
 - Belay is a fictional boy, named in honour of Belay Zeleke, who led resistance to the Italian occupation of 1936 to 1941. The game is set a generation before him.
 - The people and the village are fictional. Gebre having fought at Dogali is invented backstory.
-- The messenger's words paraphrase Menelik II's mobilisation proclamation of September 1895. They are not a quotation.
+- The opening quotes passages of Menelik II's call to arms of September 1895, in Amharic, from Gebre Selassie's chronicle as printed by Dechasa Abebe (2022). The English is our own translation. The messenger in Level One repeats it in short.
 - The flag with the crowned Lion of Judah, over the village and carried by the army, follows a picture of the imperial flag dated 1935. In 1895 the colours usually flew as three separate pennants, so this is a symbolic choice. `tools/build-flag.py` makes its texture.
 - Belay's horse is named after Abba Koster, the horse-name of Belay Zeleke. The horse, its coat and saddlery are original work, sculpted by `tools/build-horse.mjs`; the saddlery is inspired by Ethiopian tack and has not been checked by a historian.
 - `tools/build-skins.mjs` prepares the skins and `tools/build-characters.mjs` the people, including the soldiers.
-- The grandfather's stories name real events: Dogali (1887), Gundet and Gura (1875 and 1876) and the stelae of Aksum. The children play ganna, a traditional stick-and-ball game linked with Ethiopian Christmas.
+- The grandfather's story joins history (Aksum, Lalibela, the Ethiopic letters, Gundet, Gura and Dogali) with tradition (the angels of Lalibela, the king who sheltered the first Muslims). `docs/STORY-BOOK.md` says which is which. The children play ganna, a traditional stick-and-ball game linked with Ethiopian Christmas.
 - Landscape, plants and the boy's clothes and hair rest on general knowledge and the images in `adwaImages/`, not on a specific source. Have someone who knows the region and period review them.

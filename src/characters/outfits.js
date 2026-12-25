@@ -38,7 +38,9 @@ export function wearSash(player, color) {
 
 function dressPart(player, part, cloth) {
   const material = clothMaterial(cloth);
-  player.ch.model.traverse((node) => { if (node.name === part) node.material = material; });
+  player.ch.model.traverse((node) => {
+    if (node.name === part) node.material = material;
+  });
   if (part === 'netela' && player.tail) player.tail.mesh.material = material; // its loose end behind the shoulder
 }
 

@@ -81,6 +81,26 @@ All of this is invented, set inside the real battle.
    Belay keeps the bullet, and Gebre says that not firing was the harder thing.
 6. **The summit.** The flag goes up. Gebre warns that a greater army will come, which leads to Adwa.
 
+## The opening: the call, September 1895
+
+- **History:** Menelik II called his people to war against Italy. His words here are passages from Gebre Selassie's chronicle (1959 E.C., p. 225), printed by Dechasa Abebe, "Kǝtät Awaj", EJOSSAH 18/2 (2022): https://ejol.aau.edu.et/index.php/EJOSSAH/article/download/8939/7114/22283
+- **Versions differ.** A later quotation adds words such as "Ethiopia". We use the chronicle's.
+- **Left out:** the meeting places, and the threat to those who stayed at home. The call named Shewa and the northern regions, not every people of Ethiopia; show many peoples *answering* it instead.
+- **The court:** a painting in the British Museum shows Menelik on a throne with attendants carrying a royal umbrella and a fly-whisk, and soldiers beside him: https://www.britishmuseum.org/collection/object/E_Af1969-33-8
+- **Invented:** this hall and its decoration, the lions lying at the throne, Taytu's crown, Taytu seated beside him as he speaks, and the moment itself. Such calls were announced to the royal drum, the negarit.
+- **How they look:** the Emperor after a painted portrait, the Empress after a tinted photograph, both supplied by the project's owner.
+
+## The fireside story: what we have, and how to keep it
+
+The old man tells it as a sung tale: call and answer ("Teret, teret!" "Yelam beret!"), returning lines ("Who made it?" "Your people made it."), and great names for heroes. The words are in `src/text/en.js`, the pictures in `src/world/TaleStage.js`.
+
+**The three ways to keep a country** run through the whole game: *learn it, share it, and if someone comes to take it, stand in front of it.* The boy hears them in Level One. He says them back as an old man in Level Five. Later levels should let the player do all three.
+
+- **History:** Aksum's carved stelae, of which the tallest standing is about 24 metres, its Red Sea trade and its gold coins with the kings' portraits; the churches of Lalibela, cut downward from living rock; the Ethiopic letters with their seven forms; Gundet (1875), Gura (1876) and Dogali (1887).
+- **Tradition:** angels worked on Lalibela's churches at night. Muslim tradition tells how the king of Aksum sheltered the first Muslims and sent back the gifts brought to win them over; the old man calls these gifts gold. https://en.wikipedia.org/wiki/Migration_to_Abyssinia and https://www.metmuseum.org/essays/the-rock-hewn-churches-of-lalibela
+- **Invented:** the old man's wording, and people raising the stele with ropes. How it was really raised is not known for certain.
+- **To check with an Amharic speaker:** the closing words "ተረቴን መልሱ፣ አፌን በዳቦ አብሱ". We found no printed source yet.
+
 ## Adwa, 1 March 1896 (planned)
 
 - **History:** Four Italian brigades marched from about 2:30 at night and lost touch with each other in the mountains. Albertone's brigade was broken by about 8:30, and Dabormida's withdrew about 14:00.

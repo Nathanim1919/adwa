@@ -54,7 +54,9 @@ export class Song {
 
   play() {
     if (this.targetLevel === 0 || document.hidden || !this.element.paused) return;
-    this.element.play().catch(() => { /* blocked until a gesture, or no song file */ });
+    this.element.play().catch(() => {
+      /* blocked until a gesture, or no song file */
+    });
   }
 
   stepFade() {

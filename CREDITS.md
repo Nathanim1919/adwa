@@ -16,7 +16,7 @@ All third-party art is CC0 (public domain). Fonts use the SIL Open Font License.
 - **Poly Haven**
   - Textures: dry_ground_01, red_laterite_soil_stones, withered_grass, rocky_trail, rock_face_03, stacked_stone_wall, rustic_stone_wall, clay_plaster, thatch_roof_angled, bark_brown_02, rough_linen, brown_leather, weathered_planks
   - Sky: kloofendal_48d_partly_cloudy_puresky
-  - Models: namaqualand_boulder_04, namaqualand_boulder_05, shrub_03, shrub_04, wicker_basket_01, brass_pot_01, planter_pot_clay, jug_01, wooden_stool_01, ceramic_vase_02
+  - Models: namaqualand_boulder_04, namaqualand_boulder_05, shrub_03, shrub_04, wicker_basket_01, brass_pot_01, planter_pot_clay, jug_01, wooden_stool_01, ceramic_vase_02, lion_head (the lions' faces, and in gold on the thrones)
 - **Fonts**: Cormorant Garamond, Noto Serif Ethiopic
 
-Libraries: three.js and Vite (MIT). All other music and the sound effects are generated in code.
+Libraries: three.js and Vite (MIT). There is no other music. The sound effects are generated in code.

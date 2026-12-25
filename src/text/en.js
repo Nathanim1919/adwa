@@ -13,15 +13,178 @@ export default {
     comingSoon: 'Coming soon',
     close: 'Close',
     begin: (level) => `Begin Level ${level}`,
-    songCredit: 'Music: “Adwa” by Ejigayehu “Gigi” Shibabaw. © Ejigayehu Shibabaw and the respective rights holders. “Fanno” (ፋኖ ፋኖ) by Kassa Tessema. © Kassa Tessema and the respective rights holders.',
+    songCredit:
+      'Music: “Adwa” by Ejigayehu “Gigi” Shibabaw. © Ejigayehu Shibabaw and the respective rights holders. “Fanno” (ፋኖ ፋኖ) by Kassa Tessema. © Kassa Tessema and the respective rights holders.',
   },
 
   levels: {
-    village: { number: 'One', name: 'The village', date: 'September 1895', summary: 'A herder’s staff, a village at peace, and a drum about to sound.' },
+    village: {
+      number: 'One',
+      name: 'The village',
+      date: 'September 1895',
+      summary: 'A herder’s staff, a village at peace, and a drum about to sound.',
+    },
     road: { number: 'Two', name: 'The road north', date: 'Late 1895', summary: 'Belay meets the horse Koster and rides under the flag.' },
-    alagi: { number: 'Three', name: 'Amba Alagi', date: '7 December 1895', summary: 'A mountain held by Italy, and an army climbing through the dawn.' },
+    alagi: {
+      number: 'Three',
+      name: 'Amba Alagi',
+      date: '7 December 1895',
+      summary: 'A mountain held by Italy, and an army climbing through the dawn.',
+    },
     adwa: { number: 'Four', name: 'Adwa', date: '1 March 1896', summary: 'The great battle. Belay becomes a leader.' },
     sky: { number: 'Five', name: 'The sky', date: 'Spring 1936', summary: 'Forty years later, a new sound comes over the hills.' },
+  },
+
+  /** The original words are in src/data/call.js; keep the lines in the same order. */
+  call: {
+    opening: {
+      native: 'መስከረም ፲፰፻፹፰',
+      title: 'The call',
+      body: 'September 1895. The army of Italy has marched into the north of Ethiopia. The Emperor has the great drum beaten.',
+    },
+    menelik: { name: 'Emperor Menelik II', title: 'ዳግማዊ ምኒልክ' },
+    lines: [
+      'An enemy has come.',
+      'I saw our cattle dying and our people worn out, so until now I kept silent. But he comes on and on, digging into the earth like a mole.',
+      'Now, with God’s help, I will not hand over my country.',
+      'My people, I do not believe I have wronged you before now. And you have never disappointed me.',
+      'You who are strong, help me with your strength. You who are not, help me with your prayers, for your children, your wife and your faith.',
+    ],
+    travels: {
+      native: 'የክተት አዋጅ',
+      title: 'From drum to drum',
+      body: 'The call goes from market to market and from hill to hill. It has not yet reached one small village in the north.',
+    },
+    messenger: {
+      arrives:
+        'The drums are beating the Emperor’s call in every market! An enemy has come, he says, and digs into our earth like a mole. He will not hand over his country.',
+      asks: 'And he says: “You who are strong, help me with your strength. You who are not, help me with your prayers.”',
+    },
+  },
+
+  /**
+   * The old man's story. It is told the Ethiopian way: he calls "teret teret", the children answer, and lines return like a song.
+   * `original` is what is said in Amharic; `picture` is one of the pictures in src/world/TaleStage.js.
+   */
+  tale: {
+    skip: 'Skip the story',
+    opening: [
+      { who: 'boy', say: 'A story, Ababa! A big one! One with lions in it!', mood: { smile: 1, browUp: 0.6 } },
+      { who: 'elder', original: 'ተረት ተረት!', say: 'Teret, teret! A story, a story!', mood: { smile: 0.8, browUp: 0.5 } },
+      { who: 'girl', original: 'የላም በረት!', say: 'Yelam beret! We are listening, Ababa!', mood: { smile: 1 } },
+      { who: 'me', say: 'Selam, Ababa. Is there room for one more at the fire?', mood: { smile: 0.7 } },
+      { who: 'elder', say: 'For you, Belay, always. Sit. This is the oldest story I own, and you are in it.', mood: { smile: 0.6 } },
+      {
+        who: 'elder',
+        say: 'Wake, old fire, and lend me your tongue! Let me tell of the high country, nearest to the sun: of the hands that made it, and the hearts that would not let it go.',
+        mood: { browUp: 0.6 },
+      },
+    ],
+    pictures: [
+      {
+        picture: 'aksum',
+        lines: [
+          {
+            who: 'elder',
+            say: 'First came Aksum, Aksum of the tall stones! Her ships crossed the Red Sea, and her kings pressed their own faces into gold.',
+          },
+          {
+            who: 'elder',
+            say: 'And they said: let us raise one stone higher than fourteen men. They pulled as one ox pulls. They breathed as one chest breathes. Ho! And ho! And the mountain stood up.',
+          },
+          { who: 'girl', say: 'Who made it, Ababa?' },
+          { who: 'elder', say: 'Your people made it.' },
+        ],
+      },
+      {
+        picture: 'lalibela',
+        lines: [
+          {
+            who: 'elder',
+            say: 'Then came Lalibela, the king who built downward. Other kings pile stone upon stone. He looked into the living rock, and saw a church asleep inside it.',
+          },
+          {
+            who: 'elder',
+            say: 'All day the chisels rang like rain. And at night, the old ones say, angels picked up the tools, so that every morning found more done than the evening had left.',
+          },
+          { who: 'boy', say: 'Who made it, Ababa?' },
+          { who: 'elder', say: 'Your people made it. And the angels, a little.' },
+        ],
+      },
+      {
+        picture: 'letters',
+        lines: [
+          {
+            who: 'elder',
+            original: 'ሀ ሁ ሂ ሃ ሄ ህ ሆ',
+            say: 'But a stone can only stand. A word can walk! So our people made letters of their own, and gave to each one seven faces.',
+          },
+          { who: 'girl', original: 'ሀ! ሁ! ሂ!', say: 'Ha! Hu! Hi! I know them, Ababa! I know them all!' },
+          { who: 'elder', say: 'Then you are rich. An enemy can burn a house, little one. He cannot burn what you know by heart.' },
+        ],
+      },
+      {
+        picture: 'table',
+        lines: [
+          {
+            who: 'elder',
+            say: 'And the house had many rooms. Farmers and herders, people of the cross and people of the crescent, each with their own songs and their own tongue, and one basket of bread between them.',
+          },
+          {
+            who: 'elder',
+            say: 'Once strangers came over the sea, hunted for their faith. Gold was sent to the king of Aksum, to buy them back. He returned the gold. He kept the strangers.',
+          },
+          { who: 'boy', say: 'He gave back the gold?' },
+          { who: 'elder', say: 'All of it. A land is only as great as the people it makes room for.' },
+        ],
+      },
+      {
+        picture: 'defenders',
+        lines: [
+          {
+            who: 'elder',
+            say: 'But a lamp on a hill is seen from far away. They came from the north with new rifles, to Gundet, and to Gura. They came from over the sea with cannon, to Dogali. And each time, the drum spoke.',
+          },
+          {
+            who: 'elder',
+            say: 'Then up rose Yohannes the king, who bent only to pray. Up rose Alula of the swift spears, who fell on Dogali as the storm falls on dry grass. They were afraid, and they stood. That is all that brave means.',
+          },
+          { who: 'girl', say: 'And who kept it, Ababa?' },
+          { who: 'elder', say: 'Nobody gave it to us, and nobody kept it for us. Your people kept it.' },
+        ],
+      },
+    ],
+    closing: [
+      { who: 'me', say: 'But I only herd goats, Ababa. What can I keep?', mood: { browUp: 0.8, frown: 0.3 } },
+      {
+        who: 'elder',
+        say: 'Everything, Belay. A country is kept in three ways. Learn it, so you know what it is worth. Share it, so that no one stands alone. And if someone comes to take it, stand in front of it.',
+        mood: { browUp: 0.4 },
+      },
+      { who: 'elder', say: 'Most days, the first two are enough. Now, children! Who made it?', mood: { smile: 0.6 } },
+      { who: 'boy', say: 'Our people made it!', mood: { smile: 1 } },
+      { who: 'elder', say: 'Who kept it?', mood: { smile: 0.7 } },
+      { who: 'girl', say: 'Our people kept it!', mood: { smile: 1 } },
+      { who: 'elder', say: 'And who will keep it now? ... Belay? What do you hear?', mood: { browUp: 0.6, smile: 0.3 } },
+      { who: 'me', say: 'Birds. The fire. Children laughing, and the flag snapping in the wind.', mood: { browUp: 0.5 } },
+      {
+        who: 'elder',
+        say: 'That is what a country sounds like when it is free. Learn the sound well, so you will know if it ever stops.',
+        mood: { browDown: 0.3 },
+      },
+      {
+        who: 'elder',
+        original: 'ተረቴን መልሱ፣ አፌን በዳቦ አብሱ።',
+        say: 'My story is told. Give it back to me one day, and wipe my mouth with bread!',
+        mood: { smile: 0.9 },
+      },
+      { who: 'me', say: 'Ababa, is it true that Balambaras Gebre was at Dogali?', mood: { browUp: 0.7 } },
+      {
+        who: 'elder',
+        say: 'He was, and he carries it still. Go and hear it from him. He is in the training yard, and he says you hold that staff like a broom.',
+        mood: { smile: 0.9 },
+      },
+    ],
   },
 
   rifle: {
@@ -37,11 +200,16 @@ export default {
   },
 
   alagi: {
-    opening: { native: 'አምባ አላጌ', title: 'Level Three: Amba Alagi', body: '7 December 1895. Two thousand soldiers of Italy hold the mountain. Before dawn, the army of Ras Makonnen begins to climb.' },
+    opening: {
+      native: 'አምባ አላጌ',
+      title: 'Level Three: Amba Alagi',
+      body: '7 December 1895. Two thousand soldiers of Italy hold the mountain. Before dawn, the army of Ras Makonnen begins to climb.',
+    },
     briefing: {
       lookUp: 'Look up. Three walls of stone, four guns, and above them the summit. Major Toselli holds it for Italy.',
       soHigh: 'It is so high, Balambaras.',
-      onlyAHill: 'A mountain is only a hill that people are afraid of. Ras Makonnen goes up the middle. Fitawrari Gebeyehu is already ahead of him.',
+      onlyAHill:
+        'A mountain is only a hill that people are afraid of. Ras Makonnen goes up the middle. Fitawrari Gebeyehu is already ahead of him.',
       oneBullet: 'Their rifle fires one bullet, then the man must load. Watch the red line. When it burns, be somewhere else.',
       showMe: 'Now show me what your body has learned. Quickly.',
     },
@@ -75,7 +243,8 @@ export default {
       objective: ['A soldier’s rifle', 'Take the rifle lying by the wall.'],
       flash: ['CAPTURED RIFLE', 'የተማረከ ጠመንጃ'],
       heavy: 'It is heavier than my sword.',
-      weight: 'It should be. A sword asks you to look at a man. This lets you forget to. Count every bullet, Belay, and know why you spent it.',
+      weight:
+        'It should be. A sword asks you to look at a man. This lets you forget to. Count every bullet, Belay, and know why you spent it.',
     },
     loss: {
       wallIsOurs: 'The first wall is ours! Belay, did you see? They ran like goats! And look at you, with a rifle!',

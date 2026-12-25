@@ -224,7 +224,9 @@ export class LevelThree extends Battle {
       }
     };
     fireUntilStopped();
-    return () => { firing = false; };
+    return () => {
+      firing = false;
+    };
   }
 
   async charge() {
@@ -236,7 +238,13 @@ export class LevelThree extends Battle {
 
     this.cine();
     const { x, y, z } = player.pos;
-    rig.play({ from: this.y(x - 5, z - 7, 1.4), to: this.y(x - 3.5, z - 5, 1.7), lookFrom: new THREE.Vector3(x, y + 1.7, z), time: 4, fov: 44 });
+    rig.play({
+      from: this.y(x - 5, z - 7, 1.4),
+      to: this.y(x - 3.5, z - 5, 1.7),
+      lookFrom: new THREE.Vector3(x, y + 1.7, z),
+      time: 4,
+      fov: 44,
+    });
     g.host.front = 66;
     g.audio.drum(1, 46);
     g.audio.fury();
@@ -247,13 +255,23 @@ export class LevelThree extends Battle {
     g.cavalry = true;
     g.war.volley = 1;
 
-    this.advance([[zewde, -5, 92], [worku, 4, 90], [desta, 0, 98], [alemu, 8, 94], [tariku, -9, 95]]);
+    this.advance([
+      [zewde, -5, 92],
+      [worku, 4, 90],
+      [desta, 0, 98],
+      [alemu, 8, 94],
+      [tariku, -9, 95],
+    ]);
     g.allies = [worku, alemu, tariku, zewde];
     this.stopGuns = this.startBombardment({
       pause: 3.4,
-      aim: (target) => { // where the rider will be when the shell lands
+      aim: (target) => {
+        // where the rider will be when the shell lands
         const lead = 2.1 * (target.riding ? target.riding.v : target.speed);
-        return { x: target.pos.x + Math.sin(target.yaw) * lead + randomAround(5), z: target.pos.z + Math.cos(target.yaw) * lead + randomAround(5) };
+        return {
+          x: target.pos.x + Math.sin(target.yaw) * lead + randomAround(5),
+          z: target.pos.z + Math.cos(target.yaw) * lead + randomAround(5),
+        };
       },
     });
     gebre.leading = false;
@@ -298,7 +316,14 @@ export class LevelThree extends Battle {
     g.allies = [worku, alemu, tariku, zewde, gebre];
     gebre.weapon.visible = true;
     g.host.front = 34;
-    this.advance([[zewde, -9, 38], [worku, 6, 40], [desta, 1, 50], [alemu, 10, 44], [tariku, -11, 39], [gebre, -2, 40]]);
+    this.advance([
+      [zewde, -9, 38],
+      [worku, 6, 40],
+      [desta, 1, 50],
+      [alemu, 10, 44],
+      [tariku, -11, 39],
+      [gebre, -2, 40],
+    ]);
     g.setMarker({ x: 0, z: 30, h: 2 });
     this.setObjective(wall.approach);
     g.ui.hint(wall.approachHint, 8);
@@ -306,7 +331,10 @@ export class LevelThree extends Battle {
 
     g.setMarker(null);
     await this.fightOn(this.wallGuards, ...wall.objective, {
-      tips: [[wall.counterTip, () => marks.counter, 12], [wall.disarmTip, () => marks.disarm, 12]],
+      tips: [
+        [wall.counterTip, () => marks.counter, 12],
+        [wall.disarmTip, () => marks.disarm, 12],
+      ],
     });
     this.stopGuns();
     if (player.riding) player.riding.dismount(true);
@@ -428,7 +456,9 @@ export class LevelThree extends Battle {
     player.yaw = NORTH + 0.1;
     player.sync();
     wearSash(player, DESTA_SASH);
-    desta.ch.model.traverse((node) => { if (node.name === 'sash') node.visible = false; });
+    desta.ch.model.traverse((node) => {
+      if (node.name === 'sash') node.visible = false;
+    });
     this.shot([1.9, 7.6, 1.0], [1.6, 7.9, 1.1], [0.75, 10.3, 0.95], { time: 4, fov: 38 });
     await g.wait(1.8);
 
@@ -463,7 +493,13 @@ export class LevelThree extends Battle {
     g.allies = [gebre, zewde, worku, alemu, tariku];
     g.host.front = -26;
     g.war.volley = 1.2;
-    this.advance([[gebre, -3, -20], [zewde, 6, -16], [worku, -8, -18], [alemu, 9, -21], [tariku, -11, -14]]);
+    this.advance([
+      [gebre, -3, -20],
+      [zewde, 6, -16],
+      [worku, -8, -18],
+      [alemu, 9, -21],
+      [tariku, -11, -14],
+    ]);
     g.setMarker({ x: 0, z: -44, h: 2 });
     this.setObjective(battery.approach);
     ui.hint(battery.angerHint, 8);
@@ -480,7 +516,10 @@ export class LevelThree extends Battle {
     this.captain.idle = 'armsFolded';
     player.capturedRifle.reserve = 1; // the last bullet belongs to the scene after the duel
     await this.fightOn(this.gunCrew, ...battery.objective, {
-      tips: [[battery.rifleTip, () => marks.rifleShot, 12], [battery.whirlTip, () => marks.whirl, 10]],
+      tips: [
+        [battery.rifleTip, () => marks.rifleShot, 12],
+        [battery.whirlTip, () => marks.whirl, 10],
+      ],
     });
     stopGuns();
     for (const gun of mountain.guns) gun.userData.taken = true;
@@ -507,11 +546,16 @@ export class LevelThree extends Battle {
     // Friends stand in a line and watch: this fight is Belay's alone.
     g.allies = [];
     [gebre, zewde, worku, alemu, tariku].forEach((friend, i) => {
-      friend.walkTo(-9 + i * 4.2, -52.6 + (i % 2), { run: true }).then(() => { friend.yaw = NORTH; });
+      friend.walkTo(-9 + i * 4.2, -52.6 + (i % 2), { run: true }).then(() => {
+        friend.yaw = NORTH;
+      });
     });
     player.capturedRifle.swordsOnly = true;
     await this.fightOn([captain], ...lines.objective, {
-      tips: [[lines.kickTip, () => marks.counter && marks.kick, 16], [lines.cleaveTip, () => marks.cleave, 12]],
+      tips: [
+        [lines.kickTip, () => marks.counter && marks.kick, 16],
+        [lines.cleaveTip, () => marks.cleave, 12],
+      ],
     });
     player.capturedRifle.swordsOnly = false;
   }
@@ -589,7 +633,13 @@ export class LevelThree extends Battle {
     audio.mode = 'war';
     this.setObjective(summit.objective);
     g.setMarker({ ...goal, h: 2.4 });
-    this.advance([[gebre, 2.5, -101], [zewde, 6, -100], [worku, -7, -101], [alemu, 8, -102.5], [tariku, -5, -99]]);
+    this.advance([
+      [gebre, 2.5, -101],
+      [zewde, 6, -100],
+      [worku, -7, -101],
+      [alemu, 8, -102.5],
+      [tariku, -5, -99],
+    ]);
     await g.until(() => Math.hypot(player.pos.x - goal.x, player.pos.z - goal.z) < 4.5);
 
     g.setMarker(null);
@@ -614,14 +664,18 @@ export class LevelThree extends Battle {
     for (const friend of cheering) friend.idle = 'idle';
     this.put(gebre, x + 2.2, z + 2.3, -2.4);
     player.baseMood = null;
-    await this.m.talk(gebre, [
-      ['me', summit.onlyUniforms, { mood: { browUp: 0.8, frown: 0.6 } }],
-      [gebre, summit.fire, { mood: { browUp: 0.5, smile: 0.2 } }],
-      ['me', summit.bullet, { mood: { browUp: 0.6, frown: 0.3 } }],
-      [gebre, summit.hardestShot, { mood: { browUp: 0.4, smile: 0.4 } }],
-      ['me', summit.isItOver, { mood: { browUp: 0.8 } }],
-      [gebre, summit.adwa, { mood: STERN }],
-    ], { stay: true });
+    await this.m.talk(
+      gebre,
+      [
+        ['me', summit.onlyUniforms, { mood: { browUp: 0.8, frown: 0.6 } }],
+        [gebre, summit.fire, { mood: { browUp: 0.5, smile: 0.2 } }],
+        ['me', summit.bullet, { mood: { browUp: 0.6, frown: 0.3 } }],
+        [gebre, summit.hardestShot, { mood: { browUp: 0.4, smile: 0.4 } }],
+        ['me', summit.isItOver, { mood: { browUp: 0.8 } }],
+        [gebre, summit.adwa, { mood: STERN }],
+      ],
+      { stay: true },
+    );
     ui.endSay();
   }
 

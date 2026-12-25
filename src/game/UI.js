@@ -5,20 +5,77 @@ import { text } from '../text/index.js';
 import { LevelPicker } from './LevelPicker.js';
 const $ = (s) => document.querySelector(s);
 const SONG_CREDIT = `<p class="small song">${text.menu.songCredit}</p>`;
-const HELP = [['W A S D', 'Move'], ['Mouse', 'Look around'], ['Shift', 'Run'], ['Space', 'Jump'], ['C', 'Crouch'], ['E', 'Talk, continue, mount or get down'], ['H', 'Tell your horse to stay, or call him'], ['On horseback', 'Shift gallops, Space leaps, C walks'], ['Left click', 'Strike; three in a row ends in a finisher'], ['F', 'Heavy blow that breaks a guard'], ['Right click', 'Guard; raise it as the blow lands to parry'], ['Q', 'Roll clear'], ['V', 'Kick: breaks a guard, or knocks a weapon away after a parry'], ['Click, F', 'Whirl: a full circle for a crowd'], ['Click, click, F', 'Cleave: splits any guard'], ['Run, then C', 'Slide under a shot and take the legs'], ['After a parry', 'Click at once for a counter'], ['G', 'Throw a spear, from Level Three on'], ['X or middle click', 'Hold to aim a captured rifle, let go to fire; roll to cancel'], ['Shift + click', 'Rushing strike'], ['Space, click', 'Leaping slam'], ['R', "Lion's Fury, when the gold bar is full"]];
+const HELP = [
+  ['W A S D', 'Move'],
+  ['Mouse', 'Look around'],
+  ['Shift', 'Run'],
+  ['Space', 'Jump'],
+  ['C', 'Crouch'],
+  ['E', 'Talk, continue, mount or get down'],
+  ['H', 'Tell your horse to stay, or call him'],
+  ['On horseback', 'Shift gallops, Space leaps, C walks'],
+  ['Left click', 'Strike; three in a row ends in a finisher'],
+  ['F', 'Heavy blow that breaks a guard'],
+  ['Right click', 'Guard; raise it as the blow lands to parry'],
+  ['Q', 'Roll clear'],
+  ['V', 'Kick: breaks a guard, or knocks a weapon away after a parry'],
+  ['Click, F', 'Whirl: a full circle for a crowd'],
+  ['Click, click, F', 'Cleave: splits any guard'],
+  ['Run, then C', 'Slide under a shot and take the legs'],
+  ['After a parry', 'Click at once for a counter'],
+  ['G', 'Throw a spear, from Level Three on'],
+  ['X or middle click', 'Hold to aim a captured rifle, let go to fire; roll to cancel'],
+  ['Shift + click', 'Rushing strike'],
+  ['Space, click', 'Leaping slam'],
+  ['R', "Lion's Fury, when the gold bar is full"],
+];
 /** The touch button is small, so it shows only what kind of action the prompt is. */
 function touchLabel(prompt) {
   if (prompt.startsWith('Ride')) return 'Ride';
   if (prompt.startsWith('Get')) return 'Get off';
   return prompt === text.rifle.take ? 'Take' : 'Talk';
 }
-const firstGesture = () => new Promise((resolve) => {
-  for (const gesture of ['pointerup', 'keydown']) addEventListener(gesture, resolve, { once: true });
-});
+const firstGesture = () =>
+  new Promise((resolve) => {
+    for (const gesture of ['pointerup', 'keydown']) addEventListener(gesture, resolve, { once: true });
+  });
 /** All DOM: HUD, dialogue, menus and cards. Holds no game rules. */
 export class UI {
-  constructor(game) { this.g = game; this.levelPicker = new LevelPicker((level) => game.playLevel(level)); this.v = new THREE.Vector3(); this.bars = new Map(); /* Any click or tap continues a conversation; the event is swallowed so it never also swings the staff. */ const go = (e) => { if (!this.advance || game.paused || e.button > 0 || (e.type === 'pointerdown' && e.pointerType === 'mouse')) return; e.stopImmediatePropagation(); this.advance(); }; addEventListener('mousedown', go, true); addEventListener('pointerdown', go, true); $('#pauseBtn').addEventListener('click', () => game.pause()); addEventListener('keydown', (e) => { if ((e.code === 'KeyE' || e.code === 'Enter' || e.code === 'Space') && this.advance && !e.repeat) { e.preventDefault(); e.stopImmediatePropagation(); this.advance(); } }, true); }
-  progress(p) { $('.load b').style.clipPath = `inset(0 ${100 - p * 100}% 0 0)`; }
+  constructor(game) {
+    this.g = game;
+    this.levelPicker = new LevelPicker((level) => game.playLevel(level));
+    this.v = new THREE.Vector3();
+    this.bars = new Map();
+    /* Any click or tap continues a conversation; the event is swallowed so it never also swings the staff. */ const go = (e) => {
+      if (
+        !this.advance ||
+        game.paused ||
+        e.button > 0 ||
+        e.target.closest?.('.skip') ||
+        (e.type === 'pointerdown' && e.pointerType === 'mouse')
+      )
+        return;
+      e.stopImmediatePropagation();
+      this.advance();
+    };
+    addEventListener('mousedown', go, true);
+    addEventListener('pointerdown', go, true);
+    $('#pauseBtn').addEventListener('click', () => game.pause());
+    addEventListener(
+      'keydown',
+      (e) => {
+        if ((e.code === 'KeyE' || e.code === 'Enter' || e.code === 'Space') && this.advance && !e.repeat) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          this.advance();
+        }
+      },
+      true,
+    );
+  }
+  progress(p) {
+    $('.load b').style.clipPath = `inset(0 ${100 - p * 100}% 0 0)`;
+  }
   /** Opens the title. If the browser is still blocking sound, one key or tap is asked for first, and starts the music. */
   async welcome() {
     if (!this.g.soundtrack.playing) {
@@ -28,33 +85,232 @@ export class UI {
     }
     $('#loading').classList.add('hidden');
   }
-  hud(on) { $('#hud').classList.toggle('hidden', !on); $('#pauseBtn').classList.toggle('hidden', !on); document.body.classList.toggle('play', on); }
-  cine(on) { $('#bars').classList.toggle('on', on); document.body.classList.toggle('cine', on); if (this.g.started) $('#hud').classList.toggle('hidden', on); }
-  objective(t, d) { const o = $('#objective'); o.classList.add('new'); setTimeout(() => { o.querySelector('h2').textContent = t; o.querySelector('p').textContent = d || ''; o.classList.toggle('new', !t); }, 380); }
-  keyText(s) { const T = { '[attack]': ['Left click', 'Strike'], '[heavy]': ['F', 'Heavy'], '[block]': ['Right click', 'Guard'], '[dodge]': ['Q', 'Roll'], '[jump]': ['Space', 'Jump'], '[run]': ['Shift', 'Push the stick fully'], '[move]': ['W A S D', 'Left stick'], '[interact]': ['E', 'Talk'], '[fury]': ['R', 'Fury'], '[crouch]': ['C', 'Crouch'], '[kick]': ['V', 'Kick'], '[throw]': ['G', 'Spear'], '[aim]': ['X', 'Aim'], '[call]': ['H', 'Horse'] }; return s.replace(/\[\w+\]/g, (k) => (T[k] ? `<kbd>${T[k][this.g.input.touch ? 1 : 0]}</kbd>` : k)); }
-  hint(html, time = 0) { const h = $('#hint'); clearTimeout(this.ht); if (!html) return h.classList.remove('on'); h.innerHTML = this.keyText(html); h.classList.add('on'); if (time) this.ht = setTimeout(() => h.classList.remove('on'), time * 1000); }
-  prompt(t) { const p = $('#prompt'); if (t !== this.pt) { this.pt = t; if (t) p.innerHTML = this.g.input.touch ? '' : this.keyText('[interact] ') + t; p.classList.toggle('on', !!t); if (t) document.querySelector('.pads .act').textContent = touchLabel(t); document.body.classList.toggle('canact', !!t); } }
-  flash(t, ge) { const f = $('#flash'); f.innerHTML = t + (ge ? `<span class="ge">${ge}</span>` : ''); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
-  hurt() { this.hurtV = 1; }
-  combo(n) { const c = $('#combo'); c.style.opacity = n > 1 ? 1 : 0; if (n > 1) c.firstElementChild.textContent = n; }
+  hud(on) {
+    $('#hud').classList.toggle('hidden', !on);
+    $('#pauseBtn').classList.toggle('hidden', !on);
+    document.body.classList.toggle('play', on);
+  }
+  cine(on) {
+    $('#bars').classList.toggle('on', on);
+    document.body.classList.toggle('cine', on);
+    if (this.g.started) $('#hud').classList.toggle('hidden', on);
+  }
+  objective(t, d) {
+    const o = $('#objective');
+    o.classList.add('new');
+    setTimeout(() => {
+      o.querySelector('h2').textContent = t;
+      o.querySelector('p').textContent = d || '';
+      o.classList.toggle('new', !t);
+    }, 380);
+  }
+  keyText(s) {
+    const T = {
+      '[attack]': ['Left click', 'Strike'],
+      '[heavy]': ['F', 'Heavy'],
+      '[block]': ['Right click', 'Guard'],
+      '[dodge]': ['Q', 'Roll'],
+      '[jump]': ['Space', 'Jump'],
+      '[run]': ['Shift', 'Push the stick fully'],
+      '[move]': ['W A S D', 'Left stick'],
+      '[interact]': ['E', 'Talk'],
+      '[fury]': ['R', 'Fury'],
+      '[crouch]': ['C', 'Crouch'],
+      '[kick]': ['V', 'Kick'],
+      '[throw]': ['G', 'Spear'],
+      '[aim]': ['X', 'Aim'],
+      '[call]': ['H', 'Horse'],
+    };
+    return s.replace(/\[\w+\]/g, (k) => (T[k] ? `<kbd>${T[k][this.g.input.touch ? 1 : 0]}</kbd>` : k));
+  }
+  hint(html, time = 0) {
+    const h = $('#hint');
+    clearTimeout(this.ht);
+    if (!html) return h.classList.remove('on');
+    h.innerHTML = this.keyText(html);
+    h.classList.add('on');
+    if (time) this.ht = setTimeout(() => h.classList.remove('on'), time * 1000);
+  }
+  prompt(t) {
+    const p = $('#prompt');
+    if (t !== this.pt) {
+      this.pt = t;
+      if (t) p.innerHTML = this.g.input.touch ? '' : this.keyText('[interact] ') + t;
+      p.classList.toggle('on', !!t);
+      if (t) document.querySelector('.pads .act').textContent = touchLabel(t);
+      document.body.classList.toggle('canact', !!t);
+    }
+  }
+  flash(t, ge) {
+    const f = $('#flash');
+    f.innerHTML = t + (ge ? `<span class="ge">${ge}</span>` : '');
+    f.classList.remove('on');
+    void f.offsetWidth;
+    f.classList.add('on');
+  }
+  hurt() {
+    this.hurtV = 1;
+  }
+  combo(n) {
+    const c = $('#combo');
+    c.style.opacity = n > 1 ? 1 : 0;
+    if (n > 1) c.firstElementChild.textContent = n;
+  }
   /** Show one line and resolve once the player advances. */
-  say(name, title, text, { action = 'Continue' } = {}) { const d = $('#dialogue'); d.querySelector('strong').textContent = name; d.querySelector('em').textContent = title; d.querySelector('footer').innerHTML = this.g.input.touch ? `Tap: ${action}` : `<kbd>E</kbd> or <kbd>Click</kbd> ${action}`; d.classList.remove('hidden'); const p = d.querySelector('p'); return new Promise((res) => { let i = 0; clearInterval(this.ty); const fin = () => { clearInterval(this.ty); p.textContent = text; i = text.length; this.onTyped?.(); }; p.textContent = ''; this.ty = setInterval(() => { if (this.g.paused) return; i += 1; p.textContent = text.slice(0, i); if (i >= text.length) fin(); }, 24); this.advance = () => { if (this.g.paused) return; if (i < text.length) return fin(); this.advance = null; this.g.audio.page(); res(); }; }); }
-  endSay() { this.advance = null; $('#dialogue').classList.add('hidden'); }
-  card(ge, title, text, actions, solid = false) { const c = $('#card'); c.classList.toggle('solid', solid); c.innerHTML = `<div class="ge">${ge}</div><h2>${title}</h2><p>${text}</p>`; if (actions) { const n = document.createElement('nav'); for (const [t, f] of actions) { const b = document.createElement('button'); b.textContent = t; b.onclick = f; n.append(b); } c.append(n); } c.classList.remove('hidden'); }
-  hideCard() { $('#card').classList.add('hidden'); }
+  say(name, title, text, { action = 'Continue', original = '', skip = null } = {}) {
+    const d = $('#dialogue');
+    d.querySelector('.original').textContent = original;
+    d.querySelector('strong').textContent = name;
+    d.querySelector('em').textContent = title;
+    d.querySelector('footer').innerHTML = this.g.input.touch ? `Tap: ${action}` : `<kbd>E</kbd> or <kbd>Click</kbd> ${action}`;
+    if (skip) this.addSkip(d.querySelector('footer'), skip);
+    d.classList.remove('hidden');
+    const p = d.querySelector('p');
+    return new Promise((res) => {
+      let i = 0;
+      clearInterval(this.ty);
+      const fin = () => {
+        clearInterval(this.ty);
+        p.textContent = text;
+        i = text.length;
+        this.onTyped?.();
+      };
+      p.textContent = '';
+      this.ty = setInterval(() => {
+        if (this.g.paused) return;
+        i += 1;
+        p.textContent = text.slice(0, i);
+        if (i >= text.length) fin();
+      }, 24);
+      this.advance = () => {
+        if (this.g.paused) return;
+        if (i < text.length) return fin();
+        this.advance = null;
+        this.g.audio.page();
+        res();
+      };
+    });
+  }
+  /** A way out of a long story: a key, and a button for fingers. */
+  addSkip(footer, skip) {
+    const button = document.createElement('button');
+    button.className = 'skip';
+    button.innerHTML = this.g.input.touch ? text.tale.skip : `<kbd>Backspace</kbd> ${text.tale.skip}`;
+    button.addEventListener('pointerdown', (event) => {
+      event.stopPropagation();
+      skip();
+    });
+    footer.prepend(button);
+  }
+  endSay() {
+    this.advance = null;
+    $('#dialogue').classList.add('hidden');
+  }
+  card(ge, title, text, actions, solid = false) {
+    const c = $('#card');
+    c.classList.toggle('solid', solid);
+    c.innerHTML = `<div class="ge">${ge}</div><h2>${title}</h2><p>${text}</p>`;
+    if (actions) {
+      const n = document.createElement('nav');
+      for (const [t, f] of actions) {
+        const b = document.createElement('button');
+        b.textContent = t;
+        b.onclick = f;
+        n.append(b);
+      }
+      c.append(n);
+    }
+    c.classList.remove('hidden');
+  }
+  hideCard() {
+    $('#card').classList.add('hidden');
+  }
   /** Menu clicks need sound even while paused, so the game's audio wakes briefly and then sleeps again. */
   clickSound() {
     const { audio } = this.g;
     audio.start();
     audio.ui();
-    setTimeout(() => { if (this.g.paused) audio.ctx.suspend(); }, 400);
+    setTimeout(() => {
+      if (this.g.paused) audio.ctx.suspend();
+    }, 400);
   }
   menu(kind) {
-    const m = $('#menu'), p = m.firstElementChild, g = this.g; m.classList.toggle('hidden', !kind); g.soundtrack.setMenuOpen(!!kind); if (!kind) return; p.innerHTML = ''; const nav = (items) => { const n = document.createElement('nav'); for (const [t, f] of items) { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { this.clickSound(); f(); }; n.append(b); } p.append(n); };
-    if (kind === 'title') { const level = levelOfChapter(g.level); p.innerHTML = `<h1>ADWA</h1><span class="ge">አድዋ</span><div class="tib"></div><p class="lede">${levelLabel(level)}, ${level.date}. ${level.summary}</p>` + '<p class="lede small">Belay is named in honour of the Ethiopian patriot Belay Zeleke.</p>'; nav([[text.menu.begin(level.number), () => g.begin()], [text.menu.levels, () => this.levelPicker.open(level)], ['Controls', () => this.menu('controls')], ['Settings', () => this.menu('settings')]]); }
-    if (kind === 'pause') { p.innerHTML = '<h3>Paused</h3><div class="tib"></div>'; nav([['Resume', () => g.resume()], [text.menu.levels, () => this.levelPicker.open(levelOfChapter(g.level))], ['Controls', () => this.menu('controls')], ['Settings', () => this.menu('settings')], ['Return to title', () => location.reload()]]); }
-    if (kind === 'controls') { p.innerHTML = '<h3>Controls</h3><div class="tib"></div>' + (g.input.touch ? '<p class="lede">Left thumb moves; push the stick all the way to run. Right thumb turns the camera. Buttons strike, guard, roll, jump and talk.</p>' : `<dl class="keys">${HELP.map(([k, d]) => `<dt><kbd>${k}</kbd></dt><dd>${d}</dd>`).join('')}</dl><p class="small">A gamepad works too.</p>`); nav([['Back', () => this.menu(g.started ? 'pause' : 'title')]]); }
-    if (kind === 'settings') { p.innerHTML = `<h3>Settings</h3><div class="tib"></div><div class="row"><label>Graphics</label><div class="seg">${Object.entries(QUALITY).map(([k, q]) => `<button data-q="${k}" class="${k === g.quality ? 'on' : ''}">${q.label}</button>`).join('')}</div></div><div class="row"><label for="vol">Volume</label><input id="vol" type="range" min="0" max="1" step=".05" value="${g.audio.vol}"></div><div class="row"><label for="sen">Look speed</label><input id="sen" type="range" min=".3" max="2.5" step=".1" value="${g.input.sens}"></div><p class="small">Changing graphics reloads the game from the title screen. Resolution adjusts itself to keep the frame rate steady.</p>`; p.querySelectorAll('[data-q]').forEach((b) => { b.onclick = () => { if (b.dataset.q === g.quality) return; g.save({ quality: b.dataset.q }); location.reload(); }; }); p.querySelector('#vol').oninput = (e) => { g.audio.setVolume(+e.target.value); g.soundtrack.setVolume(+e.target.value); g.save({ vol: +e.target.value }); }; p.querySelector('#sen').oninput = (e) => { g.input.sens = +e.target.value; g.save({ sens: +e.target.value }); }; nav([['Back', () => this.menu(g.started ? 'pause' : 'title')]]); }
+    const m = $('#menu'),
+      p = m.firstElementChild,
+      g = this.g;
+    m.classList.toggle('hidden', !kind);
+    g.soundtrack.setMenuOpen(!!kind);
+    if (!kind) return;
+    p.innerHTML = '';
+    const nav = (items) => {
+      const n = document.createElement('nav');
+      for (const [t, f] of items) {
+        const b = document.createElement('button');
+        b.textContent = t;
+        b.onclick = () => {
+          this.clickSound();
+          f();
+        };
+        n.append(b);
+      }
+      p.append(n);
+    };
+    if (kind === 'title') {
+      const level = levelOfChapter(g.level);
+      p.innerHTML =
+        `<h1>ADWA</h1><span class="ge">አድዋ</span><div class="tib"></div><p class="lede">${levelLabel(level)}, ${level.date}. ${level.summary}</p>` +
+        '<p class="lede small">Belay is named in honour of the Ethiopian patriot Belay Zeleke.</p>';
+      nav([
+        [text.menu.begin(level.number), () => g.begin()],
+        [text.menu.levels, () => this.levelPicker.open(level)],
+        ['Controls', () => this.menu('controls')],
+        ['Settings', () => this.menu('settings')],
+      ]);
+    }
+    if (kind === 'pause') {
+      p.innerHTML = '<h3>Paused</h3><div class="tib"></div>';
+      nav([
+        ['Resume', () => g.resume()],
+        [text.menu.levels, () => this.levelPicker.open(levelOfChapter(g.level))],
+        ['Controls', () => this.menu('controls')],
+        ['Settings', () => this.menu('settings')],
+        ['Return to title', () => location.reload()],
+      ]);
+    }
+    if (kind === 'controls') {
+      p.innerHTML =
+        '<h3>Controls</h3><div class="tib"></div>' +
+        (g.input.touch
+          ? '<p class="lede">Left thumb moves; push the stick all the way to run. Right thumb turns the camera. Buttons strike, guard, roll, jump and talk.</p>'
+          : `<dl class="keys">${HELP.map(([k, d]) => `<dt><kbd>${k}</kbd></dt><dd>${d}</dd>`).join('')}</dl><p class="small">A gamepad works too.</p>`);
+      nav([['Back', () => this.menu(g.started ? 'pause' : 'title')]]);
+    }
+    if (kind === 'settings') {
+      p.innerHTML = `<h3>Settings</h3><div class="tib"></div><div class="row"><label>Graphics</label><div class="seg">${Object.entries(
+        QUALITY,
+      )
+        .map(([k, q]) => `<button data-q="${k}" class="${k === g.quality ? 'on' : ''}">${q.label}</button>`)
+        .join(
+          '',
+        )}</div></div><div class="row"><label for="vol">Volume</label><input id="vol" type="range" min="0" max="1" step=".05" value="${g.audio.vol}"></div><div class="row"><label for="sen">Look speed</label><input id="sen" type="range" min=".3" max="2.5" step=".1" value="${g.input.sens}"></div><p class="small">Changing graphics reloads the game from the title screen. Resolution adjusts itself to keep the frame rate steady.</p>`;
+      p.querySelectorAll('[data-q]').forEach((b) => {
+        b.onclick = () => {
+          if (b.dataset.q === g.quality) return;
+          g.save({ quality: b.dataset.q });
+          location.reload();
+        };
+      });
+      p.querySelector('#vol').oninput = (e) => {
+        g.audio.setVolume(+e.target.value);
+        g.soundtrack.setVolume(+e.target.value);
+        g.save({ vol: +e.target.value });
+      };
+      p.querySelector('#sen').oninput = (e) => {
+        g.input.sens = +e.target.value;
+        g.save({ sens: +e.target.value });
+      };
+      nav([['Back', () => this.menu(g.started ? 'pause' : 'title')]]);
+    }
     if (kind !== 'controls') p.insertAdjacentHTML('beforeend', SONG_CREDIT);
   }
   /** Bullets left in the captured rifle, or nothing before Belay has one. */
@@ -65,11 +321,68 @@ export class UI {
     $('#rifle').textContent = status;
     document.body.classList.toggle('hasrifle', !!status);
   }
-  screen(p, y = 0) { this.v.set(p.x, p.y + y, p.z).project(this.g.camera); return { x: (this.v.x * .5 + .5) * innerWidth, y: (-this.v.y * .5 + .5) * innerHeight, front: this.v.z < 1 }; }
+  screen(p, y = 0) {
+    this.v.set(p.x, p.y + y, p.z).project(this.g.camera);
+    return { x: (this.v.x * 0.5 + 0.5) * innerWidth, y: (-this.v.y * 0.5 + 0.5) * innerHeight, front: this.v.z < 1 };
+  }
   update(dt) {
-    const g = this.g, p = g.player; $('.hp b').style.transform = `scaleX(${p.hp / p.maxHp})`; $('.co b').style.transform = `scaleX(${p.courage / 100})`; const full = p.courage >= 100; if (full !== this.full) { this.full = full; $('.co').classList.toggle('full', full); document.body.classList.toggle('fury', full); $('#furyTip').innerHTML = full ? this.keyText('[fury] Lion\'s Fury') : ''; } this.combo(p.combo); this.hurtV = Math.max(0, (this.hurtV || 0) - dt * 1.6); g.renderer.u.uHurt.value = Math.max(this.hurtV, p.hp < 30 && !p.out ? .35 : 0, p.rage ? .17 + .06 * Math.sin(g.time * 8) : 0); const sp = p.maxSpears ? p.spears : -1; if (sp !== this.spN) { this.spN = sp; $('#spears').textContent = sp < 0 ? '' : `Spears ${sp}`; document.body.classList.toggle('hasspear', sp >= 0); }
+    const g = this.g,
+      p = g.player;
+    $('.hp b').style.transform = `scaleX(${p.hp / p.maxHp})`;
+    $('.co b').style.transform = `scaleX(${p.courage / 100})`;
+    const full = p.courage >= 100;
+    if (full !== this.full) {
+      this.full = full;
+      $('.co').classList.toggle('full', full);
+      document.body.classList.toggle('fury', full);
+      $('#furyTip').innerHTML = full ? this.keyText("[fury] Lion's Fury") : '';
+    }
+    this.combo(p.combo);
+    this.hurtV = Math.max(0, (this.hurtV || 0) - dt * 1.6);
+    g.renderer.u.uHurt.value = Math.max(this.hurtV, p.hp < 30 && !p.out ? 0.35 : 0, p.rage ? 0.17 + 0.06 * Math.sin(g.time * 8) : 0);
+    const sp = p.maxSpears ? p.spears : -1;
+    if (sp !== this.spN) {
+      this.spN = sp;
+      $('#spears').textContent = sp < 0 ? '' : `Spears ${sp}`;
+      document.body.classList.toggle('hasspear', sp >= 0);
+    }
     this.updateRifle(p.capturedRifle);
-    const m = $('#marker'), t = g.marker; if (t) { const s = this.screen(t, 0), d = Math.hypot(t.x - p.pos.x, t.z - p.pos.z); let { x, y } = s; const pad = 46; if (!s.front) { x = innerWidth - x; y = innerHeight * .82; } x = Math.max(pad, Math.min(innerWidth - pad, x)); y = Math.max(x < 460 ? 170 : pad + 60, Math.min(innerHeight - pad - 70, y)); m.style.transform = `translate(${x}px,${y - 28}px)`; m.style.opacity = d < 2.6 ? 0 : 1; m.lastElementChild.textContent = `${Math.round(d)} m`; } else m.style.opacity = 0;
-    for (const f of g.foes) { let b = this.bars.get(f); if (!b) { b = document.createElement('div'); b.innerHTML = '<b></b>'; $('#foes').append(b); this.bars.set(f, b); } const s = this.screen(f.pos, f.ch.height + .22); b.style.transform = `translate(${s.x}px,${s.y}px)`; b.style.display = s.front && !f.out ? '' : 'none'; b.firstElementChild.style.transform = `scaleX(${Math.max(0, f.hp / f.maxHp)})`; b.classList.toggle('warn', f.warnT > 0); if (f.warnT > 0) f.warnT -= dt; } for (const [f, b] of this.bars) if (!g.foes.includes(f)) { b.remove(); this.bars.delete(f); }
+    const m = $('#marker'),
+      t = g.marker;
+    if (t) {
+      const s = this.screen(t, 0),
+        d = Math.hypot(t.x - p.pos.x, t.z - p.pos.z);
+      let { x, y } = s;
+      const pad = 46;
+      if (!s.front) {
+        x = innerWidth - x;
+        y = innerHeight * 0.82;
+      }
+      x = Math.max(pad, Math.min(innerWidth - pad, x));
+      y = Math.max(x < 460 ? 170 : pad + 60, Math.min(innerHeight - pad - 70, y));
+      m.style.transform = `translate(${x}px,${y - 28}px)`;
+      m.style.opacity = d < 2.6 ? 0 : 1;
+      m.lastElementChild.textContent = `${Math.round(d)} m`;
+    } else m.style.opacity = 0;
+    for (const f of g.foes) {
+      let b = this.bars.get(f);
+      if (!b) {
+        b = document.createElement('div');
+        b.innerHTML = '<b></b>';
+        $('#foes').append(b);
+        this.bars.set(f, b);
+      }
+      const s = this.screen(f.pos, f.ch.height + 0.22);
+      b.style.transform = `translate(${s.x}px,${s.y}px)`;
+      b.style.display = s.front && !f.out ? '' : 'none';
+      b.firstElementChild.style.transform = `scaleX(${Math.max(0, f.hp / f.maxHp)})`;
+      b.classList.toggle('warn', f.warnT > 0);
+      if (f.warnT > 0) f.warnT -= dt;
+    }
+    for (const [f, b] of this.bars)
+      if (!g.foes.includes(f)) {
+        b.remove();
+        this.bars.delete(f);
+      }
   }
 }
