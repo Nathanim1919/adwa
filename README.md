@@ -56,6 +56,10 @@ Graphics quality is in Settings, or `?q=low|medium|high|ultra`. Resolution drops
 - `dev/share-image.html`: the picture shown when a link to the game is shared (`public/share.jpg`), made from the game's own characters. After changing it, run `node tools/render-share-image.mjs` with the dev server running. On a host other than Vercel, build with `SITE_URL=https://...` so link previews find the picture
 - `dev/characters.html`: character viewer, for example `/dev/characters.html?k=boy&a=talk`
 
+## Visitor numbers
+
+Vercel Web Analytics counts visits, without cookies. Turn it on once in the Vercel project, under Analytics. Only builds made on Vercel include it (`src/core/analytics.js`).
+
 ## Historical notes
 
 - Belay is a fictional boy, named in honour of Belay Zeleke, who led resistance to the Italian occupation of 1936 to 1941. The game is set a generation before him.

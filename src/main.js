@@ -5,6 +5,7 @@ import { COATS } from './characters/horseLook.js';
 import { stepWind, gustAt } from './world/Wind.js';
 import * as THREE from 'three';
 import { Assets } from './core/Assets.js';
+import { countVisits } from './core/analytics.js';
 import { Audio } from './core/Audio.js';
 import { Soundtrack } from './core/Soundtrack.js';
 import { Input } from './core/Input.js';
@@ -32,6 +33,8 @@ import { disarm } from './game/Riflemen.js';
 import { LEVELS, levelOfChapter } from './data/levels.js';
 import { ON_CAMPAIGN, WORLD } from './world/layout.js';
 import { buildItalianPosition } from './world/ItalianPosition.js';
+
+countVisits();
 
 const store = JSON.parse(localStorage.getItem('adwa') || '{}'),
   query = new URLSearchParams(location.search);

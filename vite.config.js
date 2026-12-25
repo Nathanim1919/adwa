@@ -15,6 +15,7 @@ const fillSiteUrl = {
 export default defineConfig({
   base: './', // lets the build run from any folder or static host
   plugins: [fillSiteUrl],
+  define: { __BUILT_ON_VERCEL__: JSON.stringify(Boolean(process.env.VERCEL)) },
   server: { host: true },
   build: { target: 'es2022', chunkSizeWarningLimit: 1500 },
 });
