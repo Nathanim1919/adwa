@@ -42,6 +42,7 @@ function visit(node) {
 
 for (const file of fs.readdirSync(GAME)) visit(parseAst(fs.readFileSync(path.join(GAME, file), 'utf8')));
 for (const { say } of [...text.tale.opening, ...text.tale.pictures.flatMap(({ lines }) => lines), ...text.tale.closing]) spoken.add(say);
+for (const { say } of text.adwa.audience.lines) spoken.add(say);
 for (const line of SPEAKERS_WITH_THEIR_OWN_WORDS) spoken.delete(line);
 
 const missing = [...spoken].filter((line) => !LINES[line]);

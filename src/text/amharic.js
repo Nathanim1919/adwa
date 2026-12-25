@@ -32,6 +32,9 @@ export const NAMES = {
   Girma: 'ግርማ',
   Askari: 'አስካሪ',
   'Patrol leader': 'የቃፊሮች አለቃ',
+  'Empress Taytu': 'እቴጌ ጣይቱ',
+  'Italian soldier': 'የጣሊያን ወታደር',
+  'Italian officer': 'የጣሊያን መኮንን',
   'Italian captain': 'የጣሊያን ሻምበል',
 };
 
@@ -309,4 +312,90 @@ export const LINES = {
   'My grandfather taught me by this same fire. A country is kept in three ways. Learn it. Share it. And if someone comes to take it...':
     'አያቴ በዚሁ እሳት ዳር አስተማሩኝ። አገር በሦስት መንገድ ትጠበቃለች። ተማራት። አካፍላት። ሊወስዳት የሚመጣ ካለም...',
   'Stand in front of it.': 'በፊቷ ቁም።',
+
+  /* ------------------------------------------------ Level Four: Adwa */
+  'Two armies are sleeping badly tonight. Ours has nearly eaten its last grain. So has theirs.':
+    'ዛሬ ሌሊት ሁለት ጦር እንቅልፍ አጥቷል። የእኛ ስንቅ ሊያልቅ ነው። የእነሱም እንዲሁ።',
+  'At Mekelle they had a fort, Balambaras. How did we win without breaking the walls?': 'መቀሌ ላይ ምሽግ ነበራቸው ባላምባራስ። ግንቡን ሳናፈርስ እንዴት አሸነፍን?',
+  'Everyone looked at the walls. Empress Taytu looked at the spring. No water, no fort.':
+    'ሁሉም ግንቡን ተመለከተ። እቴጌ ጣይቱ ግን ምንጩን ተመለከቱ። ውኃ ከሌለ ምሽግ የለም።',
+  'Almaz says the women are filling every jar tonight.': 'አልማዝ ሴቶቹ ዛሬ ሌሊት እንስራውን ሁሉ እየሞሉ ነው ትላለች።',
+  'Then go and help her. A man who has carried water knows what a battle costs.': 'እንግዲያው ሄደህ እርዳት። ውኃ የተሸከመ ሰው የጦርነትን ዋጋ ያውቃል።',
+  'Take this gourd, Belay. Nobody fights thirsty, the Empress says. Your friends have not drunk since noon.':
+    'ይህን ቅል ውሰድ በላይ። ተጠምቶ የሚዋጋ አይኖርም ብለዋል እቴጌ። ጓደኞችህ ከቀትር ጀምሮ አልጠጡም።',
+  'God repay you, little brother. Look at my hands. Is it the cold, do you think?': 'እግዚአብሔር ይስጥልኝ ታናሽ ወንድሜ። እጆቼን እያቸው። ብርዱ ይሆን?',
+  'Mine are shaking too. My grandfather says brave means you are afraid, and you stand.': 'የእኔም ይንቀጠቀጣሉ። አያቴ ጀግንነት ማለት እየፈሩ መቆም ነው ይላሉ።',
+  'Then this must be the bravest army in the world.': 'እንግዲያው በዓለም ላይ እንደዚህ ያለ ጀግና ጦር የለም።',
+  'I have four bullets left. I gave each of them a name.': 'አራት ጥይት ቀርቶኛል። ለእያንዳንዳቸው ስም አወጣሁላቸው።',
+  'What names?': 'ምን የሚል ስም?',
+  'My children’s. So that I do not waste one.': 'የልጆቼን ስም። አንዷንም እንዳላባክን።',
+  'Leave some for Tariku. He says he is not thirsty. He is lying.': 'ለታሪኩም አስቀርለት። አልጠማኝም ይላል። ይዋሻል።',
+  'Belay. The watchers heard boots in the dark. You have climbed after goats all your life. Climb now, and see who is coming.':
+    'በላይ። ጠባቂዎቹ በጨለማ ውስጥ የጫማ ኮቴ ሰምተዋል። ዕድሜህን ሙሉ ፍየል ተከትለህ ተራራ ወጥተሃል። አሁንም ውጣ፤ ማን እንደሚመጣ እይ።',
+  'Do not fight. Tonight your eyes are worth more than your sword.': 'አትዋጋ። ዛሬ ሌሊት ከሰይፍህ ይልቅ ዓይንህ ይበልጣል።',
+  'Lanterns. So many! But they are all in one line. Where are the others?': 'ፋኖሶች። እንዴት ብዙ ናቸው! ግን ሁሉም በአንድ መስመር ናቸው። ሌሎቹስ የት አሉ?',
+  'There, far off, behind the mountain. And there. They have lost each other in the dark.': 'ያውና በሩቅ፣ ከተራራው ጀርባ። እዚያም። በጨለማ ተጠፋፍተዋል።',
+  'They keep looking at a paper, and then at the hill. It is the wrong hill! They do not know where they are.':
+    'አንድ ወረቀት ያያሉ፣ ከዚያ ኮረብታውን ያያሉ። ኮረብታውን ተሳስተዋል! የት እንዳሉ አያውቁም።',
+  'I must tell Gebre. Run, Belay. Run!': 'ለገብሬ መንገር አለብኝ። ሩጥ በላይ። ሩጥ!',
+  'Balambaras! They are lost! One army has become four, and the first is alone on the wrong hill!':
+    'ባላምባራስ! መንገድ ጠፍቷቸዋል! አንዱ ጦር አራት ሆኗል፤ የመጀመሪያውም በተሳሳተ ኮረብታ ላይ ብቻውን ነው!',
+  'Do not tell me. Tell him.': 'ለእኔ አትንገረኝ። ለእሳቸው ንገር።',
+  'Him? Whom?': 'ለእሳቸው? ለማን?',
+  'The one who called you.': 'ለጠሩህ።',
+  'Come closer, child. All night they bring me rumours. What did your own eyes see?': 'ቀረብ በል ልጄ። ሌሊቱን ሙሉ ወሬ ሲያመጡልኝ አደሩ። አንተ በዓይንህ ምን አየህ?',
+  'Janhoy, the mountains have cut their army into pieces. The first piece stands alone, and it is lost.':
+    'ጃንሆይ፣ ተራሮቹ ጦራቸውን ከፋፍለውታል። የመጀመሪያው ብቻውን ቆሟል፤ መንገድም ጠፍቶታል።',
+  'You are very young. How can you be sure?': 'ገና ልጅ ነህ። እንዴት እርግጠኛ ሆንክ?',
+  'I am a herder, Janhoy. I know what a lost flock looks like.': 'እረኛ ነኝ ጃንሆይ። የጠፋ መንጋ ምን እንደሚመስል አውቃለሁ።',
+  'Then let us reach them before the sun does. And the water goes with us. No one will fight thirsty today.':
+    'እንግዲያው ፀሐይ ሳትደርስባቸው እንድረስባቸው። ውኃውም አብሮን ይሄዳል። ዛሬ ተጠምቶ የሚዋጋ አይኖርም።',
+  'I called my people, and a herder came out of the night. What is your name?': 'ሕዝቤን ጠራሁ፤ ከሌሊቱም ውስጥ አንድ እረኛ መጣልኝ። ስምህ ማን ነው?',
+  'Belay.': 'በላይ።',
+  'Go, Belay. Today every hill of this country stands beside you.': 'ሂድ በላይ። ዛሬ የዚህች አገር ኮረብታ ሁሉ ከጎንህ ይቆማል።',
+  'This shield was with me at Dogali. It will not stop a bullet. It will stop anything a man can swing.':
+    'ይህ ጋሻ ዶጋሊ አብሮኝ ነበር። ጥይት አያቆምም። ሰው የሚሰነዝረውን ሁሉ ግን ያቆማል።',
+  'And you, Balambaras? What will you carry?': 'እርስዎስ ባላምባራስ? ምን ይይዛሉ?',
+  'I have you. Zewde! Worku! Alemu! Tariku! Today you follow Belay.': 'እኔማ አንተ አለህልኝ። ዘውዴ! ወርቁ! ዓለሙ! ታሪኩ! ዛሬ በላይን ተከተሉ።',
+  'Me? Worku is twice my age!': 'እኔን? ወርቁ ዕድሜው የእኔ እጥፍ ነው!',
+  'And you found them in the dark while I slept. Lead, little brother. I will complain later.':
+    'አንተ ግን እኔ ተኝቼ ሳለ በጨለማ አገኘሃቸው። ምራን ታናሽ ወንድሜ። በኋላ አማርራለሁ።',
+  'For Desta! For everyone who walked here! With me!': 'ስለ ደስታ! እዚህ ድረስ ስለ መጡት ሁሉ! ተከተሉኝ!',
+  'Belay! Down!': 'በላይ! ተኛ!',
+  'It is only a leg. God gave me two.': 'እግር ብቻ ነው። እግዚአብሔር ሁለት ሰጥቶኛል።',
+  'I will carry you down.': 'ተሸክሜ አወርድዎታለሁ።',
+  'You will not. Turn round, Belay. Look at them. They are not looking at me. They are looking at you.':
+    'አታወርደኝም። ዙር በላይ። እያቸው። እኔን አይደለም የሚያዩት። አንተን ነው።',
+  'I have him. We carried the water up behind you, all the way. Now help me with the others.':
+    'እኔ አለሁለት። ውኃውን ተሸክመን እስከዚህ ከኋላችሁ ተከተልን። አሁን ለሌሎቹ እርዳኝ።',
+  'You give water to me? Look at my coat. I came with them.': 'ለእኔ ውኃ ትሰጠኛለህ? ልብሴን እየው። ከእነሱ ጋር ነው የመጣሁት።',
+  'I see a man who is thirsty. Where is your home?': 'እኔ የማየው የተጠማ ሰው ነው። አገርህ የት ነው?',
+  'Beyond the Mereb. My mother keeps goats.': 'ከመረብ ማዶ። እናቴ ፍየል ታረባለች።',
+  'So does mine. Drink slowly.': 'የእኔም እናት እንዲሁ። ቀስ ብለህ ጠጣ።',
+  'Acqua... per favore. Acqua.': 'አኳ... ፔር ፋቮሬ። አኳ።',
+  'I do not know that word. But I know what it means.': 'ቃሉን አላውቀውም። ትርጉሙን ግን አውቀዋለሁ።',
+  'Grazie. Grazie...': 'ግራዚዬ። ግራዚዬ...',
+  'Did we take the guns? I only closed my eyes for a moment.': 'መድፎቹን ያዝናቸው? ዓይኔን ለአፍታ ብቻ ነው የጨፈንኩት።',
+  'We took them. And you still say you are not thirsty?': 'ያዝናቸው። አሁንም አልጠማኝም ትላለህ?',
+  'I lied. Alemu told you, didn’t he?': 'ዋሽቼ ነው። ዓለሙ ነገረህ አይደል?',
+  'Belay! There is another brigade in the valley behind the hill. They fight well, and our line is bending!':
+    'በላይ! ከኮረብታው ጀርባ ሸለቆው ውስጥ ሌላ ብርጌድ አለ። በርትተው ይዋጋሉ፤ መስመራችን እየተናጋ ነው!',
+  'Do not look at me. What do you hear?': 'እኔን አትመልከት። ምን ይሰማሃል?',
+  'Drums. Our drums.': 'ነጋሪት። የእኛ ነጋሪት።',
+  'Then answer them.': 'እንግዲያው መልስላቸው።',
+  'Who is that boy? Why do they all follow him?': 'ያ ልጅ ማን ነው? ሁሉም የሚከተሉት ለምንድን ነው?',
+  'I herd goats. And this is our pasture.': 'ፍየል ጠባቂ ነኝ። ይህም የእኛ ግጦሽ ነው።',
+  'Abba Koster! Abba Koster!': 'አባ ኮስትር! አባ ኮስትር!',
+  'Why are they calling me by my horse’s name?': 'በፈረሴ ስም የሚጠሩኝ ለምንድን ነው?',
+  'A leader is called by the horse that carries him. I told you that one day they might.': 'መሪ በሚሸከመው ፈረስ ስም ይጠራል። አንድ ቀን ይጠሩሃል ብዬህ ነበር።',
+  'I have worn this mane for twenty years. Today it is too heavy for me, or you have grown. Bow your head.':
+    'ይህን ጎፈር ሃያ ዓመት ለብሼዋለሁ። ዛሬ ከበደኝ፤ ወይም አንተ አድገሃል። ራስህን ዝቅ አድርግ።',
+  'But I only carried water, and told four friends where to stand.': 'እኔ ግን ውኃ ብቻ ነው የተሸከምኩት፤ ለአራት ጓደኞቼም የት እንደሚቆሙ ነገርኳቸው።',
+  'Yes. That is what a hero does. The rest is noise.': 'አዎ። ጀግና የሚያደርገው ይህንን ነው። ሌላው ጫጫታ ነው።',
+  'So many did not get up, Balambaras. Theirs, and ours.': 'ስንቱ ሳይነሣ ቀረ ባላምባራስ። የእነሱም፣ የእኛም።',
+  'Tomorrow we bury them, all of them. When people sing about today, you tell them that part too.':
+    'ነገ ሁሉንም እንቀብራቸዋለን። ሰዎች ስለዛሬ ሲዘፍኑ፣ አንተ ይህንንም ንገራቸው።',
+  'Now be still. What do you hear?': 'አሁን ጸጥ በል። ምን ይሰማሃል?',
+  '...Birds.': '...ወፎች።',
+  'Take that sound home, Belay. Your grandfather is waiting for it.': 'ያንን ድምፅ ወደ ቤት ውሰደው በላይ። አያትህ እየጠበቁት ነው።',
 };

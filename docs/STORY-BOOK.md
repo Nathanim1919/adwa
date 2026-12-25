@@ -8,7 +8,7 @@ It separates three things: **history** (from a source), **from the book**, and *
 | | First war | Second war |
 |---|---|---|
 | Years | 1895 to 1896 | 1935 to 1941 |
-| In the game | Levels One to Three (and Level Four, Adwa, to come) | Level Five, "The sky, 1936" |
+| In the game | Levels One to Four | Level Five, "The sky, 1936" |
 | Italy's weapons | Vetterli rifles, mountain guns | Tanks, aeroplanes, bombs, poison gas |
 | Outcome | Ethiopia wins at Adwa, 1 March 1896 | Occupation, then liberation in 1941 |
 
@@ -104,9 +104,15 @@ The old man tells it as a sung tale: call and answer ("Teret, teret!" "Yelam ber
 - **Invented:** the old man's wording, how Tewodros looks here, his night on the mountain road, and people raising the stele with ropes. How it was really raised is not known for certain.
 - **To check with an Amharic speaker:** all conversations in `src/text/amharic.js`, translated from our English and not yet read by a native speaker; and the closing words "ተረቴን መልሱ፣ አፌን በዳቦ አብሱ". We found no printed source yet.
 
-## Adwa, 1 March 1896 (planned)
+## Adwa, 1 March 1896
 
 - **History:** Four Italian brigades marched from about 2:30 at night and lost touch with each other in the mountains. Albertone's brigade was broken by about 8:30, and Dabormida's withdrew about 14:00.
+- **History:** Albertone's brigade first stopped on a hill it wrongly believed to be Kidane Meret. In the game this is "the wrong hill". Both armies were short of food.
+- **History:** At Mekelle the fort gave up after its water was cut off, on Empress Taytu's advice. At Adwa women carried water to the soldiers and cared for the wounded. Sources give very different numbers for them (from about 100 with the Empress to 12,000), and for the dead, so the game says only "thousands on both sides".
+- **History:** The Treaty of Addis Ababa, October 1896, recognised Ethiopia's independence.
+- **Invented:** Belay as the scout who brings the news, everything said in the Emperor's tent, Gebre's wound, and the three who are given water. The Emperor's and the Empress's words here are ours, not quotations; only the call that opens the game is his own.
+- **Not shown:** after the battle captured askaris were cruelly punished. We leave this out of a game for children, and note it here so that nobody thinks we did not know.
+- **The mountains, distances and times** are much reduced.
 
 ## Bombing and gas, 1935 to 1936
 
@@ -149,17 +155,16 @@ Belay's clothes and weapons show how far they have come. Every new thing comes f
 | One | Staff, then Gebre's sword | Clean herder's clothes | Yes |
 | Two | The horse Koster | Dusty traveller | Yes |
 | Three | A captured rifle | Cartridge belt, then Desta's green sash | Yes |
-| Four | Shield, and a place leading others | Lion-mane headdress and decorated cape | No |
+| Four | Gebre's shield, four friends to lead, then Gebre's lion mane | Lion mane and a white cape with a broad border | Yes |
 | Five | The grandson receives the old sword | Different, simple clothes | Yes |
 
-## Level Four: Adwa, 1896
+## Level Four: Adwa, 1896 (built)
 
-- **Story:** We play it straight after Amba Alagi, as the young Belay. First a small fort whose water is cut off, then the mountains of Adwa before sunrise.
-- **You do:** Carry water and messages at night, find the lost Italian column, then fight beside Gebre.
-- **Belay becomes a hero:** a shield, a place leading others, then the lion-mane headdress and decorated cape, given after the battle.
-- **New play:** Night climbing, helping the wounded, a battle in three parts.
-- **History:** Empress Taytu proposed cutting off a fort's water. Most sources say Mekelle; one says Adigrat. At Adwa she brought about 5,000 soldiers, and one source says 10,000 to 12,000 women carried water and cared for the wounded. The battle was on 1 March 1896.
-- **Children learn:** Adwa was won by many peoples together, and by women as well as men.
+- **Night:** Belay brings water to three frightened friends, creeps past sentries with lanterns, and sees the Italian column on the wrong hill. He tells the Emperor and the Empress.
+- **Dawn:** Gebre gives him a shield and four friends to lead. New: the call "With me!" (H) raises the fallen and shakes close enemies.
+- **Noon:** Gebre saves Belay from a shell and is wounded, but lives. Belay gives water to Tariku, to an askari and to an Italian soldier.
+- **Evening:** After the last field the soldiers call him Abba Koster, as Gebre foretold in Level Two. Gebre gives him his own lion mane. Then the birds are heard again, for the first time since the messenger came in Level One.
+- **Children learn:** Adwa was won by many peoples together, by women as well as men, and a thirsty enemy is still a person.
 
 ## Level Six: The rock and the fig tree, January 1936
 
@@ -239,7 +244,7 @@ Asked for and built on 25 December 2026, in Levels Three and Five (`src/game/Cap
 ## Order of work
 
 1. The young player setting and the "What really happened" cards, for the levels we already have.
-2. Level Four, Adwa.
+2. Level Four, Adwa. (Built.)
 3. Levels Six and Seven, which introduce Abichu.
 4. Levels Eight to Ten.
 5. Level Eleven, then Amharic voices throughout.

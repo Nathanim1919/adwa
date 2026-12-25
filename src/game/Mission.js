@@ -6,7 +6,11 @@ import { LevelThree } from './LevelThree.js';
 import { FiresideTale } from './FiresideTale.js';
 import { RoyalCall } from './RoyalCall.js';
 import { text } from '../text/index.js';
+import { Audience } from './Audience.js';
+import { LevelFour } from './LevelFour.js';
 import { LevelSky } from './LevelSky.js';
+
+const ADWA_CHAPTER = 7;
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const NEIGHBOURS = [
@@ -253,8 +257,12 @@ export class Mission {
     });
   }
 
-  /** Called while the game loads. Only Level One opens with the Emperor's call. */
+  /** Called while the game loads: Level One opens with the Emperor's call, and in Level Four Belay stands before him. */
   async prepare() {
+    if (this.g.level === ADWA_CHAPTER) {
+      this.audience = new Audience(this.g);
+      await this.audience.prepare();
+    }
     if (this.g.level !== 0) return;
     this.royalCall = new RoyalCall(this.g);
     this.tale = new FiresideTale(this.g, this);
@@ -273,6 +281,10 @@ export class Mission {
       return new LevelThree(this.g, this).run();
     }
     if (from === 6) return new LevelSky(this.g, this).run();
+    if (from === ADWA_CHAPTER) {
+      this.arm();
+      return new LevelFour(this.g, this).run();
+    }
     const g = this.g,
       { elder, mother, gebre, alemu, tariku, kebede } = g.cast,
       p = g.player,
@@ -663,7 +675,7 @@ export class Mission {
       bd = 2.3;
     for (const k in CHAT) {
       const n = c[k];
-      if (n === busy || n.hidden || n.out || n.dest || n.walking || n.noLook) continue;
+      if (!n || n === busy || n.hidden || n.out || n.dest || n.walking || n.noLook) continue;
       const d = p.distTo(n);
       if (d < bd) {
         bd = d;

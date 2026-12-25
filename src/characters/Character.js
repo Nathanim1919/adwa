@@ -157,6 +157,9 @@ function shells(mesh, count) {
   mesh.geometry = out;
 }
 
+/** The clip `kneel` goes down and gets up again; between these frames (30 each second) the knee stays on the ground. */
+const KNEELING_FRAMES = [42, 114, 30];
+
 const protos = new Map();
 async function prototype(kind) {
   if (!protos.has(kind))
@@ -207,6 +210,7 @@ async function prototype(kind) {
           clips[c.name] = k;
           for (const t of k.tracks) if (t.name === 'pelvis.position') t.values = t.values.map((v) => v * meta.hip);
         }
+        clips.kneeling = THREE.AnimationUtils.subclip(clips.kneel, 'kneeling', ...KNEELING_FRAMES);
         return { root, meta, clips };
       })(),
     );

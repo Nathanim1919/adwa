@@ -1,5 +1,9 @@
-// The maps in one place: metres, +x east, -z north. 'home' is the village and its valley; 'alagi' is the mountain of Level Three.
-export const WORLD = +new URLSearchParams(location.search).get('chapter') === 5 ? 'alagi' : 'home';
+// The maps in one place: metres, +x east, -z north.
+// 'home' is the village and its valley; 'alagi' is the mountain of Level Three; 'adwa' the valley of Level Four.
+const MAP_OF_CHAPTER = { 5: 'alagi', 7: 'adwa' };
+export const WORLD = MAP_OF_CHAPTER[new URLSearchParams(location.search).get('chapter')] ?? 'home';
+/** Away from the village: a camp in the south and an enemy in the north. */
+export const ON_CAMPAIGN = WORLD !== 'home';
 const HOME = {
   meadow: { x: 58, z: 66 },
   plaza: { x: 0, z: 0 },
@@ -236,12 +240,104 @@ const A_WALLS = [
     [-3, -85],
   ],
 ];
-const at = (home, alagi) => (WORLD === 'alagi' ? alagi : home);
-export const PLACES = at(HOME, ALAGI),
-  PATHS = at(H_PATHS, A_PATHS),
-  TUKULS = at(H_TUKULS, [
-    { x: 44, z: 170, r: 3.0, h: 2.0, a: -2.6 },
-    { x: 36, z: 180, r: 2.7, h: 1.9, a: -2.9 },
-  ]),
-  HIDMOS = at(H_HIDMOS, []),
-  WALLS = at(H_WALLS, A_WALLS);
+
+/* Adwa, much reduced: the camp in the south, a lookout above the valley, the hill of the guns, and the field behind it. */
+const ADWA = {
+  meadow: { x: 8, z: 150 },
+  plaza: { x: 0, z: 150 },
+  elder: { x: 60, z: 176 },
+  home: { x: 40, z: 172 },
+  training: { x: -18, z: 136 },
+  church: { x: 64, z: 146 },
+  ridge: { x: 0, z: 40 },
+  northGate: { x: 0, z: 100 },
+  flag: { x: 18, z: 140 },
+  fire: { x: 4, z: 142 },
+  court: { x: 96, z: 176 }, // the Emperor's tent, open only while Belay brings the news
+  lookout: { x: -40, z: 32 },
+  gunHill: { x: 2, z: -62 },
+  lastField: { x: 0, z: -132 },
+};
+const D_PATHS = [
+  {
+    w: 2.6,
+    p: [
+      [4, 200],
+      [6, 150],
+      [2, 112],
+      [12, 78],
+      [16, 40],
+      [6, 4],
+      [2, -34],
+      [2, -62],
+      [16, -92],
+      [2, -124],
+    ],
+  },
+  {
+    w: 1.2,
+    p: [
+      [2, 112],
+      [-14, 88],
+      [-34, 66],
+      [-40, 34],
+    ],
+  },
+  {
+    w: 1.4,
+    p: [
+      [6, 146],
+      [-18, 136],
+    ],
+  },
+];
+const D_WALLS = [
+  [
+    [-4, 26],
+    [2, 25],
+  ],
+  [
+    [18, 14],
+    [24, 13],
+  ],
+  [
+    [-13, 2],
+    [-7, 1],
+  ],
+  [
+    [8, -14],
+    [14, -15],
+  ],
+  [
+    [-9, -26],
+    [-4, -27],
+  ],
+  [
+    [-30, -47],
+    [-16, -50],
+    [-5, -50],
+  ],
+  [
+    [8, -50],
+    [20, -50],
+    [33, -46],
+  ],
+  [
+    [-12, -112],
+    [-6, -113],
+  ],
+  [
+    [9, -115],
+    [15, -114],
+  ],
+];
+const TWO_HUTS = [
+  { x: 44, z: 170, r: 3.0, h: 2.0, a: -2.6 },
+  { x: 36, z: 180, r: 2.7, h: 1.9, a: -2.9 },
+];
+const MAPS = {
+  home: { places: HOME, paths: H_PATHS, tukuls: H_TUKULS, hidmos: H_HIDMOS, walls: H_WALLS },
+  alagi: { places: ALAGI, paths: A_PATHS, tukuls: TWO_HUTS, hidmos: [], walls: A_WALLS },
+  adwa: { places: ADWA, paths: D_PATHS, tukuls: TWO_HUTS, hidmos: [], walls: D_WALLS },
+};
+export const { places: PLACES, paths: PATHS, tukuls: TUKULS, hidmos: HIDMOS, walls: WALLS } = MAPS[WORLD];

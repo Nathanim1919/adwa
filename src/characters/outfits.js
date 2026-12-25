@@ -4,6 +4,7 @@ import { clothMaterial } from './materials.js';
 /** Desta's sash. After Desta's death, Belay wears it. */
 export const DESTA_SASH = 0x2f7a45;
 
+const TIBEB_ROYAL = [0x9a2018, 0xd0a030, 0x1f5a34];
 const TIBEB_GREEN = [0x1f5a34, 0xc99a2e, 0x1f5a34];
 const TIBEB_WORN = [0x7a2a22, 0xa98540, 0x3a5a3c];
 
@@ -15,6 +16,11 @@ const OUTFITS = {
     trousers: { color: 0xb9a478, dirt: 1 },
     sash: { color: 0x6b2c1e, scale: 14 },
     netela: { color: 0xd6c39a, border: TIBEB_WORN, borderWidth: 0.03, dirt: 0.75 },
+  },
+  /** After Adwa: a clean white cape with a broad woven border. */
+  hero: {
+    tunic: { color: 0xe6dcc4, dirt: 0.45 },
+    netela: { color: 0xf8f2e4, border: TIBEB_ROYAL, borderWidth: 0.055, dirt: 0.08 },
   },
   /** Belay's grandson in 1936: clean village clothes in another family colour. */
   grandson: {
@@ -94,4 +100,24 @@ function measureWaist(ch, belt, steps = 20) {
     const radius = Math.max(...band.map((point) => (point.x - centre.x) * direction.x + (point.z - centre.z) * direction.z));
     return direction.multiplyScalar(radius + BELT_CLEARANCE).add(centre);
   });
+}
+
+/** Moves the lion mane from one person's shoulders to another's. Both have the same bones, so it moves with its new owner. */
+export function giveLionMane(from, to) {
+  let mane = null;
+  from.model.traverse((node) => {
+    if (node.name === 'fur') mane = node;
+  });
+  let body = null;
+  to.model.traverse((node) => {
+    if (node.name === 'tunic') body = node;
+  });
+  const worn = new THREE.SkinnedMesh(mane.geometry, mane.material);
+  worn.name = 'fur';
+  worn.castShadow = worn.receiveShadow = true;
+  worn.frustumCulled = false;
+  body.parent.add(worn);
+  const bones = mane.skeleton.bones.map(({ name }) => to.bones[name]);
+  worn.bind(new THREE.Skeleton(bones, mane.skeleton.boneInverses), mane.bindMatrix);
+  mane.visible = false;
 }

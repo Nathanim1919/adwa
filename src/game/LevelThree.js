@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { LEVELS, levelLabel } from '../data/levels.js';
+import { levelAfter, levelLabel } from '../data/levels.js';
 import { text } from '../text/index.js';
 import { PLACES } from '../world/layout.js';
 import { hold, shotel, Trail } from '../characters/gear.js';
@@ -439,7 +439,7 @@ export class LevelThree extends Battle {
     await g.wait(1.6);
     desta.ch.setMood({ blink: 1 });
     this.put(player, 0.75, 10.3, -2.6);
-    player.posture = 'kneel';
+    player.posture = 'kneeling';
     this.shot([3.4, 8.2, 0.8], [2.8, 8.4, 0.95], [0.2, 9.8, 0.6], { time: 8 });
     await g.wait(1.6);
     await this.say(player, LINES.loss.getUp, { mood: GRIEVING });
@@ -614,9 +614,9 @@ export class LevelThree extends Battle {
     captain.out = false;
     captain.state = 'free';
     captain.foe = null;
-    captain.idle = 'kneel';
+    captain.idle = 'kneeling';
     captain.ch.release(0.1);
-    captain.ch.play('kneel', 0.1);
+    captain.ch.play('kneeling', 0.1);
     captain.ch.setMood({ browUp: 1, wide: 0.6 });
     if (captain.weapon) captain.weapon.visible = false;
   }
@@ -698,7 +698,7 @@ export class LevelThree extends Battle {
     g.player.control = false;
     this.shot([x + 7, z + 9, 4], [x + 10, z + 14, 7], [x, z, 3], { time: 14, fov: 50 });
     await g.wait(2.6);
-    const next = LEVELS.slice(LEVELS.findIndex((level) => level.id === 'alagi') + 1).find((level) => level.available);
+    const next = levelAfter('alagi');
     this.endCard(LINES.ending, [levelLabel(next), () => g.goLevel(next.chapter)]);
   }
 }

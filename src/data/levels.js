@@ -5,11 +5,16 @@ export const LEVELS = [
   { id: 'village', chapter: 0, native: 'መንደሩ' },
   { id: 'road', chapter: 4, native: 'የሰሜን መንገድ' },
   { id: 'alagi', chapter: 5, native: 'አምባ አላጌ' },
-  { id: 'adwa', chapter: null, native: 'አድዋ' }, // not built yet
+  { id: 'adwa', chapter: 7, native: 'ዐድዋ' },
   { id: 'sky', chapter: 6, native: 'ሰማዩ' },
 ].map((level) => ({ ...level, ...text.levels[level.id], available: level.chapter !== null }));
 
 const levelsWithOwnChapter = new Set(LEVELS.map((level) => level.chapter));
+
+/** The first level that can be played after this one. */
+export function levelAfter(id) {
+  return LEVELS.slice(LEVELS.findIndex((level) => level.id === id) + 1).find((level) => level.available);
+}
 
 /** The level a page address belongs to. Chapters 1 to 3 are test shortcuts inside Level One. */
 export function levelOfChapter(chapter) {

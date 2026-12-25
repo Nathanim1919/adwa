@@ -44,7 +44,7 @@ function cannon() {
   add(new THREE.CylinderGeometry(0.03, 0.03, 0.34, 10), steel, 0, 0, 0, 0, 0, Math.PI / 2, b);
   return g;
 }
-function tent(R = 2.1, H = 2.9) {
+export function tent(R = 2.1, H = 2.9) {
   const p = [
       [R, 0],
       [R * 0.985, 0.55],
@@ -68,8 +68,67 @@ function tent(R = 2.1, H = 2.9) {
   o.castShadow = o.receiveShadow = true;
   return o;
 }
-/** The Italian position: four guns behind the upper wall, bell tents, stores and the tricolour of 1895. */
-export function buildAlagi(scene, terrain, col) {
+/** Ammunition boxes at Adwa on which the wounded sit: [x, z]. */
+export const BOX_SEATS = [
+  [2.6, -59.4],
+  [-9, -58],
+  [-5, -68],
+  [9, -66],
+];
+
+/** What stands where. guns: [x, z, yaw]; tents: [x, z, size]; crates: [x, z, yaw, height above the ground]. */
+const POSITIONS = {
+  alagi: {
+    guns: [
+      [-24, -52.5, 0.12],
+      [-12, -52.6, 0.04],
+      [13, -52.6, -0.04],
+      [28, -52.4, -0.14],
+    ],
+    tents: [
+      [-30, -66, 1],
+      [-22, -70, 1.05],
+      [21, -66, 1],
+      [31, -69, 0.96],
+      [-14, -100, 1.08],
+    ],
+    crates: [
+      [-18.5, -54, 0.3, 0.4],
+      [-18.2, -55, 0.1, 0.4],
+      [-18.4, -54.4, 0.5, 1.0],
+      [7, -55, -0.2, 0.4],
+      [19, -54, 0.9, 0.4],
+      [20, -54.8, 0.2, 0.4],
+      [-10, 16.5, 0.4, 0.4],
+      [12, 15.5, 1, 0.4],
+      [12.7, 16.4, 0.2, 0.4],
+    ],
+    flag: { x: 3.4, z: -112 },
+  },
+  /** They marched all night: guns and boxes, but no tents. */
+  adwa: {
+    guns: [
+      [-20, -53, 0.12],
+      [-10, -53.4, 0.04],
+      [13, -53.4, -0.04],
+      [24, -52.6, -0.14],
+    ],
+    tents: [],
+    crates: [
+      [-15.5, -55, 0.3, 0.4],
+      [-15.2, -56, 0.1, 0.4],
+      [-15.4, -55.4, 0.5, 1.0],
+      [18, -55, 0.9, 0.4],
+      [19, -55.8, 0.2, 0.4],
+      ...BOX_SEATS.map(([x, z], i) => [x, z, i * 0.9, 0.3]),
+    ],
+    flag: { x: 3.4, z: -70 },
+  },
+};
+
+/** Guns behind a wall, bell tents, stores and the tricolour of 1895. `world` is a key of POSITIONS. */
+export function buildItalianPosition(scene, terrain, col, world) {
+  const position = POSITIONS[world];
   const put = (o, x, z, a = 0, dy = 0) => {
       o.position.set(x, terrain.height(x, z) + dy, z);
       o.rotation.y = a;
@@ -77,39 +136,18 @@ export function buildAlagi(scene, terrain, col) {
       return o;
     },
     guns = [];
-  for (const [x, z, a] of [
-    [-24, -52.5, 0.12],
-    [-12, -52.6, 0.04],
-    [13, -52.6, -0.04],
-    [28, -52.4, -0.14],
-  ]) {
+  for (const [x, z, a] of position.guns) {
     const g = put(cannon(), x, z, a);
     col.circle(x, z, 0.62, terrain.height(x, z) + 1);
     guns.push(g);
   }
-  for (const [x, z, s] of [
-    [-30, -66, 1],
-    [-22, -70, 1.05],
-    [21, -66, 1],
-    [31, -69, 0.96],
-    [-14, -100, 1.08],
-  ]) {
+  for (const [x, z, s] of position.tents) {
     const t = put(tent(), x, z, x);
     t.scale.setScalar(s);
     col.circle(x, z, 2.1 * s);
   }
   const crate = new THREE.MeshStandardMaterial({ ...Assets.pair('planks', 1), color: 0xb79a6c, roughness: 0.9 });
-  for (const [x, z, a, h] of [
-    [-18.5, -54, 0.3, 0.4],
-    [-18.2, -55, 0.1, 0.4],
-    [-18.4, -54.4, 0.5, 1.0],
-    [7, -55, -0.2, 0.4],
-    [19, -54, 0.9, 0.4],
-    [20, -54.8, 0.2, 0.4],
-    [-10, 16.5, 0.4, 0.4],
-    [12, 15.5, 1, 0.4],
-    [12.7, 16.4, 0.2, 0.4],
-  ]) {
+  for (const [x, z, a, h] of position.crates) {
     const o = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.55, 0.6), crate);
     o.castShadow = o.receiveShadow = true;
     put(o, x, z, a, h - 0.13);
@@ -138,7 +176,7 @@ export function buildAlagi(scene, terrain, col) {
   map.colorSpace = THREE.SRGBColorSpace;
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 5.4, 10), crate);
   pole.castShadow = true;
-  const F = { x: 3.4, z: -112 };
+  const F = position.flag;
   put(pole, F.x, F.z, 0, 2.6);
   const g = new THREE.PlaneGeometry(1.9, 1.25, 22, 8);
   g.translate(0.98, 0, 0);

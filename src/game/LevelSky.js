@@ -339,8 +339,8 @@ export class LevelSky extends Battle {
     elder.sitY = 0;
     elder.idle = 'idle';
     this.put(p, 0.7, -4.2, 2.3);
-    p.posture = 'kneel';
-    p.ch.play('kneel', 0);
+    p.posture = 'kneeling';
+    p.ch.play('kneeling', 0);
     this.put(mother, -2.2, -2.4, 2.4);
     mother.ch.setMood({ browUp: 1, frown: 1 });
     g.rig.play({
@@ -455,7 +455,7 @@ export class LevelSky extends Battle {
       { stay: true },
     );
     ui.endSay();
-    g.save({ level: Math.max(g.store.level || 0, 4) });
+    g.save({ level: Math.max(g.store.level || 0, 5) });
     g.talking = true;
     p.control = false;
     const F = PLACES.flag;

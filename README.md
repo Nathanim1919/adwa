@@ -38,7 +38,7 @@ npm run build      # static site in dist/
 
 A short prologue, your mother on the meadow, your grandfather by the fire, Gebre in the training yard, the messenger's news, the trial, the gift of the sword, then the northern ridge. Level Two starts on the march north: walk with Gebre and drive off a colonial patrol together. For testing, `?chapter=1` starts at the training yard, `2` at the trial, `3` before the ridge, `4` at Level Two, `5` at Level Three (`?chapter=5&part=guns` skips to its second half, `part=captain` to the duel) and `6` at Level Five.
 
-Level Three is the battle of Amba Alagi, December 1895. Level Four, Adwa, is planned. Level Five jumps to 1936, when Italian aircraft bombed Ethiopia, and is played as Belay's grandson. [docs/STORY-BOOK.md](docs/STORY-BOOK.md) records what is history and what is invented.
+Level Three is the battle of Amba Alagi, December 1895. Level Four is Adwa, 1 March 1896: one night and one day, from carrying water in the dark to the last field (`?chapter=7`; for tests, `&part=news`, `dawn`, `noon`, `field` or `evening` starts in the middle). Level Five jumps to 1936, when Italian aircraft bombed Ethiopia, and is played as Belay's grandson. [docs/STORY-BOOK.md](docs/STORY-BOOK.md) records what is history and what is invented.
 
 Graphics quality is in Settings, or `?q=low|medium|high|ultra`. Resolution drops automatically when frames are slow.
 

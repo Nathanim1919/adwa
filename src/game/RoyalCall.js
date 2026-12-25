@@ -92,15 +92,15 @@ export class RoyalCall {
     this.g.rig.play(shot);
   }
 
-  /** The original words above, the translation typed out below. */
-  async speak(ch, { name, title }, original, translation) {
+  /** One line of someone in the hall. `original` is only needed for words that are not in amharic.js. */
+  async speak(ch, { name, title }, original, translation, { rest: resting = 'sit', talk = 'sitTalk' } = {}) {
     const { ui } = this.g;
     const rest = () => {
       ch.talking = false;
-      ch.play('sit', 0.6);
+      ch.play(resting, 0.6);
     };
     ch.talking = true;
-    ch.play('sitTalk', 0.5);
+    ch.play(talk, 0.5);
     ui.onTyped = rest;
     await ui.say(name, title, translation, { original });
     rest();

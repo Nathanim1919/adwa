@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { rng } from '../core/noise.js';
-import { PLACES, WORLD } from './layout.js';
+import { ON_CAMPAIGN, PLACES } from './layout.js';
 import { Flag } from './Flag.js';
 import { crowdMaterial } from './crowdMesh.js';
 import { MARCHERS } from './marchers.js';
@@ -60,7 +60,7 @@ export class Host {
 
   async load() {
     const random = rng(8);
-    const climbing = WORLD === 'alagi';
+    const climbing = ON_CAMPAIGN;
     for (const marcher of MARCHERS) {
       const count = Math.round(this.strength * (climbing ? marcher.climbing : marcher.share));
       if (!count) continue;
@@ -120,8 +120,8 @@ export class Host {
   update(dt, eye, camera) {
     if (!this.on) return;
     this.time += dt;
-    if (WORLD === 'home' && eye.z > -40) return; // the hills hide the road
-    const climbing = WORLD === 'alagi';
+    if (!ON_CAMPAIGN && eye.z > -40) return; // the hills hide the road
+    const climbing = ON_CAMPAIGN;
     const move = (walker) => (climbing ? this.climb(walker, dt) : this.march(walker));
     camera.updateMatrixWorld();
     view.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
@@ -182,7 +182,7 @@ export class Host {
     return { x: here.x, z: here.z, yaw: Math.atan2(ahead.x - here.x, ahead.z - here.z), distance };
   }
 
-  /** At Amba Alagi the regiments climb both flanks toward `front`, then hold the ground they have won. */
+  /** In a battle the regiments climb both flanks toward `front`, then hold the ground they have won. */
   climb(person, dt) {
     const { front = 120 } = this;
     person.post ??= climbingPost(person);

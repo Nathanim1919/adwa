@@ -56,10 +56,57 @@ function alagiHeight(x, z) {
   h += cliff * (46 + noise(x * 0.05, z * 0.05) * 16) + smooth(-138, -190, z) * 26 * cliff;
   return h;
 }
+
+/** The sharp mountains around Adwa: [x, z, radius, height]. They cut the Italian columns off from each other. */
+const PEAKS = [
+  [-112, -30, 66, 74],
+  [-92, -128, 58, 92],
+  [-18, -212, 70, 78],
+  [66, -196, 52, 96],
+  [104, -108, 62, 80],
+  [112, 6, 60, 58],
+  [-128, 70, 62, 50],
+  [140, 92, 58, 44],
+];
+const LOOKOUT_HEIGHT = 13;
+const GUN_HILL_HEIGHT = 13;
+
+/** The valley of Adwa, much reduced: open ground between steep peaks, a lookout, and the hill where the guns stand. */
+function adwaHeight(x, z) {
+  const { training, meadow, church, home, lookout, gunHill, lastField } = PLACES;
+  const level = Math.max(
+    flat(x, z, training, 10, 24),
+    flat(x, z, meadow, 16, 40),
+    flat(x, z, church, 13, 30),
+    flat(x, z, home, 14, 28),
+    flat(x, z, gunHill, 18, 40),
+    flat(x, z, lastField, 20, 44),
+  );
+  let h = 4 + ((fbm(x * 0.022 + 3, z * 0.022 + 7, 4) - 0.48) * 10 + (fbm(x * 0.1, z * 0.1, 2) - 0.45) * 1.6) * (1 - level * 0.9);
+  h += LOOKOUT_HEIGHT * flat(x, z, lookout, 5, 38);
+  h += GUN_HILL_HEIGHT * flat(x, z, gunHill, 22, 58);
+  for (const [px, pz, radius, height] of PEAKS) h += peak(Math.hypot(x - px, z - pz) / radius, x, z) * height;
+  const rim = smooth(170, 262, Math.max(Math.abs(x), Math.abs(z - 20)));
+  return h + rim * ridge(x * 0.011, z * 0.011, 4) * 40;
+}
+
+/** One mountain from its foot (away = 1) to its top (0): a skirt of scree under a wall of rock. */
+function peak(away, x, z) {
+  const crest = ridge(x * 0.021 + 3, z * 0.021 + 5, 4);
+  const near = 1 - away + (fbm(x * 0.03, z * 0.03, 4) - 0.5) * 0.75 + (crest - 0.5) * 0.3;
+  if (near <= 0) return 0;
+  const scree = Math.min(1, near) ** 1.5;
+  const cliff = smooth(0.38, 0.72, near) * (0.55 + 0.6 * crest);
+  return Math.min(1, smooth(0, 0.12, near)) * (0.6 * scree + 0.5 * cliff);
+}
+
+const CAMPAIGN_HEIGHT = { alagi: alagiHeight, adwa: adwaHeight };
+
 function rawHeight(x, z) {
-  if (WORLD === 'alagi') {
+  const campaignHeight = CAMPAIGN_HEIGHT[WORLD];
+  if (campaignHeight) {
     const e = HALF - Math.max(Math.abs(x), Math.abs(z));
-    return lerp(-9, alagiHeight(x, z), smooth(0, 62, e + (noise(x * 0.03, z * 0.03) - 0.5) * 22 * smooth(0, 20, e)));
+    return lerp(-9, campaignHeight(x, z), smooth(0, 62, e + (noise(x * 0.03, z * 0.03) - 0.5) * 22 * smooth(0, 20, e)));
   }
   const d = Math.hypot(x, z);
   let h = (fbm(x * 0.011 + 5, z * 0.011 + 3, 5) - 0.47) * 26 + (fbm(x * 0.05, z * 0.05, 3) - 0.45) * 2.6;

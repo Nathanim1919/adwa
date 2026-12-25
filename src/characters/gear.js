@@ -113,6 +113,23 @@ export function gasha(r = 0.31) {
   o.add(g);
   return o;
 }
+/** A dried gourd for water, carried by a loop at its neck. */
+export function waterGourd() {
+  const outline = [
+    [0, -0.27],
+    [0.07, -0.25],
+    [0.105, -0.18],
+    [0.09, -0.1],
+    [0.04, -0.045],
+    [0.032, -0.01],
+    [0.045, 0.02],
+    [0.026, 0.055],
+    [0.02, 0.075],
+  ].map(([radius, y]) => new THREE.Vector2(radius, y));
+  const gourd = new THREE.Group();
+  gourd.add(mesh(new THREE.LatheGeometry(outline, 24), new THREE.MeshStandardMaterial({ color: 0x9a6a34, roughness: 0.55 })));
+  return gourd;
+}
 export function sabre() {
   // colonial sword-bayonet
   const g = new THREE.Group(),

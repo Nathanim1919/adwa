@@ -29,9 +29,9 @@ import { DESTA_SASH } from './characters/outfits.js';
 import { War } from './world/War.js';
 import { Spears } from './game/Techniques.js';
 import { disarm } from './game/Riflemen.js';
-import { levelOfChapter } from './data/levels.js';
-import { WORLD } from './world/layout.js';
-import { buildAlagi } from './world/Alagi.js';
+import { LEVELS, levelOfChapter } from './data/levels.js';
+import { ON_CAMPAIGN, WORLD } from './world/layout.js';
+import { buildItalianPosition } from './world/ItalianPosition.js';
 
 const store = JSON.parse(localStorage.getItem('adwa') || '{}'),
   query = new URLSearchParams(location.search);
@@ -110,7 +110,7 @@ class Game {
     this.atmo = await Atmosphere.create(s, this.renderer.gl, this.q);
     await tick();
     const v = await buildVillage(s, this.terrain, this.collision);
-    if (WORLD === 'alagi') this.position = buildAlagi(s, this.terrain, this.collision, v.M);
+    if (ON_CAMPAIGN) this.position = buildItalianPosition(s, this.terrain, this.collision, WORLD);
     this.war = new War(this);
     this.spears = new Spears(this);
     await tick();
@@ -330,8 +330,8 @@ class Game {
     this.horses = await Promise.all([
       Horse.create(this, {
         name: 'Koster',
-        x: WORLD === 'alagi' ? 14 : 60,
-        z: WORLD === 'alagi' ? 158 : -224,
+        x: ON_CAMPAIGN ? 14 : 60,
+        z: ON_CAMPAIGN ? 158 : -224,
         yaw: -1.57,
         scale: 0.97,
         coat: COATS.bay,
@@ -339,8 +339,8 @@ class Game {
       }),
       Horse.create(this, {
         name: 'Dama',
-        x: WORLD === 'alagi' ? 16 : 62,
-        z: WORLD === 'alagi' ? 154 : -226,
+        x: ON_CAMPAIGN ? 16 : 62,
+        z: ON_CAMPAIGN ? 154 : -226,
         yaw: -1.57,
         scale: 1.05,
         coat: COATS.grey,
@@ -470,7 +470,8 @@ class Game {
   }
   /** Another level that needs another landscape: reload the page into it. */
   goLevel(n) {
-    this.save({ level: Math.max(store.level || 0, n - 2) });
+    const reached = LEVELS.indexOf(levelOfChapter(n)) + 1;
+    this.save({ level: Math.max(store.level || 0, reached) });
     const q = new URLSearchParams(location.search);
     q.delete('part');
     if (n) q.set('chapter', n);
@@ -545,7 +546,7 @@ class Game {
     if (a.ally && !m.soft) {
       const s = this.stopT,
         k = this.rig.shakeP;
-      this.resolveHit(a, b, { ...m, dmg: m.dmg * 0.45, soft: 1 });
+      this.resolveHit(a, b, { ...m, dmg: m.dmg * 0.45 * (this.rally?.strength ?? 1), soft: 1 });
       this.stopT = s;
       this.rig.shakeP = k;
       return;
@@ -608,7 +609,7 @@ class Game {
           b.openCounter(a);
           return;
         }
-        if (!m.breaks) {
+        if (!m.breaks || b.shield) {
           this.marks.block = true;
           this.audio.clack(1);
           this.fx.sparks(pt, 9);
@@ -811,7 +812,10 @@ class Game {
       horse.mount(player);
       input.pressed.delete('interact');
     }
-    if (input.hit('call') && player.control && !this.talking && (!this.combat || this.cavalry)) this.callHorse();
+    if (input.hit('call') && player.control && !this.talking) {
+      if (this.combat && this.rally) this.rally.call();
+      else if (!this.combat || this.cavalry) this.callHorse();
+    }
 
     const rifle = personNear || horse ? null : player.capturedRifle?.takeable();
     if (rifle && pressed()) player.capturedRifle.take(rifle);
@@ -876,6 +880,10 @@ class Game {
 
   /** From the clear light of peace (0) to the dusty gold of war (1). */
   updateMood(dt) {
+    if (this.hours) {
+      this.hours.update(dt); // a level that goes through a whole day has its own light
+      return;
+    }
     this.moodV += (this.moodT - this.moodV) * Math.min(1, dt * 0.35);
     const war = this.moodV;
     const { fog } = this.scene;

@@ -1,3 +1,5 @@
+import adwa from './adwa.en.js';
+
 /**
  * English text. The Amharic of the conversations is in amharic.js, with the English line as its key. Words in square brackets, such as [attack], become the right key or button name.
  * Levels One, Two and "The sky" still keep their dialogue in their own files; it moves here level by level.
@@ -31,7 +33,12 @@ export default {
       date: '7 December 1895',
       summary: 'A mountain held by Italy, and an army climbing through the dawn.',
     },
-    adwa: { number: 'Four', name: 'Adwa', date: '1 March 1896', summary: 'The great battle. Belay becomes a leader.' },
+    adwa: {
+      number: 'Four',
+      name: 'Adwa',
+      date: '1 March 1896',
+      summary: 'A night of lanterns, a day of battle, and a herder whom others follow.',
+    },
     sky: { number: 'Five', name: 'The sky', date: 'Spring 1936', summary: 'Forty years later, a new sound comes over the hills.' },
   },
 
@@ -228,6 +235,7 @@ export default {
     swordsOnly: 'Belay answers a sword with a sword.',
   },
 
+  adwa,
   alagi: {
     opening: {
       native: 'አምባ አላጌ',
