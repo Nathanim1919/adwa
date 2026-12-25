@@ -29,7 +29,7 @@ export class FiresideTale {
   async tell(elder) {
     const { cast } = this.g;
     const speakers = { elder, girl: cast.kidA, boy: cast.kidB };
-    const atFire = (lines) => lines.map(({ who, say, original, mood }) => [speakers[who] || 'me', say, { mood, original, still: true }]);
+    const atFire = (lines) => lines.map(({ who, say, mood }) => [speakers[who] || 'me', say, { mood, still: true }]);
 
     await this.m.talk(elder, atFire(text.tale.opening), { stay: true });
     await this.showPictures(speakers);
@@ -55,7 +55,7 @@ export class FiresideTale {
         const shots = this.shots[picture];
         if (shots[i]) g.rig.play(shots[i]);
         const { name, title } = speakers[line.who];
-        await g.ui.say(name, title, line.say, { original: line.original, skip: () => this.skip() });
+        await g.ui.say(name, title, line.say, { skip: () => this.skip() });
       }
     }
 

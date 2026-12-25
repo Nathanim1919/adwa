@@ -45,6 +45,7 @@ Graphics quality is in Settings, or `?q=low|medium|high|ultra`. Resolution drops
 ## Code
 
 - `src/core`: assets, input, renderer and post-processing, synthesised sound effects
+- `src/text`: the words. Every conversation shows Amharic above English; `amharic.js` holds the Amharic. After changing a line, run `node tools/check-amharic.mjs` to see what is missing
 - `src/world`: terrain, sky, plants, village, collision, the marching army. `layout.js` holds the map
 - `src/characters`: loading, materials, hair, faces, weapons and clothing
 - `src/game`: camera, `Fighter.js` (moves and opponent AI), `Techniques.js` (kick, whirl, counter, spears), `Riflemen.js`, `CapturedRifle.js`, `Enemies.js`, `Player.js`, `UI.js`, `LevelPicker.js`, and the story: `Mission.js` (Level One), `LevelTwo.js`, `Battle.js` (shared battle tools), `LevelThree.js`, `LevelSky.js`

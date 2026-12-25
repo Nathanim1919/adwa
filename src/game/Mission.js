@@ -208,7 +208,7 @@ export class Mission {
       g.ui.onTyped = () => {
         sp.ch.talking = false;
       };
-      await g.ui.say(who === 'me' ? 'Belay' : sp.name, who === 'me' ? 'በላይ' : sp.title, text, { original: o.original });
+      await g.ui.say(who === 'me' ? 'Belay' : sp.name, who === 'me' ? 'በላይ' : sp.title, text);
       sp.ch.talking = false;
       if (sp.isNpc) sp.ch.play(sp.idle, 0.4);
       n++;

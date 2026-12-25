@@ -313,8 +313,8 @@ kbd {
   left: 50%;
   bottom: max(13vh, 40px);
   transform: translateX(-50%);
-  width: min(760px, 92vw);
-  padding: 20px 30px 14px;
+  width: min(860px, 92vw);
+  padding: 18px 30px 12px;
   background: rgba(23, 16, 10, 0.86);
   transition: opacity 0.25s;
   cursor: pointer;
@@ -344,10 +344,9 @@ kbd {
   font-size: 16px;
 }
 #dialogue p {
-  font-size: 25px;
+  color: #d8c9a8;
+  font-size: 20px;
   line-height: 1.28;
-  min-height: 2.56em;
-  margin-top: 4px;
   text-wrap: pretty;
 }
 #dialogue footer {
@@ -711,8 +710,11 @@ input[type='range'] {
   #menu {
     background: rgba(18, 11, 6, 0.66);
   }
+  #dialogue .original {
+    font-size: 18px;
+  }
   #dialogue p {
-    font-size: 21px;
+    font-size: 18px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -837,12 +839,15 @@ input[type='range'] {
   }
 }
 
-/* The speaker's own words, above the translation */
+/* Amharic first, the English below it */
 #dialogue .original {
-  margin: 0 0 8px;
-  color: var(--gold);
+  margin: 6px 0;
   font-size: 21px;
   line-height: 1.5;
+  text-wrap: pretty;
+}
+#dialogue .unwritten {
+  visibility: hidden;
 }
 #dialogue .original:empty {
   display: none;
@@ -991,5 +996,24 @@ input[type='range'] {
   #levels .date,
   #levels .summary {
     grid-column: 2;
+  }
+}
+@media (max-height: 520px) {
+  #dialogue {
+    width: 94vw;
+    bottom: 12px;
+    padding: 12px 20px 6px;
+  }
+  #dialogue strong {
+    font-size: 18px;
+  }
+  #dialogue .original {
+    margin: 2px 0;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  #dialogue p {
+    font-size: 15px;
+    line-height: 1.2;
   }
 }

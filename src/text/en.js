@@ -1,5 +1,5 @@
 /**
- * English text. Words in square brackets, such as [attack], become the right key or button name.
+ * English text. The Amharic of the conversations is in amharic.js, with the English line as its key. Words in square brackets, such as [attack], become the right key or button name.
  * Levels One, Two and "The sky" still keep their dialogue in their own files; it moves here level by level.
  */
 export default {
@@ -64,14 +64,14 @@ export default {
 
   /**
    * The old man's story. It is told the Ethiopian way: he calls "teret teret", the children answer, and lines return like a song.
-   * `original` is what is said in Amharic; `picture` is one of the pictures in src/world/TaleStage.js.
+   * The Amharic is in amharic.js; `picture` is one of the pictures in src/world/TaleStage.js.
    */
   tale: {
     skip: 'Skip the story',
     opening: [
       { who: 'boy', say: 'A story, Ababa! A big one! One with lions in it!', mood: { smile: 1, browUp: 0.6 } },
-      { who: 'elder', original: 'ተረት ተረት!', say: 'Teret, teret! A story, a story!', mood: { smile: 0.8, browUp: 0.5 } },
-      { who: 'girl', original: 'የላም በረት!', say: 'Yelam beret! We are listening, Ababa!', mood: { smile: 1 } },
+      { who: 'elder', say: 'Teret, teret! A story, a story!', mood: { smile: 0.8, browUp: 0.5 } },
+      { who: 'girl', say: 'Yelam beret! We are listening, Ababa!', mood: { smile: 1 } },
       { who: 'me', say: 'Selam, Ababa. Is there room for one more at the fire?', mood: { smile: 0.7 } },
       { who: 'elder', say: 'For you, Belay, always. Sit. This is the oldest story I own, and you are in it.', mood: { smile: 0.6 } },
       {
@@ -116,10 +116,9 @@ export default {
         lines: [
           {
             who: 'elder',
-            original: 'ሀ ሁ ሂ ሃ ሄ ህ ሆ',
             say: 'But a stone can only stand. A word can walk! So our people made letters of their own, and gave to each one seven faces.',
           },
-          { who: 'girl', original: 'ሀ! ሁ! ሂ!', say: 'Ha! Hu! Hi! I know them, Ababa! I know them all!' },
+          { who: 'girl', say: 'Ha! Hu! Hi! I know them, Ababa! I know them all!' },
           { who: 'elder', say: 'Then you are rich. An enemy can burn a house, little one. He cannot burn what you know by heart.' },
         ],
       },
@@ -205,7 +204,6 @@ export default {
       },
       {
         who: 'elder',
-        original: 'ተረቴን መልሱ፣ አፌን በዳቦ አብሱ።',
         say: 'My story is told. Give it back to me one day, and wipe my mouth with bread!',
         mood: { smile: 0.9 },
       },

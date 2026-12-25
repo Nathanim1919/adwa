@@ -102,7 +102,7 @@ The old man tells it as a sung tale: call and answer ("Teret, teret!" "Yelam ber
 - **Tewodros II, told gently:** the old man says that his anger hurt his own people, because it did. For the children he says only that no one ever led Tewodros away in chains, not that he took his own life.
 - **Tradition:** angels worked on Lalibela's churches at night. Muslim tradition tells how the king of Aksum sheltered the first Muslims and sent back the gifts brought to win them over; the old man calls these gifts gold. https://en.wikipedia.org/wiki/Migration_to_Abyssinia and https://www.metmuseum.org/essays/the-rock-hewn-churches-of-lalibela
 - **Invented:** the old man's wording, how Tewodros looks here, his night on the mountain road, and people raising the stele with ropes. How it was really raised is not known for certain.
-- **To check with an Amharic speaker:** the closing words "ተረቴን መልሱ፣ አፌን በዳቦ አብሱ". We found no printed source yet.
+- **To check with an Amharic speaker:** all conversations in `src/text/amharic.js`, translated from our English and not yet read by a native speaker; and the closing words "ተረቴን መልሱ፣ አፌን በዳቦ አብሱ". We found no printed source yet.
 
 ## Adwa, 1 March 1896 (planned)
 

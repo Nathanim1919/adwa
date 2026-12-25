@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { QUALITY } from '../core/Renderer.js';
 import { levelLabel, levelOfChapter } from '../data/levels.js';
+import { LINES, NAMES } from '../text/amharic.js';
 import { text } from '../text/index.js';
 import { LevelPicker } from './LevelPicker.js';
 const $ = (s) => document.querySelector(s);
@@ -156,30 +157,34 @@ export class UI {
     c.style.opacity = n > 1 ? 1 : 0;
     if (n > 1) c.firstElementChild.textContent = n;
   }
-  /** Show one line and resolve once the player advances. */
-  say(name, title, text, { action = 'Continue', original = '', skip = null } = {}) {
+  /** Show one line, Amharic above and English below, and resolve once the player advances. */
+  say(name, title, text, { action = 'Continue', original = LINES[text], skip = null } = {}) {
+    if (!original) console.warn('No Amharic for:', text); // tools/check-amharic.mjs lists them all
     const d = $('#dialogue');
-    d.querySelector('.original').textContent = original;
-    d.querySelector('strong').textContent = name;
-    d.querySelector('em').textContent = title;
+    d.querySelector('.original').textContent = original || '';
+    this.nameSpeaker(d, name, title);
     d.querySelector('footer').innerHTML = this.g.input.touch ? `Tap: ${action}` : `<kbd>E</kbd> or <kbd>Click</kbd> ${action}`;
     if (skip) this.addSkip(d.querySelector('footer'), skip);
     d.classList.remove('hidden');
-    const p = d.querySelector('p');
+    const [written, unwritten] = d.querySelectorAll('p span');
+    const write = (count) => {
+      written.textContent = text.slice(0, count);
+      unwritten.textContent = text.slice(count); // invisible, so that the box has its full size from the start
+    };
     return new Promise((res) => {
       let i = 0;
       clearInterval(this.ty);
       const fin = () => {
         clearInterval(this.ty);
-        p.textContent = text;
         i = text.length;
+        write(i);
         this.onTyped?.();
       };
-      p.textContent = '';
+      write(0);
       this.ty = setInterval(() => {
         if (this.g.paused) return;
         i += 1;
-        p.textContent = text.slice(0, i);
+        write(i);
         if (i >= text.length) fin();
       }, 24);
       this.advance = () => {
@@ -190,6 +195,13 @@ export class UI {
         res();
       };
     });
+  }
+  /** Both names of the speaker, then who they are. */
+  nameSpeaker(box, name, title) {
+    const amharic = NAMES[name];
+    const rest = amharic ? [name, title] : [title];
+    box.querySelector('strong').textContent = amharic || name;
+    box.querySelector('em').textContent = rest.filter((part) => part && part !== amharic).join(' · ');
   }
   /** A way out of a long story: a key, and a button for fingers. */
   addSkip(footer, skip) {
