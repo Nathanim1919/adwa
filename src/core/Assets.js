@@ -27,15 +27,21 @@ class AssetStore {
   }
   /** Diffuse + normal pair, with an independent repeat. */
   pair(name, rx = 1, ry = rx) {
-    const map = this.tex(name).clone(), normalMap = this.tex(name + '_n', { srgb: false }).clone();
-    map.repeat.set(rx, ry); normalMap.repeat.set(rx, ry);
+    const map = this.tex(name).clone(),
+      normalMap = this.tex(name + '_n', { srgb: false }).clone();
+    map.repeat.set(rx, ry);
+    normalMap.repeat.set(rx, ry);
     return { map, normalMap };
   }
   model(name) {
     if (!this.cache.has('m:' + name)) this.cache.set('m:' + name, this.gltf.loadAsync(`${BASE}models/${name}.glb`));
     return this.cache.get('m:' + name);
   }
-  hdr() { return new HDRLoader(this.manager).loadAsync(`${BASE}sky/sky.hdr`); }
-  sky() { return this.textures.loadAsync(`${BASE}sky/sky.webp`); }
+  hdr() {
+    return new HDRLoader(this.manager).loadAsync(`${BASE}sky/sky.hdr`);
+  }
+  sky() {
+    return this.textures.loadAsync(`${BASE}sky/sky.webp`);
+  }
 }
 export const Assets = new AssetStore();

@@ -8,7 +8,7 @@ It separates three things: **history** (from a source), **from the book**, and *
 | | First war | Second war |
 |---|---|---|
 | Years | 1895 to 1896 | 1935 to 1941 |
-| In the game | Levels One to Three (and Adwa, to come) | Level Four, "The sky, 1936" |
+| In the game | Levels One to Four | Level Five, "The sky, 1936" |
 | Italy's weapons | Vetterli rifles, mountain guns | Tanks, aeroplanes, bombs, poison gas |
 | Outcome | Ethiopia wins at Adwa, 1 March 1896 | Occupation, then liberation in 1941 |
 
@@ -75,21 +75,51 @@ All of this is invented, set inside the real battle.
 
 1. **The foot of the mountain.** Gebre teaches Belay five techniques: kick, whirl, cleave, slide, spear.
 2. **The charge.** Belay rides Koster through the skirmishers while the mountain guns fire.
-3. **The first wall.** Riflemen shoot from behind stone. Desta, who carries the flag, is shot just after the wall is won. He was twenty-two.
-4. **Anger.** Belay takes up the flag and climbs on. He strikes harder, and the screen reddens.
-5. **The guns, and the captain.** Belay beats the captain, who gives up. Gebre tells him anger carried him up but must not choose for him. Belay spares the man.
+3. **The first wall.** Riflemen shoot from behind stone. When it is won, Belay takes a fallen soldier's rifle and cartridge belt. Gebre tells Belay to count every bullet.
+4. **Desta.** Desta, who carries the flag, is shot just after the wall is won, at twenty-two. Belay puts on Desta's green sash, takes up the flag and climbs on in anger.
+5. **The guns, and the captain.** Belay beats the captain sword against sword, then stands over them with one bullet left. The player lowers the rifle.
+   Belay keeps the bullet, and Gebre says that not firing was the harder thing.
 6. **The summit.** The flag goes up. Gebre warns that a greater army will come, which leads to Adwa.
 
-## Adwa, 1 March 1896 (planned)
+## The opening: the call, September 1895
+
+- **History:** Menelik II called his people to war against Italy. His words here are passages from Gebre Selassie's chronicle (1959 E.C., p. 225), printed by Dechasa Abebe, "Kǝtät Awaj", EJOSSAH 18/2 (2022): https://ejol.aau.edu.et/index.php/EJOSSAH/article/download/8939/7114/22283
+- **Versions differ.** A later quotation adds words such as "Ethiopia". We use the chronicle's.
+- **Left out:** the meeting places, and the threat to those who stayed at home. The call named Shewa and the northern regions, not every people of Ethiopia; show many peoples *answering* it instead.
+- **The court:** a painting in the British Museum shows Menelik on a throne with attendants carrying a royal umbrella and a fly-whisk, and soldiers beside him: https://www.britishmuseum.org/collection/object/E_Af1969-33-8
+- **Invented:** this hall and its decoration, the lions lying at the throne, Taytu's crown, Taytu seated beside him as he speaks, and the moment itself. Such calls were announced to the royal drum, the negarit.
+- **The army on the road:** thousands marched to Adwa on foot and on horseback, and thousands of women went with them. They carried food and water, and Taytu had water jugs filled for the battle: https://www.thereporterethiopia.com/9365/ and https://blogs.loc.gov/international-collections/2022/03/taytu-betul-the-cunning-empress-of-ethiopia/ . How many people we show, and their order on the road, are our own.
+- **How they look:** the Emperor after a painted portrait, the Empress after a tinted photograph, both supplied by the project's owner.
+
+## The fireside story: what we have, and how to keep it
+
+The old man tells it as a sung tale: call and answer ("Teret, teret!" "Yelam beret!"), returning lines ("Who made it?" "Your people made it."), and great names for heroes. The words are in `src/text/en.js`, the pictures in `src/world/TaleStage.js`.
+
+**The three ways to keep a country** run through the whole game: *learn it, share it, and if someone comes to take it, stand in front of it.* The boy hears them in Level One. He says them back as an old man in Level Five. Later levels should let the player do all three.
+
+- **History:** Aksum's carved stelae, of which the tallest standing is about 24 metres, its Red Sea trade and its gold coins with the kings' portraits; the churches of Lalibela, cut downward from living rock; the Ethiopic letters with their seven forms; Gundet (1875), Gura (1876) and Dogali (1887).
+- **Tewodros II, history:** born Kassa, in Qwara; he fought the regional lords and was crowned in 1855. The mortar Sebastopol was cast at Gafat and hauled to Magdala; sources name 500 or 800 men, and disagree widely on its weight, so the old man gives no weight. A former prisoner, Henry Blanc, wrote that Tewodros cleared stones from the road "with his own hands". In April 1868 a British army stormed Magdala, and he died there rather than be taken. Menelik had been held on that mountain as a youth, until he escaped in 1865. https://en.wikipedia.org/wiki/Tewodros_II , https://en.wikipedia.org/wiki/Sebastopol_(mortar) and https://twlethiopia.org/article/6-emperor-tewodros-as-innovator-cannon-and-roads/
+- **Tewodros II, told gently:** the old man says that his anger hurt his own people, because it did. For the children he says only that no one ever led Tewodros away in chains, not that he took his own life.
+- **Tradition:** angels worked on Lalibela's churches at night. Muslim tradition tells how the king of Aksum sheltered the first Muslims and sent back the gifts brought to win them over; the old man calls these gifts gold. https://en.wikipedia.org/wiki/Migration_to_Abyssinia and https://www.metmuseum.org/essays/the-rock-hewn-churches-of-lalibela
+- **Invented:** the old man's wording, how Tewodros looks here, his night on the mountain road, and people raising the stele with ropes. How it was really raised is not known for certain.
+- **To check with an Amharic speaker:** all conversations in `src/text/amharic.js`, translated from our English and not yet read by a native speaker; and the closing words "ተረቴን መልሱ፣ አፌን በዳቦ አብሱ". We found no printed source yet.
+
+## Adwa, 1 March 1896
 
 - **History:** Four Italian brigades marched from about 2:30 at night and lost touch with each other in the mountains. Albertone's brigade was broken by about 8:30, and Dabormida's withdrew about 14:00.
+- **History:** Albertone's brigade first stopped on a hill it wrongly believed to be Kidane Meret. In the game this is "the wrong hill". Both armies were short of food.
+- **History:** At Mekelle the fort gave up after its water was cut off, on Empress Taytu's advice. At Adwa women carried water to the soldiers and cared for the wounded. Sources give very different numbers for them (from about 100 with the Empress to 12,000), and for the dead, so the game says only "thousands on both sides".
+- **History:** The Treaty of Addis Ababa, October 1896, recognised Ethiopia's independence.
+- **Invented:** Belay as the scout who brings the news, everything said in the Emperor's tent, Gebre's wound, and the three who are given water. The Emperor's and the Empress's words here are ours, not quotations; only the call that opens the game is his own.
+- **Not shown:** after the battle captured askaris were cruelly punished. We leave this out of a game for children, and note it here so that nobody thinks we did not know.
+- **The mountains, distances and times** are much reduced.
 
 ## Bombing and gas, 1935 to 1936
 
 - **History:** Italian aircraft dropped mustard gas bombs from December 1935 and later sprayed it. About twenty Red Cross and Red Crescent field hospitals were attacked from the air.
 - **Invented:** the raid on Belay's village.
 
-### As built: Level Four, "The sky, 1936"
+### As built: Level Five, "The sky, 1936"
 
 All of this is invented, set inside the real war. The player is Belay's grandson, also called Belay. The boy of 1896 is now the old man telling stories by the fire.
 
@@ -112,17 +142,29 @@ A plan, not yet built. It is written for children, so that they meet their count
 
 ## How the story fits together
 
-The grandson Belay leaves for the mountains at the end of Level Four. By the fire in a cave, his grandfather finally tells the children about Adwa (Level Five). Then Belay meets Abichu and rides with him (Levels Six to Ten). The last level brings us back to the village and to children playing under the flag, as in Level One.
+The young Belay's own story ends at Adwa (Level Four), where the herder becomes a hero. Then we jump forty years (Level Five), and the old man hands his sword to his grandson. The grandson leaves for the mountains, meets Abichu and rides with him (Levels Six to Ten). The last level brings us back to the village and to children playing under the flag, as in Level One.
 
 Belay is invented. Abichu's scenes come from the book. The player is always Belay, so we never invent great deeds for Abichu.
 
-## Level Five: Adwa, 1896
+## How Belay changes
 
-- **Story:** The old man tells it, and we play it as the young Belay. First a small fort whose water is cut off, then the mountains of Adwa before sunrise.
-- **You do:** Carry water and messages at night, find the lost Italian column, then fight beside Gebre.
-- **New play:** Night climbing, helping the wounded, a battle in three parts.
-- **History:** Empress Taytu proposed cutting off a fort's water. Most sources say Mekelle; one says Adigrat. At Adwa she brought about 5,000 soldiers, and one source says 10,000 to 12,000 women carried water and cared for the wounded. The battle was on 1 March 1896.
-- **Children learn:** Adwa was won by many peoples together, and by women as well as men.
+Belay's clothes and weapons show how far they have come. Every new thing comes from a moment in the story.
+
+| Level | Belay gets | Belay looks like | Built |
+|---|---|---|---|
+| One | Staff, then Gebre's sword | Clean herder's clothes | Yes |
+| Two | The horse Koster | Dusty traveller | Yes |
+| Three | A captured rifle | Cartridge belt, then Desta's green sash | Yes |
+| Four | Gebre's shield, four friends to lead, then Gebre's lion mane | Lion mane and a white cape with a broad border | Yes |
+| Five | The grandson receives the old sword | Different, simple clothes | Yes |
+
+## Level Four: Adwa, 1896 (built)
+
+- **Night:** Belay brings water to three frightened friends, creeps past sentries with lanterns, and sees the Italian column on the wrong hill. He tells the Emperor and the Empress.
+- **Dawn:** Gebre gives him a shield and four friends to lead. New: the call "With me!" (H) raises the fallen and shakes close enemies.
+- **Noon:** Gebre saves Belay from a shell and is wounded, but lives. Belay gives water to Tariku, to an askari and to an Italian soldier.
+- **Evening:** After the last field the soldiers call him Abba Koster, as Gebre foretold in Level Two. Gebre gives him his own lion mane. Then the birds are heard again, for the first time since the messenger came in Level One.
+- **Children learn:** Adwa was won by many peoples together, by women as well as men, and a thirsty enemy is still a person.
 
 ## Level Six: The rock and the fig tree, January 1936
 
@@ -175,23 +217,23 @@ Belay is invented. Abichu's scenes come from the book. The player is always Bela
 
 ## Captured Italian guns
 
-Asked for on 25 December 2026. Not built yet.
+Asked for and built on 25 December 2026, in Levels Three and Five (`src/game/CapturedRifle.js`).
 
 - **The idea:** Belay can pick up rifles from beaten Italian soldiers and use them against the invading army.
 - **From the book:** Many soldiers of the northern army came with only a spear or a sword, hoping to win a good weapon in their first battle. Abichu's fighters armed themselves with captured Italian weapons.
 - **How it plays:**
   - Walk up to a dropped rifle and pick it up. It has only the bullets left in it, and more come from other fallen rifles or supply boxes.
-  - Hold to aim, release to fire. In 1896 the rifle fires one shot and then needs a slow reload, the same rule the Italians follow.
-  - When it is empty, use it as a club or drop it and draw the sword.
+  - Hold to aim, release to fire, roll to cancel. The rifle fires one shot and then needs a slow reload, the same rule the Italians follow.
+  - When it is empty, Belay goes back to the sword. Using it as a club is not built.
   - A kick after a parry already knocks the rifle from a soldier's hands. Now Belay can take it.
   - Touch buttons for aim, fire and pick up.
-- **Where:** first in Levels Three and Four, then in every battle after them. In Level Seven, captured guns are also shared with the rest of the army.
+- **Where:** first in Levels Three and Five, then in every battle after them. In Level Seven, captured guns are also shared with the rest of the army.
 - **Balance:** few bullets, so sword, spear and horse stay important.
 - **Young player setting:** a hit soldier drops his gun and runs away.
 
 ## Made for children
 
-- **Young player setting:** no blood, no bodies, shorter fights, and falling only means trying again. Needed before children play Levels Three and Four, which already show people killed.
+- **Young player setting:** no blood, no bodies, shorter fights, and falling only means trying again. Needed before children play Levels Three and Five, which already show people killed.
 - **"What really happened" card** after each level: three short lines marked history, from the book, or invented.
 - **A question to take home,** such as "Who in your family remembers a story from long ago?"
 - **Amharic first:** Amharic text and voices, with a few words to learn in each level.
@@ -202,11 +244,10 @@ Asked for on 25 December 2026. Not built yet.
 ## Order of work
 
 1. The young player setting and the "What really happened" cards, for the levels we already have.
-2. Captured Italian guns, in Levels Three and Four.
-3. Level Five, Adwa.
-4. Levels Six and Seven, which introduce Abichu.
-5. Levels Eight to Ten.
-6. Level Eleven, then Amharic voices throughout.
+2. Level Four, Adwa. (Built.)
+3. Levels Six and Seven, which introduce Abichu.
+4. Levels Eight to Ten.
+5. Level Eleven, then Amharic voices throughout.
 
 ## Sources
 

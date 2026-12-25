@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf8"><title>ADWA model viewer</title><style>body{margin:0;background:#888}</style>
+<!-- ?m=lion&c=x,y,z,lookY&f=fov&grid=1 : any model in public/assets/models, or a module function with ?js=/src/file.js&fn=name -->
+<script type="module">
+import * as THREE from 'three';
+import { Assets } from '../src/core/Assets.js';
+const query = new URLSearchParams(location.search);
+const [x, y, z, lookY] = (query.get('c') || '0,1.2,5,.6').split(',').map(Number);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(innerWidth, innerHeight); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; document.body.append(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(+(query.get('f') || 30), innerWidth / innerHeight, .05, 60);
+camera.position.set(x, y, z); camera.lookAt(0, lookY, 0);
+const sky = await Assets.hdr(); sky.mapping = THREE.EquirectangularReflectionMapping; scene.environment = sky; scene.environmentIntensity = .5; scene.background = new THREE.Color(0x9a8a70);
+const sun = new THREE.DirectionalLight(0xffe2b8, 3.4); sun.position.set(3, 4, 4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 }); sun.shadow.normalBias = .02; scene.add(sun);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshStandardMaterial({ color: 0x8a6a45 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const model = query.get('js') ? await (await import(/* @vite-ignore */ query.get('js')))[query.get('fn')]() : (await Assets.model(query.get('m'))).scene;
+const root = model.group || model.root || model; root.traverse((node) => { if (node.isMesh) node.castShadow = node.receiveShadow = true; }); scene.add(root);
+if (query.get('grid')) for (let i = -20; i <= 20; i++) { const s = +query.get('grid'), line = (a, b, c) => scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), new THREE.LineBasicMaterial({ color: c }))); line(new THREE.Vector3(-20 * s, i * s, .2), new THREE.Vector3(20 * s, i * s, .2), i % 5 ? 0x4444aa : 0xff2222); line(new THREE.Vector3(i * s, -20 * s, .2), new THREE.Vector3(i * s, 20 * s, .2), i % 5 ? 0x4444aa : 0xff2222); }
+if (query.get('look')) model.look = camera.position.clone(); // people look into the lens
+for (let i = 0; i < 8; i++) model.update?.(.1);
+await new Promise((done) => setTimeout(done, 900)); renderer.render(scene, camera); console.log('tris', renderer.info.render.triangles); window.ready = true;
+</script>
