@@ -1,4 +1,4 @@
-/** Every sound is synthesised at runtime, so there are no audio files to license or download. */
+/** Every sound here is synthesised at runtime. The two recorded songs live in Soundtrack.js. */
 export class Audio {
   constructor() { this.on = false; this.vol = .8; this.music = null; this.t = 0; }
   start() {
@@ -43,7 +43,7 @@ export class Audio {
     if (!this.on) return; this.t += dt; const T = this.ctx.currentTime, gust = this.gust ?? .5; this.wind.G.gain.setTargetAtTime(.022 + .05 * gust + exposure * .10, T, .5); this.wind.F.frequency.setTargetAtTime(300 + gust * 320, T, .5); this.leaves.G.gain.setTargetAtTime(.004 + .013 * gust, T, .4); this.fire.G.gain.setTargetAtTime(Math.max(0, .06 * (1 - fireDist / 11)), T, .2);
     if (this.heart && (this.hbT = (this.hbT || 0) - dt) < 0) { this.hbT = .78; this.tone(58, .34, .14, { f2: 38 }); this.tone(52, .26, .14, { f2: 34, when: T + .2 }); }
     if (Math.random() < dt * .42 && this.mode === 'calm') this.bird(); if (fireDist < 9 && Math.random() < dt * 6) this.burst(1800 + Math.random() * 2500, 3, .05 * (1 - fireDist / 9), .001, .02);
-    if (this.mode === 'silent') this.next = T + 1.2; else if (T > this.next - .15) { const R = 220, S = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 9 / 4, 5 / 2, 3], A = [1, 16 / 15, 4 / 3, 3 / 2, 8 / 5, 2, 32 / 15, 8 / 3, 3], sc = this.mode === 'calm' ? S : A, beat = this.mode === 'fight' ? .30 : this.mode === 'war' ? .42 : .52, B = this.bar++; const g = { calm: .10, war: .12, fight: .09 }[this.mode];
+    if (this.mode === 'silent' || this.musicMuted) this.next = T + 1.2; else if (T > this.next - .15) { const R = 220, S = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 9 / 4, 5 / 2, 3], A = [1, 16 / 15, 4 / 3, 3 / 2, 8 / 5, 2, 32 / 15, 8 / 3, 3], sc = this.mode === 'calm' ? S : A, beat = this.mode === 'fight' ? .30 : this.mode === 'war' ? .42 : .52, B = this.bar++; const g = { calm: .10, war: .12, fight: .09 }[this.mode];
       const mot = [[0, 2, 3, 4], [4, 3, 2, -1], [2, 4, 5, 4], [3, 2, 1, 0], [5, 4, 3, -1], [7, 5, 4, 3], [1, 2, 0, -1], [0, 3, 2, 0]]; const m = mot[(B * 5 + (B >> 2)) % 8]; if (this.mode !== 'calm' || B % 6 < 4) m.forEach((d, i) => { if (d >= 0 && (this.mode !== 'calm' || Math.random() > .12)) this.pluck(R * sc[d], g * (i ? .8 : 1), this.next + i * beat, this.musicBus); }); if (B % 2 === 0) this.pluck(R / 2, g * .8, this.next, this.musicBus);
       if (this.mode === 'war') { this.drum(.42, 62, this.next); this.drum(.22, 70, this.next + beat * 1.5); this.drum(.34, 62, this.next + beat * 2); } if (this.mode === 'fight') for (const [k, v, f] of [[0, .45, 66], [.75, .2, 110], [1.5, .3, 88], [2, .4, 66], [2.75, .22, 110], [3.25, .22, 110]]) this.drum(v, f, this.next + beat * k); this.next += beat * 4; }
   }

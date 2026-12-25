@@ -3,7 +3,7 @@ import { PLACES } from '../world/layout.js';
 import { hold, shotel } from '../characters/gear.js';
 import { LevelTwo } from './LevelTwo.js';
 import { LevelThree } from './LevelThree.js';
-import { LevelFour } from './LevelFour.js';
+import { LevelSky } from './LevelSky.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const NEIGHBOURS = [
@@ -59,7 +59,7 @@ export class Mission {
     if (from > 0) this.g.rig.end(.1); // chapter links skip the opening shot, so release the title camera here
     if (from === 4) { this.arm(); return new LevelTwo(this.g, this).run(); }
     if (from === 5) { this.arm(); return new LevelThree(this.g, this).run(); }
-    if (from === 6) return new LevelFour(this.g, this).run();
+    if (from === 6) return new LevelSky(this.g, this).run();
     const g = this.g, { elder, mother, gebre, alemu, tariku, kebede } = g.cast, p = g.player, M = PLACES.meadow, T = PLACES.training, ui = g.ui, y = (x, z, h) => V(x, g.terrain.height(x, z) + h, z);
     if (from > 1) { g.children.hush(); g.setMood(1); g.audio.mode = 'war'; gebre.pos.set(T.x + 2.5, 0, T.z + 1); p.pos.set(T.x + 6, g.terrain.height(T.x + 6, T.z + 3), T.z + 3); p.control = true; }
     if (from < 1) {
@@ -174,7 +174,7 @@ export class Mission {
   /** Small talk for anyone who is not part of the current goal. */
   chatWith() {
     const g = this.g, p = g.player, c = g.cast, busy = g.interact?.npc; if (!p.control || g.talking || g.combat || p.state !== 'free' || g.time < (this.chatT || 0)) return null;
-    let best = null, bd = 2.3; for (const k in CHAT) { const n = c[k]; if (n === busy || n.hidden || n.dest || n.walking || n.noLook) continue; const d = p.distTo(n); if (d < bd) { bd = d; best = k; } } return best;
+    let best = null, bd = 2.3; for (const k in CHAT) { const n = c[k]; if (n === busy || n.hidden || n.out || n.dest || n.walking || n.noLook) continue; const d = p.distTo(n); if (d < bd) { bd = d; best = k; } } return best;
   }
   async chat(k) {
     const c = this.g.cast, set = CHAT[k][this.g.moodT > .5 ? 1 : 0], n = c[k]; n.chats = (n.chats || 0) + 1; const lines = set[(n.chats - 1) % set.length];

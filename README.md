@@ -28,16 +28,17 @@ npm run build      # static site in dist/
 | Rushing strike / leaping slam | Shift + click / Space, click | Run or jump, then Strike |
 | Lion's Fury, when the gold bar is full | R | Fury |
 | Kick: opens a guard; after a parry it knocks the weapon away | V | Kick |
-| Throw a spear (Levels Three and Four) | G | Spear |
+| Throw a spear (Levels Three and Five) | G | Spear |
+| Aim a captured rifle (Levels Three and Five); let go to fire, roll to cancel | Hold X or the middle button | Aim |
 | Slide under a blow | C while running | Run, then Crouch |
 | Whirl / cleave | Click, F / click, click, F | Strike, Heavy / Strike, Strike, Heavy |
 | Counter, just after a parry | Left click | Strike |
 
 ## Story
 
-A short prologue, your mother on the meadow, your grandfather by the fire, Gebre in the training yard, the messenger's news, the trial, the gift of the sword, then the northern ridge. Level Two starts on the march north: walk with Gebre and drive off a colonial patrol together. For testing, `?chapter=1` starts at the training yard, `2` at the trial, `3` before the ridge, `4` at Level Two, `5` at Level Three (`?chapter=5&part=guns` skips to its second half) and `6` at Level Four.
+A short prologue, your mother on the meadow, your grandfather by the fire, Gebre in the training yard, the messenger's news, the trial, the gift of the sword, then the northern ridge. Level Two starts on the march north: walk with Gebre and drive off a colonial patrol together. For testing, `?chapter=1` starts at the training yard, `2` at the trial, `3` before the ridge, `4` at Level Two, `5` at Level Three (`?chapter=5&part=guns` skips to its second half, `part=captain` to the duel) and `6` at Level Five.
 
-Level Three is the battle of Amba Alagi, December 1895. Level Four jumps to 1936, when Italian aircraft bombed Ethiopia, and is played as Belay's grandson. [docs/STORY-BOOK.md](docs/STORY-BOOK.md) records what is history and what is invented.
+Level Three is the battle of Amba Alagi, December 1895. Level Four, Adwa, is planned. Level Five jumps to 1936, when Italian aircraft bombed Ethiopia, and is played as Belay's grandson. [docs/STORY-BOOK.md](docs/STORY-BOOK.md) records what is history and what is invented.
 
 Graphics quality is in Settings, or `?q=low|medium|high|ultra`. Resolution drops automatically when frames are slow.
 
@@ -46,7 +47,9 @@ Graphics quality is in Settings, or `?q=low|medium|high|ultra`. Resolution drops
 - `src/core`: assets, input, renderer and post-processing, synthesised audio
 - `src/world`: terrain, sky, plants, village, collision, the marching army. `layout.js` holds the map
 - `src/characters`: loading, materials, hair, faces, weapons and clothing
-- `src/game`: camera, `Fighter.js` (moves and opponent AI), `Techniques.js` (kick, whirl, counter, spears), `Riflemen.js`, `Enemies.js`, `Player.js`, `Mission.js`, `LevelTwo.js`, `LevelThree.js` and `LevelFour.js` (story), `UI.js`
+- `src/game`: camera, `Fighter.js` (moves and opponent AI), `Techniques.js` (kick, whirl, counter, spears), `Riflemen.js`, `CapturedRifle.js`, `Enemies.js`, `Player.js`, `UI.js`, `LevelPicker.js`, and the story: `Mission.js` (Level One), `LevelTwo.js`, `Battle.js` (shared battle tools), `LevelThree.js`, `LevelSky.js`
+- `src/text`: words on screen, one file per language. Level Three and the menus are here; the other levels still hold their own text
+- `src/data/levels.js`: the list of levels
 - `src/world/Alagi.js`, `War.js` and `Planes.js`: the mountain, shells and fire, the bombers
 - `tools`: rebuild `public/assets` from raw downloads, which are not in this folder
 - `dev/characters.html`: character viewer, for example `/dev/characters.html?k=boy&a=talk`

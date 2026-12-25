@@ -6,6 +6,7 @@ import { stepWind, gustAt } from './world/Wind.js';
 import * as THREE from 'three';
 import { Assets } from './core/Assets.js';
 import { Audio } from './core/Audio.js';
+import { Soundtrack } from './core/Soundtrack.js';
 import { Input } from './core/Input.js';
 import { Renderer, QUALITY } from './core/Renderer.js';
 import { Terrain } from './world/Terrain.js';
@@ -23,9 +24,12 @@ import { Npc } from './game/Fighter.js';
 import { Player } from './game/Player.js';
 import { Mission } from './game/Mission.js';
 import { UI } from './game/UI.js';
+import { text } from './text/index.js';
+import { DESTA_SASH } from './characters/outfits.js';
 import { War } from './world/War.js';
 import { Spears } from './game/Techniques.js';
 import { disarm } from './game/Riflemen.js';
+import { levelOfChapter } from './data/levels.js';
 import { WORLD } from './world/layout.js';
 import { buildAlagi } from './world/Alagi.js';
 
@@ -35,7 +39,7 @@ const store = JSON.parse(localStorage.getItem('adwa') || '{}'), query = new URLS
 class Game {
   constructor() {
     const canvas = document.getElementById('view'), mobile = matchMedia('(pointer: coarse)').matches; this.quality = QUALITY[query.get('q')] ? query.get('q') : store.quality || (mobile ? 'low' : 'medium'); this.q = QUALITY[this.quality];
-    installFog(); this.renderer = new Renderer(canvas, this.q); this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .08, 5200); this.input = new Input(canvas); this.input.sens = store.sens ?? 1; this.audio = new Audio(); this.audio.vol = store.vol ?? .8; this.ui = new UI(this);
+    installFog(); this.renderer = new Renderer(canvas, this.q); this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .08, 5200); this.input = new Input(canvas); this.input.sens = store.sens ?? 1; this.audio = new Audio(); this.audio.vol = store.vol ?? .8; this.soundtrack = new Soundtrack(this.audio.vol); this.ui = new UI(this);
     this.foes = []; this.posts = []; this.timers = []; this.waits = []; this.marks = {}; this.time = 0; this.frame = 0; this.slow = 1; this.slowT = 0; this.stopT = 0; this.moodV = this.moodT = 0; this.cast = {}; this.npcs = []; this.horses = []; this.bearers = []; this.npcColliders = []; this.allies = []; this.systems = [];
   }
   get store() { return store; }
@@ -52,7 +56,7 @@ class Game {
     this.children = WORLD === 'home' ? await Children.create(this, this.quality === 'low') : { update() {}, hush() {}, farewell() {}, all: [], tag: [], ganna: [], seated: [] }; this.flag = new Flag(s, this.terrain, PLACES.flag.x, PLACES.flag.z); await tick();
     const { gebre, alemu, tariku, elder } = this.cast; for (const k of ['zewde', 'desta']) { const n = this.cast[k], w = n.ch.attach('spine_03', rifle()); w.position.fromArray(n.ch.meta.chest); n.backGun = w; n.hidden = true; } { const n = this.cast.worku; n.hidden = true; n.weapon = hold(n.ch, spear()); } for (const n of [alemu, tariku]) { n.weapon = hold(n.ch, dula(1.3)); n.trail = new Trail(s); } gebre.weapon = hold(gebre.ch, shotel()); gebre.trail = new Trail(s); gebre.weapon.visible = false; gebre.tempo = 1.08; for (const n of [p, alemu, tariku]) n.weapon.userData.staff = n.weapon.children[0]; { const g = new THREE.Group(), sh = gasha(.33); sh.position.set(0, 0, -.235); sh.rotation.y = Math.PI; g.add(sh); const w = gebre.ch.attach('spine_03', g); w.position.fromArray(gebre.ch.meta.chest); w.position.y -= 0; } { const w = hold(elder.ch, dula(.85)); w.visible = false; }
     this.fill = new THREE.PointLight(0xffe2bf, 0, 6, 1.4); s.add(this.fill); this.host = new Host(s, this.terrain, this.fx, { low: 260, medium: 480, high: 700, ultra: 900 }[this.quality]); this.host.onStart = () => ['zewde', 'worku', 'desta'].forEach((k) => { this.cast[k].hidden = false; }); await this.host.load(); this.renderer.setup(s, this.camera); this.rig = new CameraRig(this.camera, this.terrain, this.collision); this.mission = new Mission(this); await tick();
-    for (let i = 0; i < 40; i++) this.grass.update(M, 1); this.titleShot(); this.update(.016); this.renderer.gl.compile(s, this.camera); this.renderer.render(.016, SUN_DIR); await tick(); this.ui.menu('title'); this.ui.loaded(); this.last = performance.now(); this.renderer.gl.setAnimationLoop((t) => this.loop(t));
+    for (let i = 0; i < 40; i++) this.grass.update(M, 1); this.titleShot(); this.update(.016); this.renderer.gl.compile(s, this.camera); this.renderer.render(.016, SUN_DIR); await tick(); this.ui.menu('title'); this.ui.welcome(); this.last = performance.now(); this.renderer.gl.setAnimationLoop((t) => this.loop(t));
   }
   titleShot() { const h = (x, z, y) => new THREE.Vector3(x, this.terrain.height(x, z) + y, z), run = () => { if (this.started) return; this.rig.play({ from: h(22, 33, 5.5), to: h(9, 31, 6.6), lookFrom: h(-3, -6, 3.6), lookTo: h(-8, -10, 4), time: 38, fov: 44 }).then(() => !this.started && this.rig.play({ from: h(-24, 8, 3.2), to: h(-15, 12.5, 2.4), lookFrom: h(4, 1, 1.8), lookTo: h(4, 2, 1.5), time: 30, fov: 42 }).then(run)); }; run(); }
   /** Add a character after loading, for later levels. */
@@ -67,7 +71,7 @@ class Game {
   /** Fighters resting on the ridge while the army passes. They stay out of sight until the news comes. */
   pickets(add) {
     const R = PLACES.ridge, z = R.z - 6.5, at = (key, kind, name, title, dx, dz, yaw, idle, o = {}) => add(key, { kind, name, title, x: R.x + dx, z: z + dz, yaw, idle, ...o });
-    return [at('zewde', 'fighter', 'Zewde', 'Rifleman from Gojjam', -4.3, .7, 2.7, 'armsFolded', { mood: { browDown: .3 } }), at('worku', 'guard', 'Worku', 'Spearman from Wello', -5.5, -.5, 2.2, 'idle', { mood: { browDown: .2 } }), at('desta', 'fighter', 'Desta', 'Rifleman from Shewa', -6.4, 1.3, 1.5, 'talk', { scale: .97, tint: { tunic: 0xb79f74, netela: 0xcdb88e, turban: 0xcbb58a, skin: [.92, 1.16, 1.40] }, mood: { smile: .2 } })];
+    return [at('zewde', 'fighter', 'Zewde', 'Rifleman from Gojjam', -4.3, .7, 2.7, 'armsFolded', { mood: { browDown: .3 } }), at('worku', 'guard', 'Worku', 'Spearman from Wello', -5.5, -.5, 2.2, 'idle', { mood: { browDown: .2 } }), at('desta', 'fighter', 'Desta', 'Rifleman from Shewa', -6.4, 1.3, 1.5, 'talk', { scale: .97, tint: { tunic: 0xb79f74, netela: 0xcdb88e, turban: 0xcbb58a, sash: DESTA_SASH, skin: [.92, 1.16, 1.40] }, mood: { smile: .2 } })];
   }
   async recruit(k, o) { const n = this.cast[k] = await Npc.create(this, o); this.npcs.push(n); this.npcColliders.push(n.collider); return n; }
   begin(chapter = +query.get('chapter') || 0) { if (this.started) return; this.started = true; this.audio.start(); this.ui.menu(null); this.input.enabled = true; this.input.capture(); this.ui.hud(true); this.mission.run(chapter).catch((e) => console.error(e)); }
@@ -81,6 +85,13 @@ class Game {
   slowmo(s, t) { this.slow = s; this.slowT = t; }
   unlocked(k) { this.marks[k] = true; }
   hintOnce(k, t = "[fury] Courage is full. Release Lion's Fury") { if (this['h' + k]) return; this['h' + k] = true; this.ui.hint(t, 5); }
+  /** From the level popup. Levels One and Two share a landscape, so from the title they start without a reload. */
+  playLevel(level) {
+    const loaded = levelOfChapter(this.level);
+    const needsNoReload = level === loaded || (level.id === 'road' && loaded.id === 'village');
+    if (!this.started && needsNoReload) this.begin(level.chapter);
+    else this.goLevel(level.chapter);
+  }
   /** Another level that needs another landscape: reload the page into it. */
   goLevel(n) { this.save({ level: Math.max(store.level || 0, n - 2) }); const q = new URLSearchParams(location.search); q.delete('part'); if (n) q.set('chapter', n); else q.delete('chapter'); if (q.toString() === location.search.slice(1)) location.reload(); else location.search = q; }
   /** Belay is never left lying: outside a fight, friends help him up. */
@@ -114,8 +125,8 @@ class Game {
     for (let i = this.timers.length - 1; i >= 0; i--) if (this.time >= this.timers[i].t) this.timers.splice(i, 1)[0].f(); for (let i = this.waits.length - 1; i >= 0; i--) if (this.waits[i].f()) this.waits.splice(i, 1)[0].r();
     const p = this.player; p.update(dt); for (const n of this.npcs) n.update(dt); for (const h of this.horses) h.update(dt); if (p.riding) p.mounted(dt); this.spears.update(dt); for (const s of this.systems) s.update(dt); for (const f of this.bearers) f(); this.war.update(dt); this.children.update(dt); stepWind(dt); this.audio.gust = gustAt(p.pos.x, p.pos.z); this.flag.update(dt, this.camera.position, this.audio, this.camera.getWorldDirection(new THREE.Vector3())); if (this.markT) { const m = this.markT, n = m.pos; this.marker = n ? { x: n.x, y: n.y + m.ch.height + .55, z: n.z } : { x: m.x, y: this.terrain.height(m.x, m.z) + (m.h || 2), z: m.z }; } else this.marker = null;
     for (const o of this.posts) { o.vel += (-o.wob * 130 - o.vel * 5) * dt; o.wob += o.vel * dt; o.group.quaternion.setFromAxisAngle(new THREE.Vector3(o.dir.z, 0, -o.dir.x), Math.max(-.4, Math.min(.4, o.wob * .55))); }
-    const it = this.interact; let near = false; if (it && !this.talking && p.control && !this.combat) { near = p.distTo(it.npc) < 2.4; if (near && this.input.hit('interact')) { it.npc.met = true; near = false; } } const hz = this.horseNear(near); if (hz && this.input.hit('interact')) { hz.mount(p); this.input.pressed.delete('interact'); } if (this.input.hit('call') && p.control && !this.talking && (!this.combat || this.cavalry)) this.callHorse(); const ck = near || hz || p.riding ? null : this.mission.chatWith(); if (ck && this.input.hit('interact')) this.mission.chat(ck); this.ui.prompt(p.riding ? (p.control && !this.talking && p.riding.k >= 1 && p.riding.v < 1 ? 'Get down' : '') : near ? it.label : hz ? `Ride ${hz.name}` : ck && !this.talking ? `Talk to ${this.cast[ck].name}` : '');
-    this.rig.update(real, p, this.input); { const l = this.fill, on = this.rig.shot && this.talking ? 1 : 0; l.intensity += (on * 3.2 - l.intensity) * Math.min(1, real * 5); l.position.copy(this.camera.position).add(new THREE.Vector3(0, .5, 0)); }  wind.uWho.value.copy(p.pos); const cam = this.camera.position, focus = this.rig.shot ? cam.clone().addScaledVector(this.camera.getWorldDirection(new THREE.Vector3()), this.q.shadowRange * .55) : p.pos.clone().addScaledVector(this.camera.getWorldDirection(new THREE.Vector3()).setY(0), this.q.shadowRange * .35); focus.y = this.terrain.height(focus.x, focus.z); this.atmo.update(focus); this.grass.update(this.rig.shot ? cam.clone().lerp(focus, .6) : p.pos, this.rig.shot ? 3 : 2); this.ambience.update(dt, cam, p.pos); this.host.update(dt, cam, this.camera); this.fx.update(dt); this.audio.update(real, { fireDist: Math.hypot(p.pos.x - this.fire.x, p.pos.z - this.fire.z), exposure: Math.max(0, Math.min(1, (p.pos.y - 6) / 9)) });
+    const it = this.interact; let near = false; if (it && !this.talking && p.control && !this.combat) { near = p.distTo(it.npc) < 2.4; if (near && this.input.hit('interact')) { it.npc.met = true; near = false; } } const hz = this.horseNear(near); if (hz && this.input.hit('interact')) { hz.mount(p); this.input.pressed.delete('interact'); } if (this.input.hit('call') && p.control && !this.talking && (!this.combat || this.cavalry)) this.callHorse(); const gun = near || hz ? null : p.capturedRifle?.takeable(); if (gun && this.input.hit('interact')) p.capturedRifle.take(gun); const ck = near || hz || gun || p.riding ? null : this.mission.chatWith(); if (ck && this.input.hit('interact')) this.mission.chat(ck); this.ui.prompt(p.riding ? (p.control && !this.talking && p.riding.k >= 1 && p.riding.v < 1 ? 'Get down' : '') : near ? it.label : hz ? `Ride ${hz.name}` : gun ? text.rifle.take : ck && !this.talking ? `Talk to ${this.cast[ck].name}` : '');
+    this.rig.update(real, p, this.input); { const l = this.fill, on = this.rig.shot && this.talking ? 1 : 0; l.intensity += (on * 3.2 - l.intensity) * Math.min(1, real * 5); l.position.copy(this.camera.position).add(new THREE.Vector3(0, .5, 0)); }  wind.uWho.value.copy(p.pos); const cam = this.camera.position, focus = this.rig.shot ? cam.clone().addScaledVector(this.camera.getWorldDirection(new THREE.Vector3()), this.q.shadowRange * .55) : p.pos.clone().addScaledVector(this.camera.getWorldDirection(new THREE.Vector3()).setY(0), this.q.shadowRange * .35); focus.y = this.terrain.height(focus.x, focus.z); this.atmo.update(focus); this.grass.update(this.rig.shot ? cam.clone().lerp(focus, .6) : p.pos, this.rig.shot ? 3 : 2); this.ambience.update(dt, cam, p.pos); this.host.update(dt, cam, this.camera); this.fx.update(dt); this.soundtrack.setDialogue(!!this.ui.advance); this.audio.musicMuted = this.soundtrack.playing; this.audio.update(real, { fireDist: Math.hypot(p.pos.x - this.fire.x, p.pos.z - this.fire.z), exposure: Math.max(0, Math.min(1, (p.pos.y - 6) / 9)) });
     this.moodV += (this.moodT - this.moodV) * Math.min(1, dt * .35); const w = this.moodV; this.renderer.u.uWarm.value = w * .4; this.atmo.sun.color.setHex(0xffdcae).lerp(new THREE.Color(0xffb069), w); this.scene.fog.density = .00078 + w * .00022 + (this.smoke || 0); this.scene.fog.color.setHex(0xa3b0bd).lerp(new THREE.Color(0xc4a07c), w); if (this.started) this.ui.update(real);
   }
 }

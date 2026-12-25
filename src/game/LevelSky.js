@@ -1,20 +1,22 @@
 import * as THREE from 'three';
 import { PLACES, TUKULS } from '../world/layout.js';
 import { Squadron } from '../world/Planes.js';
-import { shotel, hold, Trail } from '../characters/gear.js';
-import { Battle } from './LevelThree.js';
+import { hold, Trail } from '../characters/gear.js';
+import { Battle } from './Battle.js';
+import { CapturedRifle } from './CapturedRifle.js';
+import { wearOutfit } from '../characters/outfits.js';
 import { askari, soldato, capitano } from './Enemies.js';
 import { armRifle } from './Riflemen.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), N = Math.PI, SAFE = { x: -40, z: -25 };
 /**
- * Level Four, "The sky", 1936. Belay is an old man telling the children his story, as his grandfather told him.
+ * Level Five, "The sky", 1936. Belay is an old man telling the children his story, as his grandfather told him.
  * We play his grandson, who carries his name. The aeroplanes belong here: there were none at Adwa in 1896.
  */
-export class LevelFour extends Battle {
+export class LevelSky extends Battle {
   async run() {
-    const g = this.g, p = g.player, ui = g.ui, c = g.cast, { elder, mother, gebre, alemu, tariku, kebede, woman2, woman3, zewde, worku, desta, kidA, kidB } = c; ui.cine(true); g.talking = true; p.control = false; g.input.release(); g.audio.mode = 'calm';
-    ui.card('፲፱፻፳፰', 'Level Four: The sky', 'Forty years after Adwa. Spring 1936. Belay is a grandfather now, and Italy has come back.', null, true); Object.assign(elder, { name: 'Ababa Belay', title: 'Your grandfather, who climbed Amba Alagi' }); Object.assign(zewde, { name: 'Dejene', title: 'Neighbour, a patriot' }); Object.assign(worku, { name: 'Abebe', title: 'Neighbour, a patriot' }); Object.assign(kebede, { name: 'Kebede', title: 'Neighbour' }); for (const n of [gebre, alemu, tariku, desta]) { n.hidden = true; n.dest = null; this.put(n, 200, 200, 0); n.hidden = true; }
+    const g = this.g, p = g.player, ui = g.ui, c = g.cast, { elder, mother, gebre, alemu, tariku, kebede, woman2, woman3, zewde, worku, desta, kidA, kidB } = c; wearOutfit(p, 'grandson'); ui.cine(true); g.talking = true; p.control = false; g.input.release(); g.audio.mode = 'calm';
+    ui.card('፲፱፻፳፰', 'Level Five: The sky', 'Forty years after Adwa. Spring 1936. Belay is a grandfather now, and Italy has come back.', null, true); Object.assign(elder, { name: 'Ababa Belay', title: 'Your grandfather, who climbed Amba Alagi' }); Object.assign(zewde, { name: 'Dejene', title: 'Neighbour, a patriot' }); Object.assign(worku, { name: 'Abebe', title: 'Neighbour, a patriot' }); Object.assign(kebede, { name: 'Kebede', title: 'Neighbour' }); for (const n of [gebre, alemu, tariku, desta]) { n.hidden = true; n.dest = null; this.put(n, 200, 200, 0); n.hidden = true; }
     const [foes] = await Promise.all([Promise.all([soldato(g, 'f1', 14, -70, { late: true, skill: .55 }), soldato(g, 'f2', 18, -74, { late: true, skill: .55 }), askari(g, 'f3', 12, -76, { hp: 95, skill: .5 }), soldato(g, 'f4', 16, -79, { late: true }), capitano(g, 'f5', 14, -82, { late: true, hp: 320, name: 'Italian officer' })]), g.wait(2.6)]); for (const f of foes) f.hidden = true; const sky = this.sky = new Squadron(g, 3); g.systems.push(sky);
     this.put(worku, -7, -3, .6); this.put(zewde, 8, -4, -.8); this.put(kebede, 7.5, 3, -1); this.put(woman2, -4.6, 1.6, 1); this.put(woman3, -3.4, 2.6, -2.2); zewde.idle = 'talk'; worku.idle = 'idle'; kebede.idle = 'idle'; this.put(p, 1.0, 1.9, .9); p.yaw = Math.atan2(elder.pos.x - p.pos.x, elder.pos.z - p.pos.z); p.sync(); zewde.backGun.visible = false; armRifle(zewde, { bayonet: false, range: 14 }); zewde.skill = .7; worku.trail ||= new Trail(g.scene);
     g.rig.play({ from: this.y(-14, 20, 7), to: this.y(-3, 11.5, 2.6), lookFrom: this.y(2, 0, 3), lookTo: this.y(2.6, 4, 1.1), time: 7, fov: 44 }); ui.hideCard(); await g.wait(6);
@@ -55,7 +57,7 @@ export class LevelFour extends Battle {
   }
 
   async revenge(foes) {
-    const g = this.g, p = g.player, ui = g.ui, { elder, mother, zewde, worku } = g.cast; p.maxSpears = 3; p.spears = 3; foes.forEach((f, i) => { this.put(f, 8 + i % 3 * 3.2, -30 - (i / 3 | 0) * 4, 0); f.hidden = false; }); this.put(zewde, -4, -2, N); this.put(worku, 5, -3, N); g.allies = [zewde, worku]; this.put(p, .5, -4.5, N - .2); p.setRage(true); ui.flash('ANGER', 'ቁጣ'); g.audio.fury(); this.cine(false); g.rig.yaw = 0; mother.walkTo(-12, 8, { run: true }); elder.walkTo(-10, 6);
+    const g = this.g, p = g.player, ui = g.ui, { elder, mother, zewde, worku } = g.cast; p.capturedRifle = new CapturedRifle(p); p.maxSpears = 3; p.spears = 3; foes.forEach((f, i) => { this.put(f, 8 + i % 3 * 3.2, -30 - (i / 3 | 0) * 4, 0); f.hidden = false; }); this.put(zewde, -4, -2, N); this.put(worku, 5, -3, N); g.allies = [zewde, worku]; this.put(p, .5, -4.5, N - .2); p.setRage(true); ui.flash('ANGER', 'ቁጣ'); g.audio.fury(); this.cine(false); g.rig.yaw = 0; mother.walkTo(-12, 8, { run: true }); elder.walkTo(-10, 6);
     await this.fightOn(foes, 'They came to count the dead', 'Drive the soldiers out of the village.', { tips: [['[throw] Spears reach the riflemen', () => g.marks.throw, 10], ['[fury] Your anger fills your courage quickly', () => g.marks.fury, 10]] }); p.setRage(false); g.audio.heart = false;
   }
 

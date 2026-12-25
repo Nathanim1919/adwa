@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { wearOutfit } from '../characters/outfits.js';
 import { hold, sabre, headwear, rifle, Trail } from '../characters/gear.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -13,6 +14,8 @@ export class LevelTwo {
 
   async run() {
     const g = this.g, p = g.player, ui = g.ui, { gebre, alemu, tariku, kebede } = g.cast, A = START, B = PASS, west = -Math.PI / 2;
+    wearOutfit(p, 'traveller');
+    g.soundtrack.setMarching(true);
     g.finished = false; g.talking = true; p.control = false; g.input.enabled = true; g.input.release(); g.setMarker(null); g.interact = null; ui.hint(''); ui.objective('', ''); ui.cine(true);
     ui.card('ምዕራፍ ሁለት', 'Level Two: The road north', 'Weeks of marching lie behind them. Ahead are the mountains of Tigray, and the army of Italy.', null, true); g.audio.mode = 'war'; g.audio.drum(.9, 55); const [patrol, horses] = await Promise.all([this.patrol(), g.stable(), g.wait(3.2)]), [koster, dama] = horses; const { zewde, worku, desta } = g.cast;
     kebede.hidden = true; g.host.start(); g.setMood(.7); p.free(); p.crouch = false; p.ch.release(.1); p.ch.play('idle'); this.put(p, A.x, A.z, west); gebre.noLook = false; gebre.idle = 'idle';
@@ -47,6 +50,7 @@ export class LevelTwo {
   }
 
   async sighting(patrol) {
+    this.g.soundtrack.setMarching(false); // the singing stops when the road is blocked
     const g = this.g, p = g.player, ui = g.ui, { gebre } = g.cast, B = PASS, boss = patrol[2]; g.talking = true; p.control = false; g.input.release(); ui.cine(true); ui.hint(''); p.free(); p.ch.release(.1); p.crouch = false; p.vel.set(0, 0, 0); p.ch.play('idle');
     this.put(p, B.x + 7.5, B.z + 1.2, -Math.PI / 2); this.put(gebre, B.x + 7.6, B.z - 1.4, -Math.PI / 2); { const [k, d] = g.horses; k.place(B.x + 12.5, B.z + 3.4, -Math.PI / 2 + .1); d.place(B.x + 12.8, B.z - 3.8, -Math.PI / 2 - .1); } patrol.forEach((n, i) => this.put(n, B.x - 6 - (i < 2 ? 1.2 : 0), B.z + [-2.4, 2.4, 0][i], Math.PI / 2));
     g.audio.drum(1, 48); g.rig.play({ from: this.y(B.x - 1.5, B.z + 2.6, 1.0), to: this.y(B.x - 2.4, B.z + 1.6, 1.35), lookFrom: this.y(B.x - 7, B.z, 1.3), time: 6, fov: 42 }); patrol.forEach((n) => n.walkTo(n.pos.x + 2, n.pos.z)); await g.wait(1.6);
@@ -66,6 +70,7 @@ export class LevelTwo {
   }
 
   async after(patrol) {
+    this.g.soundtrack.setMarching(true);
     const g = this.g, p = g.player, ui = g.ui, { gebre } = g.cast, B = PASS; ui.flash('THEY RUN'); gebre.walking = true; p.ch.setMood({ smile: .4 }); g.audio.drum(.8, 58);
     patrol.forEach((f, i) => { f.foe = null; f.out = false; f.free(); f.weapon.visible = false; f.ch.once('getUp', { speed: 1.4, fade: .3, out: .3 }); g.after(1.5 + i * .3, () => f.follow([[f.pos.x - 14, f.pos.z + (i - 1) * 3], [B.x - 70, B.z + (i - 1) * 5]], { run: true }).then(() => { f.hidden = true; })); });
     await g.wait(3.6); gebre.weapon.visible = false; g.horses.forEach((h) => { h.hold = false; h.follow = true; }); this.put(gebre, p.pos.x - 1.5, p.pos.z - .9, Math.PI / 2); gebre.face(p.pos);

@@ -54,3 +54,39 @@ nav { margin-top:26px; display:flex; flex-direction:column; align-items:flex-sta
 @media (max-height:420px) { .pads [data-a=call]{right:222px;bottom:150px} }
 /* Phones held sideways: the whole title menu, every level included, fits without scrolling. */
 @media (max-height:520px) { #menu .panel:has(h1) { width:min(640px,92vw); padding:10px 0; } #menu .panel:has(h1) h1 { font-size:44px; line-height:1; margin:0; } #menu .panel:has(h1) .ge { font-size:20px; } #menu .panel:has(h1) .tib { margin:6px 0; } #menu .panel:has(h1) .lede { font-size:16px; line-height:1.3; margin:4px 0; } #menu .panel:has(h1) nav { display:grid; grid-template-columns:1fr 1fr; gap:0 20px; margin-top:8px; } #menu .panel:has(h1) nav button { font-size:19px; min-height:44px; padding:6px 0; text-align:left; } }
+/* The song credit stays in view beside the menu; on narrow screens it follows the buttons. */
+@media (min-width: 900px) {
+  #menu .song { position: fixed; right: 26px; bottom: 18px; margin: 0; max-width: 24em; text-align: right; color: #eadcbd; text-shadow: 0 1px 4px #000, 0 0 12px #000; }
+}
+
+#rifle { display: block; font-size: 17px; opacity: .9; }
+.pads [data-a=aim] { right: 222px; bottom: 150px; display: none; border-color: var(--gold); }
+.hasrifle .pads [data-a=aim] { display: block; }
+@media (max-height: 420px) { .pads [data-a=aim] { right: 290px; bottom: 114px; } }
+
+#loading.ready { cursor: pointer; }
+#loading.ready p { color: var(--gold); font-size: 22px; animation: invite 1.4s ease-in-out infinite alternate; }
+@keyframes invite { from { opacity: .55; } to { opacity: 1; } }
+
+/* The level popup */
+#levels { margin: auto; width: min(680px, 94vw); max-height: 92dvh; padding: 0; border: 0; color: var(--cotton); background: rgba(23, 16, 10, .97); overflow: auto; touch-action: pan-y; }
+#levels::backdrop { background: rgba(12, 7, 4, .66); }
+#levels .panel { padding: 26px 30px 20px; }
+#levels .tib { width: 100%; margin: 14px 0 6px; }
+#levels ul { list-style: none; padding: 0; }
+#levels li + li { border-top: 1px solid rgba(243, 233, 211, .16); }
+#levels .level { width: 100%; display: grid; grid-template-columns: 74px 1fr auto; gap: 0 14px; align-items: baseline; padding: 12px 10px; text-align: left; }
+#levels .number { color: var(--gold); font-size: 20px; font-weight: 700; }
+#levels strong { font-size: 25px; line-height: 1.15; }
+#levels .ge { color: var(--gold); font-size: 17px; font-weight: 400; margin-left: 12px; }
+#levels .date { color: var(--dim); font-size: 17px; }
+#levels .summary { grid-column: 2 / -1; color: #e6d7b6; line-height: 1.25; }
+#levels .level:not(:disabled):hover, #levels .level:focus-visible { background: rgba(217, 162, 60, .18); outline: 2px solid var(--gold); outline-offset: -2px; }
+#levels .level:disabled { cursor: default; opacity: .5; }
+#levels .close { min-height: 44px; margin-top: 10px; font-size: 22px; font-weight: 600; }
+#levels .close:hover, #levels .close:focus-visible { color: var(--gold); outline: none; text-decoration: underline; }
+@media (max-width: 520px) {
+  #levels .panel { padding: 18px 14px 12px; }
+  #levels .level { grid-template-columns: 58px 1fr; }
+  #levels .date, #levels .summary { grid-column: 2; }
+}

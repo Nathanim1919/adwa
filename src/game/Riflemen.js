@@ -4,12 +4,14 @@ import { musket } from '../characters/gear.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const SHOT = { name: 'shot', shot: 1, dmg: 24, breaks: 1, big: 1 }, THRUST = { name: 'bayonet', dmg: 15, knock: 1, big: 1 };
-export const AIM = 1.25, LOCK = .24;
+const AIM = 1.25, LOCK = .24;
+const BULLET_RANGE = 45;
+const ENEMY_LINE_COLOR = new THREE.Color(2.2, .5, .2);
 
 /** Gives any villager or soldier a working rifle: walk, aim, fire, reload, and a bayonet up close. */
-export function makeRifleman(n, { bayonet = true, range = 13 } = {}) {
+function makeRifleman(n, { bayonet = true, range = 13 } = {}) {
   const g = n.game, r = n.rifle = new RifleHold(g.scene, n.ch, musket(bayonet)); n.range = range; n.gunMode = 'port'; n.loaded = 0; n.weapon ||= null;
-  const line = n.aimLine = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, 1, 5, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, .5, .2), transparent: true, opacity: 0, depthWrite: false, fog: false })); line.frustumCulled = false; line.visible = false; g.scene.add(line);
+  const line = n.aimLine = createAimLine(ENEMY_LINE_COLOR); g.scene.add(line);
   n.fight = rifleFight; const up = n.update.bind(n), free = n.free.bind(n);
   n.free = () => { free(); r.thrust = 0; n.jabT = 0; };
   n.update = (dt) => { up(dt); if (n.out && !r.dropped) { r.drop(); n.hush(); } if (!n.out && r.dropped && !n.disarmed) r.take(); if (n.state === 'stun' || !n.foe) { line.visible = false; if (n.aiming) n.hush(); } if (r.work > 0) r.work -= dt; if (n.ch.root.visible || r.gun.visible) r.update(dt, n.yaw, n.foe ? n.gunMode : n.idleGun || 'port', n.aimAt, (x, z) => g.terrain.height(x, z)); };
@@ -37,7 +39,7 @@ function rifleFight(dt) {
     else { fx = d > this.range ? 1 : d < this.range * .55 && d > 3.4 ? -.75 : d < 2.2 ? -.8 : 0; sx = a.dir * .5; if (a.t <= -1.2) { a.t = .3 + Math.random() * .7; a.dir *= -1; } }
   } else if (a.mode === 'aim') {
     this.gunMode = 'aim'; const c = chest(f); if (a.t > LOCK) see.lerp(c, 1 - Math.exp(-dt * (2.2 + this.skill * 2.4))); this.face(see, dt * 9); const m = r.muzzle(), l = see.clone().sub(m).normalize(), near = 1 - Math.max(0, a.t) / AIM, L = this.aimLine;
-    if (atPlayer) { const len = Math.min(40, m.distanceTo(see) + 2), hot = a.t < LOCK; L.visible = true; L.position.copy(m).addScaledVector(l, len / 2); L.scale.set(hot ? 2.4 : 1, len, hot ? 2.4 : 1); L.quaternion.setFromUnitVectors(V(0, 1, 0), l); L.material.opacity = hot ? .85 : .10 + .32 * near; if (hot) this.warnT = .1; }
+    if (atPlayer) { const hot = a.t < LOCK; L.visible = true; stretchAimLine(L, m, see, { bold: hot, opacity: hot ? .85 : .10 + .32 * near, beyond: 2 }); if (hot) this.warnT = .1; }
     if (d < 2.4) { this.hush(); a.mode = 'circle'; a.t = 0; } else if (a.t <= 0) { this.fire(f, m, l); this.hush(); a.mode = 'reload'; a.t = 2.3 - this.skill * .5; }
   } else if (a.mode === 'reload') { this.gunMode = 'ready'; if (r.work <= 0) r.work = a.t; this.face(f.pos, dt * 5); fx = d < 6 && d > 3 ? -.8 : 0; if (d < 2.8 || a.t <= 0) { a.mode = 'circle'; a.t = d < 2.8 ? 0 : .3 + Math.random() * 1.4; r.work = 0; this.loaded = a.t; } }
   else if (a.mode === 'close') { this.gunMode = 'ready'; this.face(f.pos, dt * 8); fx = 1.4; if (d < 1.95) { a.mode = 'wind'; a.t = .42; if (atPlayer) g.telegraph(this); r.thrust = 0; } else if (a.t <= 0) { a.mode = 'circle'; a.t = .8; this.release(); } }
@@ -45,11 +47,78 @@ function rifleFight(dt) {
   else { this.face(f.pos, dt * 7); fx = d < 2.8 ? -.9 : 0; sx = a.dir * .4; if (a.t <= 0) { a.mode = 'circle'; a.t = .2 + Math.random() * .8; } }
   const s = 1.75, fw = [Math.sin(this.yaw), Math.cos(this.yaw)], vx = (fw[0] * fx + fw[1] * sx) * s, vz = (fw[1] * fx - fw[0] * sx) * s; this.vel.x += (vx - this.vel.x) * Math.min(1, dt * 8); this.vel.z += (vz - this.vel.z) * Math.min(1, dt * 8); this.ch.play(this.speed > .5 ? 'walk' : a.mode === 'aim' ? 'idle' : 'swordIdle', .22, fx < 0 ? -1.3 : 1.5);
 }
-/** One bullet. Everything solid stops it, so walls, boulders and folds in the ground are real cover. */
-export function fireRifle(f, m, l) {
-  const g = this.game, far = m.distanceTo(g.camera.position); this.rifle.kick = 1; this.ch.root.updateMatrixWorld(); g.war.muzzle(m, l, far); if (!f) return;
-  const targets = this.ally ? g.foes : [g.player, ...g.allies.filter((x) => !x.out)]; let hit = null, best = 45; const q = V();
-  for (const b of targets) { if (b.out) continue; chest(b, q); const t = q.clone().sub(m).dot(l); if (t < 1 || t > best) continue; const c = m.clone().addScaledVector(l, t), side = Math.hypot(c.x - q.x, c.z - q.z), up = Math.abs(c.y - q.y); if (side < (b.riding ? .5 : .30) && up < (b.riding ? .9 : .42) && !covered(g, m, c)) { hit = b; best = t; } }
-  if (hit) g.resolveHit(this, hit, SHOT); else { for (let s = 2; s < 45; s += .5) { q.copy(m).addScaledVector(l, s); if (g.terrain.height(q.x, q.z) > q.y || g.collision.blocked(q.x, q.z, .02, q.y)) { g.fx.dust(q.x, q.y - .1, q.z, 5, .6); if (q.distanceTo(g.player.pos) < 5) { g.audio.ricochet(); g.fx.sparks(q, 5); } break; } } if (f === g.player && !f.out && f.pos.distanceTo(m) > 4) g.unlocked('dodgedShot'); }
+/**
+ * One bullet. Everything solid stops it, so walls, boulders and folds in the ground are real cover.
+ * Returns whoever was hit, or null.
+ */
+export function flyBullet(game, shooter, muzzle, direction, targets, shot) {
+  let hit = null;
+  let nearest = BULLET_RANGE;
+  for (const target of targets) {
+    if (target.out) continue;
+    const body = target.isPost ? V(target.pos.x, target.pos.y + 1.1, target.pos.z) : chest(target);
+    const along = body.clone().sub(muzzle).dot(direction);
+    if (along < 1 || along > nearest) continue;
+
+    const passing = muzzle.clone().addScaledVector(direction, along);
+    const aside = Math.hypot(passing.x - body.x, passing.z - body.z);
+    const above = Math.abs(passing.y - body.y);
+    const [width, height] = target.riding ? [.5, .9] : [.30, .42];
+    if (aside < width && above < height && !covered(game, muzzle, passing)) {
+      hit = target;
+      nearest = along;
+    }
+  }
+  if (hit) game.resolveHit(shooter, hit, shot);
+  else strikeGround(game, muzzle, direction);
+  return hit;
+}
+
+/** A miss: dust where the bullet lands, and a ricochet if that is close to the player. */
+function strikeGround(game, muzzle, direction) {
+  const point = V();
+  for (let travelled = 2; travelled < BULLET_RANGE; travelled += .5) {
+    point.copy(muzzle).addScaledVector(direction, travelled);
+    const isBlocked = game.terrain.height(point.x, point.z) > point.y || game.collision.blocked(point.x, point.z, .02, point.y);
+    if (!isBlocked) continue;
+    game.fx.dust(point.x, point.y - .1, point.z, 5, .6);
+    if (point.distanceTo(game.player.pos) < 5) {
+      game.audio.ricochet();
+      game.fx.sparks(point, 5);
+    }
+    return;
+  }
+}
+
+/** A soldier's shot at `foe`. */
+function fireRifle(foe, muzzle, direction) {
+  const g = this.game;
+  this.rifle.kick = 1;
+  this.ch.root.updateMatrixWorld();
+  g.war.muzzle(muzzle, direction, muzzle.distanceTo(g.camera.position));
+  if (!foe) return;
+  const targets = this.ally ? g.foes : [g.player, ...g.allies];
+  const hit = flyBullet(g, this, muzzle, direction, targets, SHOT);
+  if (!hit && foe === g.player && !foe.out && foe.pos.distanceTo(muzzle) > 4) g.unlocked('dodgedShot');
+}
+
+/** The thin glowing line that shows where a rifle points. */
+export function createAimLine(color) {
+  const material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, depthWrite: false, fog: false });
+  const line = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, 1, 5, 1, true), material);
+  line.frustumCulled = false;
+  line.visible = false;
+  return line;
+}
+
+export function stretchAimLine(line, from, to, { bold = false, opacity = 1, beyond = 0 } = {}) {
+  const direction = to.clone().sub(from);
+  const length = Math.min(40, direction.length() + beyond);
+  const thickness = bold ? 2.4 : 1;
+  direction.normalize();
+  line.position.copy(from).addScaledVector(direction, length / 2);
+  line.quaternion.setFromUnitVectors(V(0, 1, 0), direction);
+  line.scale.set(thickness, length, thickness);
+  line.material.opacity = opacity;
 }
 export function armRifle(n, o) { makeRifleman(n, o); n.fire = fireRifle; return n; }
