@@ -53,6 +53,7 @@ Graphics quality is in Settings, or `?q=low|medium|high|ultra`. Resolution drops
 - `src/data/levels.js`: the list of levels
 - `src/world/Alagi.js`, `War.js` and `Planes.js`: the mountain, shells and fire, the bombers
 - `tools`: rebuild `public/assets` from raw downloads, which are not in this folder
+- `dev/share-image.html`: the picture shown when a link to the game is shared (`public/share.jpg`), made from the game's own characters. After changing it, run `node tools/render-share-image.mjs` with the dev server running. On a host other than Vercel, build with `SITE_URL=https://...` so link previews find the picture
 - `dev/characters.html`: character viewer, for example `/dev/characters.html?k=boy&a=talk`
 
 ## Historical notes
