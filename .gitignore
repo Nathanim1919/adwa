@@ -2,5 +2,3 @@ node_modules/
 dist/
 # reference pictures: not used by the game, rights unknown
 adwaImages/
-# copyrighted songs, not ours to distribute: see CREDITS.md
-public/assets/music/

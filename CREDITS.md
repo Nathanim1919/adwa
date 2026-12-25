@@ -3,9 +3,9 @@
 ## Music
 
 - **“Adwa”** by Ejigayehu “Gigi” Shibabaw, played on the title, pause, controls and settings screens. © Ejigayehu Shibabaw and the respective rights holders. All rights reserved.
-- **“Fanno” (ፋኖ ፋኖ)** by Kassa Tessema, played on the march in Levels Two and Three. © Kassa Tessema and the respective rights holders. All rights reserved.
-- These songs are **not** free to use, and crediting them is not a licence. Permission from the rights holders is needed before the game is shared or published with them.
-- The recordings are left out of git. To hear them locally, put your own copies at `public/assets/music/gigi-adwa.m4a` and `public/assets/music/fano-fano.m4a`. `npm run build` copies them into `dist/`, so remove them before publishing a build without permission.
+- **“Fanno” (ፋኖ ፋኖ)** by Kassa Tessema, played on the march in Levels Two, Three and Four. © Kassa Tessema and the respective rights holders. All rights reserved.
+- The songs are used in this game with permission, as confirmed by the game's author in December 2026.
+- That permission is for this game only. The songs are **not** free to use: anyone who copies this project must ask the rights holders themselves, or remove `public/assets/music/`. The game also runs without them.
 
 ## Art and code
 
