@@ -173,6 +173,22 @@ Belay is invented. Abichu's scenes come from the book. The player is always Bela
 - **History:** Patriots attacked convoys, roads and garrisons, and secret helpers worked inside occupied towns. Addis Ababa was freed on 6 April 1941, and the Emperor returned on 5 May 1941.
 - **Ending:** Belay, now grown, sits where his grandfather sat. The children run and play, and one asks for a story.
 
+## Captured Italian guns
+
+Asked for on 25 December 2026. Not built yet.
+
+- **The idea:** Belay can pick up rifles from beaten Italian soldiers and use them against the invading army.
+- **From the book:** Many soldiers of the northern army came with only a spear or a sword, hoping to win a good weapon in their first battle. Abichu's fighters armed themselves with captured Italian weapons.
+- **How it plays:**
+  - Walk up to a dropped rifle and pick it up. It has only the bullets left in it, and more come from other fallen rifles or supply boxes.
+  - Hold to aim, release to fire. In 1896 the rifle fires one shot and then needs a slow reload, the same rule the Italians follow.
+  - When it is empty, use it as a club or drop it and draw the sword.
+  - A kick after a parry already knocks the rifle from a soldier's hands. Now Belay can take it.
+  - Touch buttons for aim, fire and pick up.
+- **Where:** first in Levels Three and Four, then in every battle after them. In Level Seven, captured guns are also shared with the rest of the army.
+- **Balance:** few bullets, so sword, spear and horse stay important.
+- **Young player setting:** a hit soldier drops his gun and runs away.
+
 ## Made for children
 
 - **Young player setting:** no blood, no bodies, shorter fights, and falling only means trying again. Needed before children play Levels Three and Four, which already show people killed.
@@ -186,10 +202,11 @@ Belay is invented. Abichu's scenes come from the book. The player is always Bela
 ## Order of work
 
 1. The young player setting and the "What really happened" cards, for the levels we already have.
-2. Level Five, Adwa.
-3. Levels Six and Seven, which introduce Abichu.
-4. Levels Eight to Ten.
-5. Level Eleven, then Amharic voices throughout.
+2. Captured Italian guns, in Levels Three and Four.
+3. Level Five, Adwa.
+4. Levels Six and Seven, which introduce Abichu.
+5. Levels Eight to Ten.
+6. Level Eleven, then Amharic voices throughout.
 
 ## Sources
 
