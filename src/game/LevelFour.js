@@ -12,7 +12,6 @@ import { CapturedRifle } from './CapturedRifle.js';
 import { askari, capitano, soldato } from './Enemies.js';
 import { Rally } from './Rally.js';
 import { armRifle } from './Riflemen.js';
-import { Sentries } from './Sentries.js';
 
 const LINES = text.adwa;
 const NORTH = Math.PI; // toward the enemy
@@ -22,7 +21,7 @@ const FACING_SOUTH = Math.PI;
 const BLUE_SASH = 0x2d4a7a;
 const FULL_SPEARS = 3;
 const ROUNDS = 5;
-const NEAR_ENOUGH = 3;
+const COLUMN_ALREADY_WALKED = 96; // metres of its road, when the level opens
 const BOX_HEIGHT = 0.02; // how far the sitting pose is raised on an ammunition box
 
 const STERN = { browDown: 0.5 };
@@ -47,23 +46,22 @@ const LOST_BRIGADES = [
   [84, 44],
   [-50, -104],
 ];
-const SNEAKING_START = { x: -14, z: 90 };
 
 /**
  * Level Four, "Adwa", 1 March 1896: one night and one day.
- * The herder shares water, finds the lost brigade, and learns that others will follow.
+ * The herder brings news of the lost brigade, leads his friends, shares water with friend and enemy, and learns that others will follow.
  */
 export class LevelFour extends Battle {
   async run() {
     const { g } = this;
     this.guns = g.position;
     g.systems.push(this.guns);
+    g.soundtrack.prepareVictory();
     await this.prepare();
 
     // For tests, ?chapter=7&part=noon starts in the middle.
     const parts = [
       ['night', () => this.night()],
-      ['news', () => this.bringNews()],
       ['dawn', () => this.morning()],
       ['noon', () => this.noon()],
       ['field', () => this.lastField()],
@@ -73,7 +71,7 @@ export class LevelFour extends Battle {
       0,
       parts.findIndex(([name]) => name === g.part),
     );
-    if (start > 0) this.skipAhead({ onTheHill: start > 2 });
+    if (start > 0) this.skipAhead({ onTheHill: start > 1 });
     for (const [, play] of parts.slice(start)) await play();
     await this.ending();
   }
@@ -114,7 +112,7 @@ export class LevelFour extends Battle {
 
   async loadEnemies() {
     const { g } = this;
-    const [sentries, gunCrew, lastLine, officer] = await Promise.all([
+    const [firstLine, gunCrew, lastLine, officer] = await Promise.all([
       Promise.all([
         askari(g, 'a1', -26, 74),
         askari(g, 'a2', -32, 62, { sash: BLUE_SASH }),
@@ -135,13 +133,13 @@ export class LevelFour extends Battle {
       ]),
       capitano(g, 'officer', 2, -133, { hp: 380, name: 'Italian officer' }),
     ]);
-    for (const enemy of [...sentries, ...gunCrew, ...lastLine, officer]) {
+    for (const enemy of [...firstLine, ...gunCrew, ...lastLine, officer]) {
       enemy.idle = enemy.rifle ? 'idle' : 'swordIdle';
       enemy.yaw = SOUTH;
       enemy.hidden = true;
       enemy.noLook = true;
     }
-    return { sentries, gunCrew, lastLine: [...lastLine, officer], officer };
+    return { firstLine, gunCrew, lastLine: [...lastLine, officer], officer };
   }
 
   equipEveryone() {
@@ -199,7 +197,7 @@ export class LevelFour extends Battle {
     g.hours.turn('noon');
     this.takeShield();
     this.cine(false);
-    for (const enemy of [...this.sentries, ...this.gunCrew]) enemy.out = true;
+    for (const enemy of [...this.firstLine, ...this.gunCrew]) enemy.out = true;
     for (const friend of [g.cast.gebre, ...this.friends]) this.put(friend, (Math.random() - 0.5) * 14, -60, NORTH);
     this.put(g.player, 0, -57, NORTH);
     g.host.front = -40;
@@ -208,159 +206,20 @@ export class LevelFour extends Battle {
 
   /* ---------------------------------------------------------------- the night */
 
+  /** The enemy's lanterns, scattered over the hills, and Belay running in with the news. */
   async night() {
-    await this.fireside();
-    await this.shareWater();
-    await this.climbToLookout();
-    await this.lookout();
-  }
-
-  async fireside() {
     const { g } = this;
-    const { gebre } = g.cast;
-    const { fire } = PLACES;
-    const { fireside } = LINES;
-    this.shot([26, 178, 8], [15, 158, 3.4], [0, 60, 16], { lookTo: [fire.x, fire.z, 1.4], time: 8, fov: 46 });
-    g.ui.hideCard();
-    await g.wait(6.8);
-    await this.m.talk(gebre, [
-      [gebre, fireside.hunger, { mood: STERN }],
-      ['me', fireside.walls, { mood: { browUp: 0.6 } }],
-      [gebre, fireside.spring, { mood: { smile: 0.4, browUp: 0.3 } }],
-      ['me', fireside.jars, { mood: { smile: 0.3 } }],
-      [gebre, fireside.carry, { mood: GENTLE }],
-    ]);
-  }
-
-  async shareWater() {
-    const { g } = this;
-    const { player, cast } = g;
-    const { woman3: almaz, worku, zewde, alemu } = cast;
-    const { water } = LINES;
-    await this.m.meet(almaz, ...water.fetch);
-    await this.m.talk(almaz, [[almaz, water.noOneThirsty, { mood: GENTLE }]]);
-    this.gourd.visible = true;
-    await this.serve(
-      [
-        [
-          worku,
-          [
-            [worku, water.workuCold, { mood: AFRAID }],
-            ['me', water.belayCold, { mood: { browUp: 0.6, smile: 0.2 } }],
-            [worku, water.workuBrave, { mood: { smile: 0.8 } }],
-          ],
-        ],
-        [
-          zewde,
-          [
-            [zewde, water.zewdeBullets, { mood: STERN }],
-            ['me', water.belayNames, { mood: { browUp: 0.6 } }],
-            [zewde, water.zewdeChildren, { mood: { browUp: 0.7, smile: 0.2 } }],
-          ],
-        ],
-        [alemu, [[alemu, water.alemuShare, { mood: { smile: 0.6 } }]]],
-      ],
-      water.share,
-    );
-    this.gourd.visible = false;
-    player.ch.setMood({});
-  }
-
-  /** Water for several people, in any order. `thirsty` is a list of [person, conversation]; `objective(left)` names the goal. */
-  async serve(thirsty, objective) {
-    const { g } = this;
-    const { player } = g;
-    const waiting = new Map(thirsty);
-    while (waiting.size) {
-      this.setObjective(objective(waiting.size));
-      let nearest = null;
-      await g.until(() => {
-        [nearest] = [...waiting.keys()].sort((a, b) => a.distTo(player) - b.distTo(player));
-        g.interact = { npc: nearest, label: LINES.water.give };
-        g.setMarker(nearest);
-        return nearest.met;
-      });
-      nearest.met = false;
-      g.interact = null;
-      g.setMarker(null);
-      await this.m.talk(nearest, waiting.get(nearest));
-      waiting.delete(nearest);
-    }
-  }
-
-  async climbToLookout() {
-    const { g } = this;
-    const { player, cast, ui, marks } = g;
+    const { player, ui, cast } = g;
     const { gebre } = cast;
-    const { scout } = LINES;
-    const { lookout } = PLACES;
-    this.put(gebre, 1, 116, SOUTH);
-    await this.m.meet(gebre, ...scout.objective);
-    await this.m.talk(gebre, [
-      [gebre, scout.boots, { mood: STERN }],
-      [gebre, scout.eyes, { mood: { browDown: 0.3, browUp: 0.3 } }],
-    ]);
-
-    const [first, second, third] = this.sentries;
-    this.put(first, -32, 78, 1.5);
-    this.put(second, -26, 62, -1.5);
-    this.put(third, -48, 50, 1.5);
-    const watch = new Sentries(g, [
-      [first, [-32, 78], [-16, 72]],
-      [second, [-22, 62], [-40, 60]],
-      [third, [-49, 49], [-31, 47]],
-    ]);
-    g.systems.push(watch);
-    watch.onSeen = async () => {
-      ui.flash(...scout.seen);
-      player.control = false;
-      player.vel.set(0, 0, 0);
-      await g.wait(0.9);
-      this.put(player, SNEAKING_START.x, SNEAKING_START.z, -2.5);
-      player.control = true;
-      ui.hint(scout.seenHint, 6);
-    };
-
-    this.setObjective(scout.objective);
-    g.setMarker({ ...lookout, h: 2.2 });
-    g.audio.mode = 'silent';
-    marks.crouch = false;
-    ui.hint(scout.crouchHint, 10);
-    await g.until(() => Math.hypot(player.pos.x - lookout.x, player.pos.z - lookout.z) < NEAR_ENOUGH);
-    g.setMarker(null);
-    watch.dismiss();
-    g.systems.splice(g.systems.indexOf(watch), 1);
-    for (const sentry of this.sentries) sentry.hidden = true; // called back to their column
-  }
-
-  async lookout() {
-    const { g } = this;
-    const { player, ui } = g;
-    const { lookout } = LINES;
+    const { news } = LINES;
     const { x, z } = PLACES.lookout;
-    this.cine();
-    this.lights.showColumn(96);
-    this.put(player, x, z, NORTH - 0.5);
-    player.posture = 'idle';
-    this.shot([x + 3, z - 3, 6], [x + 5, z - 8, 7], [14, -34, -9], { time: 10, fov: 50 });
-    await g.wait(3);
-    await this.say(player, lookout.lanterns, { mood: AFRAID });
-    this.shot([x + 3, z - 5, 4], [x + 6, z - 8, 6], [-40, -90, -12], { lookTo: [66, -50, -10], time: 9, fov: 46 });
-    await this.say(player, lookout.apart, { mood: { browUp: 0.6 } });
-    this.face(player, 0.9, 0.4);
-    await this.say(player, lookout.wrongHill, { mood: { wide: 0.6, browUp: 0.8, smile: 0.3 } });
-    await this.say(player, lookout.tellThem, { mood: { browDown: 0.4, wide: 0.4 } });
-    this.cine(false);
-    g.rig.yaw = FACING_SOUTH;
-    ui.hint('');
-  }
+    this.lights.showColumn(COLUMN_ALREADY_WALKED);
+    this.shot([x + 3, z - 3, 6], [x + 5, z - 8, 7], [14, -34, -9], { time: 8, fov: 50 });
+    ui.hideCard();
+    await g.wait(5);
 
-  async bringNews() {
-    const { g } = this;
-    const { gebre } = g.cast;
-    const { news, lookout } = LINES;
     this.put(gebre, 1, 114, NORTH);
-    await this.m.meet(gebre, ...lookout.back);
+    this.put(player, 1.4, 112.2, SOUTH);
     await this.m.talk(
       gebre,
       [
@@ -371,10 +230,10 @@ export class LevelFour extends Battle {
       ],
       { stay: true },
     );
-    g.ui.endSay();
+    ui.endSay();
     const { card } = LINES.dawn;
     await this.m.audience.play();
-    g.ui.card(card.native, card.title, card.body, null, true);
+    ui.card(card.native, card.title, card.body, null, true);
     this.m.audience.leaveHall();
   }
 
@@ -475,7 +334,7 @@ export class LevelFour extends Battle {
       [12, 12],
       [8, 7],
     ];
-    this.sentries.forEach((enemy, i) => this.put(enemy, ...line[i], SOUTH));
+    this.firstLine.forEach((enemy, i) => this.put(enemy, ...line[i], SOUTH));
     this.advance([
       [zewde, 6, 38],
       [worku, 12, 36],
@@ -489,7 +348,7 @@ export class LevelFour extends Battle {
     await g.until(() => g.player.pos.z < 46);
     g.setMarker(null);
     g.host.front = 2;
-    await this.fightOn(this.sentries, ...valley.objective, {
+    await this.fightOn(this.firstLine, ...valley.objective, {
       tips: [
         [rally.hint, () => g.marks.rally, 14],
         [valley.shieldTip, () => g.marks.block, 10],
@@ -579,6 +438,28 @@ export class LevelFour extends Battle {
     await this.say(almaz, wound.almazHere, { mood: GENTLE });
     this.cine(false);
     g.rig.yaw = FACING_SOUTH;
+  }
+
+  /** Water for several people, in any order. `thirsty` is a list of [person, conversation]; `objective(left)` names the goal. */
+  async serve(thirsty, objective) {
+    const { g } = this;
+    const { player } = g;
+    const waiting = new Map(thirsty);
+    while (waiting.size) {
+      this.setObjective(objective(waiting.size));
+      let nearest = null;
+      await g.until(() => {
+        [nearest] = [...waiting.keys()].sort((a, b) => a.distTo(player) - b.distTo(player));
+        g.interact = { npc: nearest, label: LINES.care.give };
+        g.setMarker(nearest);
+        return nearest.met;
+      });
+      nearest.met = false;
+      g.interact = null;
+      g.setMarker(null);
+      await this.m.talk(nearest, waiting.get(nearest));
+      waiting.delete(nearest);
+    }
   }
 
   /** The water goes to whoever is thirsty, in any coat. */
@@ -735,8 +616,10 @@ export class LevelFour extends Battle {
     g.rally = null;
     g.war.volley = 0;
     g.host.front = -40;
-    for (const enemy of [...this.sentries, ...this.gunCrew, ...this.lastLine]) enemy.hidden = true;
+    for (const enemy of [...this.firstLine, ...this.gunCrew, ...this.lastLine]) enemy.hidden = true;
     g.hours.turn('evening');
+    g.soundtrack.setMarching(false);
+    g.soundtrack.setCelebrating(true);
     ui.flash(...victory.flash);
     this.put(player, x, z, 0.4);
     this.put(gebre, x + 1, z + 1.3, -2.5);
@@ -750,7 +633,6 @@ export class LevelFour extends Battle {
     await g.wait(3.6);
     await this.say(zewde, victory.shout, { mood: { smile: 1, mouthOpen: 0.4 } });
     for (const friend of this.friends) friend.idle = 'idle';
-    g.soundtrack.setMarching(false);
     audio.mode = 'silent';
 
     await this.m.talk(
@@ -767,6 +649,7 @@ export class LevelFour extends Battle {
     ui.endSay();
     await this.crown();
 
+    g.soundtrack.setCelebrating(false); // silence for the dead, until the birds come back
     await this.m.talk(
       gebre,
       [
@@ -811,6 +694,7 @@ export class LevelFour extends Battle {
     const { g } = this;
     const { x, z } = PLACES.gunHill;
     g.save({ level: Math.max(g.store.level || 0, 4) });
+    g.soundtrack.setCelebrating(true);
     g.talking = true;
     g.player.control = false;
     this.shot([x + 5, z - 5, 3], [x + 15, z - 17, 8], [x, z, 1.5], { time: 14, fov: 48 });

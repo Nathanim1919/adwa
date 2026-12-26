@@ -223,6 +223,89 @@ export default {
     ],
   },
 
+  training: {
+    menu: { name: 'Training', summary: 'Learn to move, fight, shoot and ride, at your own pace.' },
+    begin: 'Begin training',
+    gebreWelcome: 'Nothing in this yard can harm you. Make every mistake here, so that you do not make it out there.',
+    choose: {
+      first: 'Pick a lesson. Each one takes a few minutes, and you can repeat it as often as you like.',
+      next: (name) => `Well done. The next lesson is ${name}.`,
+      allDone: 'You have finished every lesson. Practise freely, or begin the story.',
+      story: 'Start Level One',
+      toTitle: 'Return to title',
+    },
+    pause: { skip: 'Skip this step', lessons: 'Choose a lesson' },
+    step: (name, index, total) => `${name} (${index} of ${total})`,
+    lessonDone: ['WELL DONE', 'ጎበዝ!'],
+    lessons: {
+      moving: {
+        name: 'Moving',
+        steps: {
+          walk: ['Walk', 'Look around and take a few steps.', '[move] to walk. The mouse, or the right thumb, turns the camera'],
+          run: ['Run', 'Running lets you close in fast, or get away.', 'Hold [run] while you move'],
+          jump: ['Jump', 'Jump over low walls and stones.', '[jump]'],
+          crouch: ['Crouch', 'Low walls hide you from rifles when you crouch.', '[crouch] to crouch, then [crouch] again to stand up'],
+          roll: ['Roll', 'For a moment, nothing can hit you.', '[dodge], in the direction you are moving'],
+          slide: ['Slide', 'Go under a bullet and take the legs.', 'Hold [run], then [crouch] while running'],
+        },
+      },
+      striking: {
+        name: 'Striking',
+        steps: {
+          finisher: ['Three strikes', 'Hit the straw man three times in a row.', '[attack] [attack] [attack]: the third blow is a finisher'],
+          heavy: ['Heavy blow', 'Slower, but it breaks a guard.', '[heavy] beside the straw man'],
+          kick: ['Kick', 'A kick opens a guard.', '[kick]'],
+          whirl: ['Whirl', 'A full circle, for when they surround you.', '[attack] then [heavy]'],
+          cleave: ['Cleave', 'A blow that splits any guard.', '[attack] [attack] then [heavy]'],
+          rush: ['Rushing strike', 'Cross the ground and hit in one move.', 'Hold [run], then [attack] while running'],
+          slam: ['Leaping slam', 'Come down on them from above.', '[jump], then [attack] in the air'],
+        },
+      },
+      defending: {
+        name: 'Defending',
+        steps: {
+          guard: ['Guard', 'Alemu will attack. Stop his blow with your weapon.', 'Hold [block] and face him'],
+          parry: ['Parry', 'Guard at the last moment, and he loses his balance.', 'His health bar flashes before he strikes. Press [block] just as the blow lands'],
+          counter: ['Counter', 'After a parry he is open for a moment.', 'Parry with [block], then [attack] at once'],
+          evade: ['Roll clear', 'Roll while he is striking. Time slows down when you do it well.', '[dodge] during his blow'],
+          openGuard: ['Open his guard', 'A fighter who has been hit a few times starts to guard. Kick him.', '[attack] [attack] then [kick]'],
+          disarm: ['Disarm', 'Kick right after a parry, and his weapon flies away.', 'Parry with [block], then [kick] at once'],
+          fury: ['Lion’s Fury', 'Fighting well fills the gold bar. It is full now.', '[fury] to let it out'],
+        },
+      },
+      weapons: {
+        name: 'Spear and rifle',
+        steps: {
+          throwSpear: ['Throw a spear', 'Spears reach people your sword cannot.', 'Look at the straw man, then [throw]'],
+          spearBack: ['Take it back', 'A thrown spear is not lost.', 'Walk over the spear'],
+          takeRifle: ['Take a rifle', 'In battle, soldiers drop their rifles when they fall.', 'Walk to the rifle on the ground, then [interact]'],
+          focus: ['Aim and focus', 'Turn toward the straw man. The ring closes as your hands grow steady.', 'Hold [aim] until the ring turns gold'],
+          fire: ['Fire', 'The rifle is strong, but every shot is followed by a slow reload.', 'Hold [aim], wait for gold, then let go. [dodge] cancels'],
+          moreRounds: ['Find more bullets', 'Other fallen rifles still have bullets in them.', 'Walk over the second rifle'],
+          dodgeShot: ['Dodge a bullet', 'Zewde will shoot at you. Watch the red line.', 'When the line turns bright, move aside or [dodge]'],
+        },
+      },
+      riding: {
+        name: 'Riding',
+        steps: {
+          mount: ['Mount', 'Koster is waiting beside the yard.', '[interact] beside Koster'],
+          gallop: ['Gallop', 'A galloping horse knocks men down.', '[move] to ride. Hold [run] to gallop'],
+          leap: ['Leap', 'Koster can jump over walls.', '[jump] while riding'],
+          saddleCut: ['Strike from the saddle', 'Ride past Alemu and strike.', '[attack] when he is beside you'],
+          dismount: ['Get down', 'You fight better on foot in tight places.', 'Slow down, then [interact]'],
+          stay: ['Tell him to stay', 'Koster follows you unless you tell him to wait.', '[call] beside Koster'],
+          come: ['Call him', 'He comes from far away when you whistle.', 'Walk a few steps away, then [call]'],
+        },
+      },
+      free: {
+        name: 'Free practice',
+        objective: ['Free practice', 'Everything is yours to try. Speak to Alemu to fight him and Tariku together.'],
+        spar: 'Spar with Alemu and Tariku',
+        bout: ['A friendly bout', 'Use anything you have learned.'],
+      },
+    },
+  },
+
   rifle: {
     take: 'Take the rifle',
     taken: (rounds) => `Rifle taken, with ${rounds} bullets. Hold [aim], then let go to fire`,

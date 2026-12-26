@@ -110,7 +110,7 @@ The old man tells it as a sung tale: call and answer ("Teret, teret!" "Yelam ber
 - **History:** Albertone's brigade first stopped on a hill it wrongly believed to be Kidane Meret. In the game this is "the wrong hill". Both armies were short of food.
 - **History:** At Mekelle the fort gave up after its water was cut off, on Empress Taytu's advice. At Adwa women carried water to the soldiers and cared for the wounded. Sources give very different numbers for them (from about 100 with the Empress to 12,000), and for the dead, so the game says only "thousands on both sides".
 - **History:** The Treaty of Addis Ababa, October 1896, recognised Ethiopia's independence.
-- **Invented:** Belay as the scout who brings the news, everything said in the Emperor's tent, Gebre's wound, and the three who are given water. The Emperor's and the Empress's words here are ours, not quotations; only the call that opens the game is his own.
+- **Invented:** Belay as the scout who brings the news, everything said in the Emperor's tent, Gebre's wound, and the three who are given water at noon. The Emperor's and the Empress's words here are ours, not quotations; only the call that opens the game is his own.
 - **Not shown:** after the battle captured askaris were cruelly punished. We leave this out of a game for children, and note it here so that nobody thinks we did not know.
 - **The mountains, distances and times** are much reduced.
 
@@ -160,7 +160,7 @@ Belay's clothes and weapons show how far they have come. Every new thing comes f
 
 ## Level Four: Adwa, 1896 (built)
 
-- **Night:** Belay brings water to three frightened friends, creeps past sentries with lanterns, and sees the Italian column on the wrong hill. He tells the Emperor and the Empress.
+- **Night:** Belay runs in from his watch: the Italian column is on the wrong hill. He tells the Emperor and the Empress. (No play here: on 2026-12-26 the water round and the scouting were cut because they slowed the start.)
 - **Dawn:** Gebre gives him a shield and four friends to lead. New: the call "With me!" (H) raises the fallen and shakes close enemies.
 - **Noon:** Gebre saves Belay from a shell and is wounded, but lives. Belay gives water to Tariku, to an askari and to an Italian soldier.
 - **Evening:** After the last field the soldiers call him Abba Koster, as Gebre foretold in Level Two. Gebre gives him his own lion mane. Then the birds are heard again, for the first time since the messenger came in Level One.

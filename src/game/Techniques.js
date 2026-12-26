@@ -163,9 +163,10 @@ export const Techniques = {
       const from = s.getWorldPosition(V());
       from.y = Math.max(from.y, this.pos.y + this.ch.height * 0.9);
       s.removeFromParent();
+      const lead = f?.isPost ? 0 : 0.25; // a straw man stands still, and its `vel` is a swing, not a direction
       const to =
         f && !f.out
-          ? V(f.pos.x + f.vel.x * 0.25, f.pos.y + (f.isPost ? 1.1 : f.ch.height * 0.66), f.pos.z + f.vel.z * 0.25)
+          ? V(f.pos.x + (lead && f.vel.x * lead), f.pos.y + (f.isPost ? 1.1 : f.ch.height * 0.66), f.pos.z + (lead && f.vel.z * lead))
           : from.clone().add(V(Math.sin(this.yaw) * 22, -1, Math.cos(this.yaw) * 22));
       g.spears.launch(from, to, this);
       g.audio.whoosh(1.2);

@@ -39,6 +39,10 @@ export const NAMES = {
 };
 
 export const LINES = {
+  /* ------------------------------------------------ Training */
+  'Nothing in this yard can harm you. Make every mistake here, so that you do not make it out there.':
+    'እዚህ ግቢ ውስጥ የሚጎዳህ ነገር የለም። እዚያ እንዳትሳሳት፣ ስህተቱን ሁሉ እዚህ ጨርሰው።',
+
   /* ------------------------------------------------ Level One: the opening */
   'In a village of stone and thatch, the days are counted in harvests and feast days. No stranger has ever ruled here.':
     'በድንጋይና በሣር በተሠራች አንዲት መንደር፣ ቀን የሚቆጠረው በመኸርና በበዓላት ነው። እዚህ ባዕድ ገዝቶ አያውቅም።',
@@ -314,30 +318,6 @@ export const LINES = {
   'Stand in front of it.': 'በፊቷ ቁም።',
 
   /* ------------------------------------------------ Level Four: Adwa */
-  'Two armies are sleeping badly tonight. Ours has nearly eaten its last grain. So has theirs.':
-    'ዛሬ ሌሊት ሁለት ጦር እንቅልፍ አጥቷል። የእኛ ስንቅ ሊያልቅ ነው። የእነሱም እንዲሁ።',
-  'At Mekelle they had a fort, Balambaras. How did we win without breaking the walls?': 'መቀሌ ላይ ምሽግ ነበራቸው ባላምባራስ። ግንቡን ሳናፈርስ እንዴት አሸነፍን?',
-  'Everyone looked at the walls. Empress Taytu looked at the spring. No water, no fort.':
-    'ሁሉም ግንቡን ተመለከተ። እቴጌ ጣይቱ ግን ምንጩን ተመለከቱ። ውኃ ከሌለ ምሽግ የለም።',
-  'Almaz says the women are filling every jar tonight.': 'አልማዝ ሴቶቹ ዛሬ ሌሊት እንስራውን ሁሉ እየሞሉ ነው ትላለች።',
-  'Then go and help her. A man who has carried water knows what a battle costs.': 'እንግዲያው ሄደህ እርዳት። ውኃ የተሸከመ ሰው የጦርነትን ዋጋ ያውቃል።',
-  'Take this gourd, Belay. Nobody fights thirsty, the Empress says. Your friends have not drunk since noon.':
-    'ይህን ቅል ውሰድ በላይ። ተጠምቶ የሚዋጋ አይኖርም ብለዋል እቴጌ። ጓደኞችህ ከቀትር ጀምሮ አልጠጡም።',
-  'God repay you, little brother. Look at my hands. Is it the cold, do you think?': 'እግዚአብሔር ይስጥልኝ ታናሽ ወንድሜ። እጆቼን እያቸው። ብርዱ ይሆን?',
-  'Mine are shaking too. My grandfather says brave means you are afraid, and you stand.': 'የእኔም ይንቀጠቀጣሉ። አያቴ ጀግንነት ማለት እየፈሩ መቆም ነው ይላሉ።',
-  'Then this must be the bravest army in the world.': 'እንግዲያው በዓለም ላይ እንደዚህ ያለ ጀግና ጦር የለም።',
-  'I have four bullets left. I gave each of them a name.': 'አራት ጥይት ቀርቶኛል። ለእያንዳንዳቸው ስም አወጣሁላቸው።',
-  'What names?': 'ምን የሚል ስም?',
-  'My children’s. So that I do not waste one.': 'የልጆቼን ስም። አንዷንም እንዳላባክን።',
-  'Leave some for Tariku. He says he is not thirsty. He is lying.': 'ለታሪኩም አስቀርለት። አልጠማኝም ይላል። ይዋሻል።',
-  'Belay. The watchers heard boots in the dark. You have climbed after goats all your life. Climb now, and see who is coming.':
-    'በላይ። ጠባቂዎቹ በጨለማ ውስጥ የጫማ ኮቴ ሰምተዋል። ዕድሜህን ሙሉ ፍየል ተከትለህ ተራራ ወጥተሃል። አሁንም ውጣ፤ ማን እንደሚመጣ እይ።',
-  'Do not fight. Tonight your eyes are worth more than your sword.': 'አትዋጋ። ዛሬ ሌሊት ከሰይፍህ ይልቅ ዓይንህ ይበልጣል።',
-  'Lanterns. So many! But they are all in one line. Where are the others?': 'ፋኖሶች። እንዴት ብዙ ናቸው! ግን ሁሉም በአንድ መስመር ናቸው። ሌሎቹስ የት አሉ?',
-  'There, far off, behind the mountain. And there. They have lost each other in the dark.': 'ያውና በሩቅ፣ ከተራራው ጀርባ። እዚያም። በጨለማ ተጠፋፍተዋል።',
-  'They keep looking at a paper, and then at the hill. It is the wrong hill! They do not know where they are.':
-    'አንድ ወረቀት ያያሉ፣ ከዚያ ኮረብታውን ያያሉ። ኮረብታውን ተሳስተዋል! የት እንዳሉ አያውቁም።',
-  'I must tell Gebre. Run, Belay. Run!': 'ለገብሬ መንገር አለብኝ። ሩጥ በላይ። ሩጥ!',
   'Balambaras! They are lost! One army has become four, and the first is alone on the wrong hill!':
     'ባላምባራስ! መንገድ ጠፍቷቸዋል! አንዱ ጦር አራት ሆኗል፤ የመጀመሪያውም በተሳሳተ ኮረብታ ላይ ብቻውን ነው!',
   'Do not tell me. Tell him.': 'ለእኔ አትንገረኝ። ለእሳቸው ንገር።',
@@ -376,8 +356,9 @@ export const LINES = {
   'I do not know that word. But I know what it means.': 'ቃሉን አላውቀውም። ትርጉሙን ግን አውቀዋለሁ።',
   'Grazie. Grazie...': 'ግራዚዬ። ግራዚዬ...',
   'Did we take the guns? I only closed my eyes for a moment.': 'መድፎቹን ያዝናቸው? ዓይኔን ለአፍታ ብቻ ነው የጨፈንኩት።',
-  'We took them. And you still say you are not thirsty?': 'ያዝናቸው። አሁንም አልጠማኝም ትላለህ?',
-  'I lied. Alemu told you, didn’t he?': 'ዋሽቼ ነው። ዓለሙ ነገረህ አይደል?',
+  'We took them. Now drink.': 'ያዝናቸው። አሁን ጠጣ።',
+  'Give it to the others first. I am not thirsty. ...No, that was a lie.':
+    'መጀመሪያ ለሌሎቹ ስጥ። እኔ አልጠማኝም። ...አይ፣ ዋሽቼ ነው።',
   'Belay! There is another brigade in the valley behind the hill. They fight well, and our line is bending!':
     'በላይ! ከኮረብታው ጀርባ ሸለቆው ውስጥ ሌላ ብርጌድ አለ። በርትተው ይዋጋሉ፤ መስመራችን እየተናጋ ነው!',
   'Do not look at me. What do you hear?': 'እኔን አትመልከት። ምን ይሰማሃል?',

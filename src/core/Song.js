@@ -2,13 +2,14 @@ const FADE_IN_SECONDS = 1.25;
 const FADE_OUT_SECONDS = 0.6;
 const FADE_TICK_MS = 50;
 
-/** One recording that fades in and out, keeps its place when it stops, and repeats. */
+/** One recording that fades in and out, keeps its place when it stops, and repeats unless told not to. */
 export class Song {
   /**
    * @param startAt seconds to skip at the beginning, each time round
    * @param gain how loud the recording is next to the game's own sounds
+   * @param repeats false for a song that is heard once
    */
-  constructor(url, { startAt = 0, gain = 1 } = {}) {
+  constructor(url, { startAt = 0, gain = 1, repeats = true } = {}) {
     this.startAt = startAt;
     this.gain = gain;
     this.volume = 1; // the player's setting
@@ -23,11 +24,21 @@ export class Song {
     // `loop` would go back to the very beginning, so the song is restarted by hand.
     this.element.addEventListener('ended', () => {
       this.element.currentTime = this.startAt;
-      this.play();
+      if (repeats) this.play();
+      else this.level = this.targetLevel = 0;
     });
 
     // Browsers allow sound only after the first click, tap or key press.
-    for (const gesture of ['pointerup', 'keydown']) addEventListener(gesture, () => this.play(), true);
+    for (const gesture of ['pointerup', 'keydown']) {
+      addEventListener(
+        gesture,
+        () => {
+          if (this.targetLevel > 0) this.play();
+          else this.unlock();
+        },
+        true,
+      );
+    }
 
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) this.element.pause();
@@ -57,6 +68,27 @@ export class Song {
     this.element.play().catch(() => {
       /* blocked until a gesture, or no song file */
     });
+  }
+
+  /**
+   * Some browsers allow each recording only if it first plays during a click or key press.
+   * A song that begins in the middle of a scene therefore plays for an instant, unheard, at an earlier one.
+   */
+  async unlock() {
+    if (this.unlocked) return;
+    this.unlocked = true;
+    const place = this.element.currentTime;
+    this.element.muted = true;
+    try {
+      await this.element.play();
+    } catch {
+      this.unlocked = false; // try again at the next gesture
+    }
+    if (this.targetLevel === 0) {
+      this.element.pause();
+      this.element.currentTime = place;
+    }
+    this.element.muted = false;
   }
 
   stepFade() {

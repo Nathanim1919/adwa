@@ -45,6 +45,10 @@ export class Input {
     });
     addEventListener('keyup', (e) => this.up(KEYS[e.code]));
     addEventListener('blur', () => this.held.clear());
+    // The browser hands over the mouse a moment after it was asked. By then a menu may have opened and need it.
+    document.addEventListener('pointerlockchange', () => {
+      if (document.pointerLockElement && !this.wantsMouse) document.exitPointerLock();
+    });
     canvas.addEventListener('mousedown', (e) => {
       if (!this.enabled || this.touch) return;
       if (document.pointerLockElement !== canvas) {
@@ -68,6 +72,7 @@ export class Input {
     if (this.touch) this.buildTouch();
   }
   capture() {
+    this.wantsMouse = true;
     if (!this.touch)
       try {
         this.canvas.requestPointerLock()?.catch?.(() => {});
@@ -76,6 +81,7 @@ export class Input {
       }
   }
   release() {
+    this.wantsMouse = false;
     this.held.clear();
     if (document.pointerLockElement) document.exitPointerLock();
   }

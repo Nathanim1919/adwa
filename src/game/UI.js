@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { QUALITY } from '../core/Renderer.js';
-import { levelLabel, levelOfChapter } from '../data/levels.js';
+import { TRAINING, introOf, levelOfChapter } from '../data/levels.js';
 import { LINES, NAMES } from '../text/amharic.js';
 import { text } from '../text/index.js';
 import { LevelPicker } from './LevelPicker.js';
 const $ = (s) => document.querySelector(s);
 const SONG_CREDIT = `<p class="small song">${text.menu.songCredit}</p>`;
+const RETICLE_OPENING = 1.6; // how much wider the ring is when aiming starts
 const HELP = [
   ['W A S D', 'Move'],
   ['Mouse', 'Look around'],
@@ -127,10 +128,16 @@ export class UI {
   hint(html, time = 0) {
     const h = $('#hint');
     clearTimeout(this.ht);
+    if (!html) html = this.instruction;
     if (!html) return h.classList.remove('on');
     h.innerHTML = this.keyText(html);
     h.classList.add('on');
-    if (time) this.ht = setTimeout(() => h.classList.remove('on'), time * 1000);
+    if (time) this.ht = setTimeout(() => this.hint(''), time * 1000);
+  }
+  /** A hint that stays, and comes back after shorter hints, until it is replaced or cleared with ''. */
+  instruct(html) {
+    this.instruction = html;
+    this.hint(html);
   }
   prompt(t) {
     const p = $('#prompt');
@@ -166,6 +173,7 @@ export class UI {
     d.querySelector('footer').innerHTML = this.g.input.touch ? `Tap: ${action}` : `<kbd>E</kbd> or <kbd>Click</kbd> ${action}`;
     if (skip) this.addSkip(d.querySelector('footer'), skip);
     d.classList.remove('hidden');
+    this.g.voices.say(text);
     const [written, unwritten] = d.querySelectorAll('p span');
     const write = (count) => {
       written.textContent = text.slice(0, count);
@@ -191,6 +199,7 @@ export class UI {
         if (this.g.paused) return;
         if (i < text.length) return fin();
         this.advance = null;
+        this.g.voices.stop();
         this.g.audio.page();
         res();
       };
@@ -215,6 +224,7 @@ export class UI {
     footer.prepend(button);
   }
   endSay() {
+    this.g.voices.stop();
     this.advance = null;
     $('#dialogue').classList.add('hidden');
   }
@@ -270,10 +280,11 @@ export class UI {
     if (kind === 'title') {
       const level = levelOfChapter(g.level);
       p.innerHTML =
-        `<h1>ADWA</h1><span class="ge">አድዋ</span><div class="tib"></div><p class="lede">${levelLabel(level)}, ${level.date}. ${level.summary}</p>` +
+        `<h1>ADWA</h1><span class="ge">አድዋ</span><div class="tib"></div><p class="lede">${introOf(level)}</p>` +
         '<p class="lede small">Belay is named in honour of the Ethiopian patriot Belay Zeleke.</p>';
       nav([
-        [text.menu.begin(level.number), () => g.begin()],
+        [level === TRAINING ? text.training.begin : text.menu.begin(level.number), () => g.begin()],
+        ...(level === TRAINING ? [] : [[TRAINING.name, () => g.playLevel(TRAINING)]]),
         [text.menu.levels, () => this.levelPicker.open(level)],
         ['Controls', () => this.menu('controls')],
         ['Settings', () => this.menu('settings')],
@@ -283,6 +294,7 @@ export class UI {
       p.innerHTML = '<h3>Paused</h3><div class="tib"></div>';
       nav([
         ['Resume', () => g.resume()],
+        ...(g.training?.pauseChoices() ?? []),
         [text.menu.levels, () => this.levelPicker.open(levelOfChapter(g.level))],
         ['Controls', () => this.menu('controls')],
         ['Settings', () => this.menu('settings')],
@@ -315,6 +327,7 @@ export class UI {
       p.querySelector('#vol').oninput = (e) => {
         g.audio.setVolume(+e.target.value);
         g.soundtrack.setVolume(+e.target.value);
+        g.voices.setVolume(+e.target.value);
         g.save({ vol: +e.target.value });
       };
       p.querySelector('#sen').oninput = (e) => {
@@ -332,6 +345,18 @@ export class UI {
     this.rifleStatus = status;
     $('#rifle').textContent = status;
     document.body.classList.toggle('hasrifle', !!status);
+  }
+  /** While aiming, a ring closes round the target. It turns gold when the shot is steady. */
+  updateReticle(rifle) {
+    const ring = $('#reticle');
+    const isAiming = Boolean(rifle?.isAiming);
+    ring.classList.toggle('on', isAiming);
+    if (!isAiming) return;
+    const { x, y } = this.screen(rifle.aimPoint);
+    const openness = 1 - rifle.steadiness;
+    ring.style.transform = `translate(${x}px,${y}px) scale(${1 + openness * RETICLE_OPENING})`;
+    ring.classList.toggle('steady', openness === 0);
+    ring.classList.toggle('locked', Boolean(rifle.target));
   }
   screen(p, y = 0) {
     this.v.set(p.x, p.y + y, p.z).project(this.g.camera);
@@ -359,6 +384,7 @@ export class UI {
       document.body.classList.toggle('hasspear', sp >= 0);
     }
     this.updateRifle(p.capturedRifle);
+    this.updateReticle(p.capturedRifle);
     const m = $('#marker'),
       t = g.marker;
     if (t) {

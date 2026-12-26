@@ -250,6 +250,7 @@ export class LevelThree extends Battle {
     g.audio.fury();
     await this.say(gebre, charge.cry, { mood: { browDown: 0.9, mouthOpen: 0.3 } });
     ui.flash(...charge.flash);
+    for (const friend of [gebre, zewde, worku, alemu, tariku]) g.after(Math.random() * 0.8, () => g.fightSounds.warCry(friend));
     this.cine(false);
     rig.yaw = 0;
     g.cavalry = true;

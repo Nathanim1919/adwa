@@ -1,6 +1,9 @@
+import { SoundBank } from './SoundBank.js';
+
 /**
  * The sounds of the world, made at runtime: wind, fire, birds, steps, blows and guns.
- * There is no music here. The only music in the game is the two recorded songs in Soundtrack.js.
+ * Fists, blades and voices in a fight are recordings, in `bank`.
+ * There is no music here. The only music in the game is the recorded songs in Soundtrack.js.
  */
 export class Audio {
   constructor() {
@@ -33,6 +36,7 @@ export class Audio {
     this.leaves = this.loop(3400, 0.4, 0.01);
     this.fire = this.loop(900, 0.7, 0);
     this.mode = 'calm'; // birds sing only in calm
+    this.bank = new SoundBank(this);
   }
   setVolume(v) {
     this.vol = v;

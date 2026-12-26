@@ -1017,3 +1017,46 @@ input[type='range'] {
     line-height: 1.2;
   }
 }
+
+/* A long list of choices on a card, such as the lessons, stands in two columns. */
+#card nav:has(button:nth-child(6)) {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  gap: 4px 48px;
+}
+#card nav:has(button:nth-child(6)) button {
+  font-size: clamp(18px, 2.4vw, 26px);
+  min-height: 44px;
+}
+
+#reticle {
+  position: absolute;
+  left: -17px;
+  top: -17px;
+  width: 34px;
+  height: 34px;
+  border: 2px solid rgba(255, 248, 230, 0.55);
+  border-radius: 50%;
+  opacity: 0;
+}
+#reticle.on {
+  opacity: 1;
+}
+#reticle::after {
+  content: '';
+  position: absolute;
+  inset: 13px;
+  border-radius: 50%;
+  background: rgba(255, 248, 230, 0.55);
+}
+#reticle.locked {
+  border-color: #fff8e6;
+}
+#reticle.steady {
+  border-color: var(--gold);
+  border-width: 3px;
+}
+#reticle.steady::after {
+  background: var(--gold);
+}

@@ -8,6 +8,7 @@ import { Assets } from './core/Assets.js';
 import { countVisits } from './core/analytics.js';
 import { Audio } from './core/Audio.js';
 import { Soundtrack } from './core/Soundtrack.js';
+import { Voices } from './core/Voices.js';
 import { Input } from './core/Input.js';
 import { Renderer, QUALITY } from './core/Renderer.js';
 import { Terrain } from './world/Terrain.js';
@@ -28,9 +29,10 @@ import { UI } from './game/UI.js';
 import { text } from './text/index.js';
 import { DESTA_SASH } from './characters/outfits.js';
 import { War } from './world/War.js';
+import { FightSounds } from './game/FightSounds.js';
 import { Spears } from './game/Techniques.js';
 import { disarm } from './game/Riflemen.js';
-import { LEVELS, levelOfChapter } from './data/levels.js';
+import { LEVELS, TRAINING, levelOfChapter } from './data/levels.js';
 import { ON_CAMPAIGN, WORLD } from './world/layout.js';
 import { buildItalianPosition } from './world/ItalianPosition.js';
 
@@ -58,6 +60,7 @@ class Game {
     this.audio = new Audio();
     this.audio.vol = store.vol ?? 0.8;
     this.soundtrack = new Soundtrack(this.audio.vol);
+    this.voices = new Voices(this.audio.vol);
     this.ui = new UI(this);
     this.foes = [];
     this.posts = [];
@@ -115,6 +118,8 @@ class Game {
     const v = await buildVillage(s, this.terrain, this.collision);
     if (ON_CAMPAIGN) this.position = buildItalianPosition(s, this.terrain, this.collision, WORLD);
     this.war = new War(this);
+    this.fightSounds = new FightSounds(this);
+    this.systems.push(this.fightSounds);
     this.spears = new Spears(this);
     await tick();
     await plantWorld(s, this.terrain, this.collision, this.q);
@@ -420,12 +425,14 @@ class Game {
     this.input.release();
     this.ui.menu('pause');
     this.audio.ctx?.suspend();
+    this.voices.pause();
   }
   resume() {
     this.paused = false;
     this.input.enabled = true;
     this.ui.menu(null);
     this.audio.ctx?.resume();
+    this.voices.resume();
     this.input.capture();
     this.last = performance.now();
   }
@@ -464,10 +471,11 @@ class Game {
     this['h' + k] = true;
     this.ui.hint(t, 5);
   }
-  /** From the level popup. Levels One and Two share a landscape, so from the title they start without a reload. */
+  /** From the menus. Levels One, Two and the training share a landscape, so from the title they start without a reload. */
   playLevel(level) {
     const loaded = levelOfChapter(this.level);
-    const needsNoReload = level === loaded || (level.id === 'road' && loaded.id === 'village');
+    const needsNoReload =
+      level === loaded || (level.id === 'road' && loaded.id === 'village') || (level === TRAINING && WORLD === 'home');
     if (!this.started && needsNoReload) this.begin(level.chapter);
     else this.goLevel(level.chapter);
   }
@@ -500,12 +508,14 @@ class Game {
     n.free();
     n.knock(from, 7);
     if (n.hp <= 0) {
+      this.fightSounds.fallen(n);
       n.hp = 0;
       n.out = true;
       n.state = 'down';
       n.ch.once('knockback', { hold: true, fade: 0.06 });
       if (n.ally) this.rise(n);
     } else {
+      this.fightSounds.hurt(n);
       n.state = 'stun';
       n.stunT = 1;
       n.ch.once('hitHead', { speed: 1.1, fade: 0.05, hold: true });
@@ -562,6 +572,7 @@ class Game {
       b.vel += m.big ? 7 : 4;
       b.dir.set(b.pos.x - a.pos.x, 0, b.pos.z - a.pos.z).normalize();
       this.audio.hit(m.big ? 1 : 0.75);
+      this.fightSounds.struck(b, m);
       this.audio.clack(0.5);
       this.fx.dust(pt.x, pt.y - 0.1, pt.z, 4, 0.5);
       for (let i = 0; i < 7; i++)
@@ -590,12 +601,14 @@ class Game {
       return;
     }
     if (b === this.player) {
+      if (m.shot && (b.state === 'dodge' || b.state === 'slide') && b.invuln > 0) this.unlocked('dodgedShot');
       if (b.invuln > 0 || b.out) return;
       const facing = Math.cos(Math.atan2(a.pos.x - b.pos.x, a.pos.z - b.pos.z) - b.yaw) > 0.1;
       if (b.state === 'block' && facing && !m.shot && !b.riding) {
         if (b.blockT < 0.24) {
-          this.marks.parry = this.marks.block = true;
+          this.marks.parry = this.marks.block = this.marks.guarded = true;
           this.audio.parry();
+          this.fightSounds.blocked(a, b, { hard: true });
           this.fx.sparks(pt, 22, true);
           this.slowmo(0.28, 0.55);
           this.rig.shake(0.6);
@@ -613,8 +626,9 @@ class Game {
           return;
         }
         if (!m.breaks || b.shield) {
-          this.marks.block = true;
+          this.marks.block = this.marks.guarded = true;
           this.audio.clack(1);
+          this.fightSounds.blocked(a, b);
           this.fx.sparks(pt, 9);
           this.rig.shake(0.3);
           b.knock(a, 2.4);
@@ -627,6 +641,9 @@ class Game {
       if (b.hurt(a, m)) {
         if (m.shot) this.marks.wasShot = true;
         this.audio.hit(1);
+        this.fightSounds.struck(b, m);
+        if (b.out) this.fightSounds.fallen(b);
+        else this.fightSounds.hurt(b);
         this.fx.sparks(pt, 6);
         this.stopT = 0.06;
         this.rig.shake(0.9);
@@ -650,6 +667,7 @@ class Game {
     }
     if (b.guards(m)) {
       this.audio.clack(0.9);
+      this.fightSounds.blocked(a, b);
       this.fx.sparks(pt, 9);
       this.stopT = 0.03;
       this.rig.shake(0.25);
@@ -665,6 +683,9 @@ class Game {
     b.chainT = this.time;
     b.hp -= m.dmg;
     this.audio.hit(m.big ? 1.15 : 0.9);
+    this.fightSounds.struck(b, m);
+    if (b.hp <= 0) this.fightSounds.fallen(b);
+    else this.fightSounds.hurt(b);
     if (m.big) this.audio.slam();
     this.fx.sparks(pt, m.big ? 16 : 8, m.name === 'fury');
     this.fx.dust(pt.x, pt.y - 0.2, pt.z, 3, 0.5);

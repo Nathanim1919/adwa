@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 const V = THREE.Vector3,
   ease = (t) => t * t * (3 - 2 * t);
+/** Aiming a rifle: the camera comes close over the shoulder, narrows its view, and turns more slowly. */
+const AIM = { distance: 1.75, fov: 36, side: 0.5, turning: 0.55, seconds: 0.18 };
+const mix = (a, b, k) => a + (b - a) * k;
 /** Third-person orbit camera with collision, combat framing, shake, and a small cinematic director. */
 export class CameraRig {
   constructor(cam, terrain, col) {
@@ -18,6 +21,7 @@ export class CameraRig {
     this.fp = new V();
     this.fq = new THREE.Quaternion();
     this.t = 0;
+    this.aiming = 0; // 0 is the usual view, 1 the view along the rifle
   }
   snap(p) {
     this.focus.copy(p);
@@ -71,11 +75,13 @@ export class CameraRig {
       return;
     }
     const moved = Math.abs(input.lookX) + Math.abs(input.lookY);
-    this.yaw -= input.lookX * input.sens;
-    this.pitch = Math.max(-0.62, Math.min(1.15, this.pitch + input.lookY * input.sens));
+    this.aiming += ((player.state === 'aim' ? 1 : 0) - this.aiming) * Math.min(1, dt / AIM.seconds);
+    const sens = input.sens * mix(1, AIM.turning, this.aiming);
+    this.yaw -= input.lookX * sens;
+    this.pitch = Math.max(-0.62, Math.min(1.15, this.pitch + input.lookY * sens));
     this.idle = moved > 0.0005 ? 0 : this.idle + dt;
     const sp = player.speed,
-      tgt = player.target;
+      tgt = player.state === 'aim' ? null : player.target; // while aiming, only the player turns the view
     if (tgt) {
       const a = Math.atan2(player.pos.x - tgt.pos.x, player.pos.z - tgt.pos.z),
         d = Math.atan2(Math.sin(a - this.yaw), Math.cos(a - this.yaw));
@@ -93,14 +99,15 @@ export class CameraRig {
     this.focus.x += (want.x - this.focus.x) * Math.min(1, dt * 13);
     this.focus.z += (want.z - this.focus.z) * Math.min(1, dt * 13);
     this.focus.y += (want.y - this.focus.y) * Math.min(1, dt * 8);
-    const goal = tgt
+    const usual = tgt
         ? 3.9
         : player.crouch
           ? 2.7
           : 3.15 + Math.min(1, sp / 6) * 0.55 + (player.riding ? player.riding.k * (1.7 + Math.min(1, sp / 11) * 0.9) : 0),
+      goal = mix(usual, AIM.distance, this.aiming),
       cp = Math.cos(this.pitch),
       dir = new V(Math.sin(this.yaw) * cp, Math.sin(this.pitch), Math.cos(this.yaw) * cp),
-      side = new V(Math.cos(this.yaw), 0, -Math.sin(this.yaw)).multiplyScalar(tgt ? 0.25 : 0.34),
+      side = new V(Math.cos(this.yaw), 0, -Math.sin(this.yaw)).multiplyScalar(mix(tgt ? 0.25 : 0.34, AIM.side, this.aiming)),
       o = this.focus.clone().add(side.clone().multiplyScalar(0.5));
     let d = goal;
     const p = new V();
@@ -119,7 +126,8 @@ export class CameraRig {
       .addScaledVector(dir, this.cur)
       .addScaledVector(side, (this.cur / goal) * 0.5);
     c.lookAt(this.focus.clone().add(side).addScaledVector(dir, -2));
-    this.setFov(52 + Math.min(14, Math.max(0, sp - 4) * (player.riding ? 1.1 : 2.6)), Math.min(1, dt * 4));
+    const usualFov = 52 + Math.min(14, Math.max(0, sp - 4) * (player.riding ? 1.1 : 2.6));
+    this.setFov(mix(usualFov, AIM.fov, this.aiming), Math.min(1, dt * mix(4, 14, this.aiming)));
     if (this.blend < 1) {
       this.blend = Math.min(1, this.blend + dt / this.bt);
       const e = ease(this.blend);

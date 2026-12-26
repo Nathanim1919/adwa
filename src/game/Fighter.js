@@ -109,6 +109,7 @@ export class Body {
     this.game.after(w, () => {
       if (this.state === 'attack' && this.move?.name === name) {
         this.game.audio.whoosh(vol * (m.big ? 1.3 : 1));
+        this.game.fightSounds.effort(this, m.big);
         if (this.trail) this.trail.on = m.big ? 0.3 : 0.2;
       }
     });

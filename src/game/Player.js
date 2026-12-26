@@ -175,6 +175,7 @@ export class Player extends Body {
     if (danger) {
       this.game.slowmo(0.35, 0.5);
       this.gain(12);
+      this.game.unlocked('perfectDodge');
       this.openCounter(this.game.foes.find((f) => f.state === 'attack' && this.distTo(f) < 2.6));
       this.game.ui.flash('PERFECT DODGE');
     }
@@ -246,6 +247,7 @@ export class Player extends Body {
     this.crouch = false;
     const g = this.game;
     g.audio.fury();
+    g.fightSounds.warCry(this);
     g.slowmo(0.45, 0.35);
     g.rig.shake(0.8);
     g.fx.dust(this.pos.x, this.pos.y, this.pos.z, 22, 1.5);

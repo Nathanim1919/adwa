@@ -42,17 +42,41 @@ export class CapturedRifle {
     this.steadyTime = 0;
     this.aimPoint = new THREE.Vector3();
     this.scenePoint = null; // where a cutscene makes Belay aim
+    this.spareGuns = []; // laid out for the player, not dropped by a soldier
   }
 
   get status() {
     return this.reloadTime > 0 && this.rounds > 0 ? text.rifle.loading : text.rifle.status(this.rounds);
   }
 
+  /** The player is aiming: not a cutscene, and not the recoil after a shot. */
+  get isAiming() {
+    return this.raised && !this.scenePoint && this.recoilTime <= 0;
+  }
+
+  /** From 0, just raised, to 1, when the shot will be true. */
+  get steadiness() {
+    return Math.min(1, this.steadyTime / STEADY_SECONDS);
+  }
+
   /* ---------------------------------------------------------------- taking it */
 
   /** Rifles lying on the ground that nobody has emptied yet. */
   fallenGuns() {
-    return this.game.npcs.filter((npc) => npc.isEnemy && !npc.hidden && npc.rifle?.dropped && !npc.rifle.gone).map((npc) => npc.rifle);
+    const dropped = this.game.npcs.filter((npc) => npc.isEnemy && !npc.hidden && npc.rifle?.dropped).map((npc) => npc.rifle);
+    return [...dropped, ...this.spareGuns].filter((gun) => !gun.gone);
+  }
+
+  /** Lays a rifle on the ground, to be taken like one that a soldier dropped. */
+  layOut(x, z) {
+    const { scene, terrain } = this.game;
+    const mesh = musket(true);
+    mesh.position.set(x, terrain.height(x, z) + 0.05, z);
+    mesh.rotation.z = Math.PI / 2;
+    scene.add(mesh);
+    const gun = { gun: mesh, p: mesh.position, gone: false };
+    this.spareGuns.push(gun);
+    return gun;
   }
 
   gunInReach() {
@@ -233,11 +257,10 @@ export class CapturedRifle {
   }
 
   drawLine() {
-    const isAiming = !this.scenePoint && this.recoilTime <= 0;
-    this.line.visible = isAiming;
-    if (!isAiming) return;
+    this.line.visible = this.isAiming;
+    if (!this.isAiming) return;
     const muzzle = this.hold.muzzle();
-    const steady = this.steadyTime >= STEADY_SECONDS;
+    const steady = this.steadiness === 1;
     stretchAimLine(this.line, muzzle, this.aimPoint, { bold: steady, opacity: steady ? 0.8 : 0.2 });
   }
 

@@ -9,6 +9,8 @@ import { text } from '../text/index.js';
 import { Audience } from './Audience.js';
 import { LevelFour } from './LevelFour.js';
 import { LevelSky } from './LevelSky.js';
+import { Training } from './Training.js';
+import { TRAINING } from '../data/levels.js';
 
 const ADWA_CHAPTER = 7;
 
@@ -281,6 +283,10 @@ export class Mission {
       return new LevelThree(this.g, this).run();
     }
     if (from === 6) return new LevelSky(this.g, this).run();
+    if (from === TRAINING.chapter) {
+      this.arm();
+      return new Training(this.g, this).run();
+    }
     if (from === ADWA_CHAPTER) {
       this.arm();
       return new LevelFour(this.g, this).run();

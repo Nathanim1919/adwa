@@ -1,9 +1,10 @@
 import { Song } from './Song.js';
 
-const UNDER_DIALOGUE = 0.35; // the march steps back while people speak
+const UNDER_DIALOGUE = 0.35; // a song steps back while people speak
+const VICTORY_STARTS_AT = 7 * 60 + 35; // seconds into “Tikur Sew”
 
 /**
- * Chooses the recorded song for the moment: one for the menus, one for the march toward the Italian army.
+ * Chooses the recorded song for the moment: one for the menus, one for the march toward the Italian army, one for the victory at Adwa.
  * The recordings are copyrighted and not in git (see CREDITS.md). Without them the game has no music, only the sounds of the world.
  */
 export class Soundtrack {
@@ -11,19 +12,23 @@ export class Soundtrack {
     this.menuSong = new Song('./assets/music/gigi-adwa.m4a', { startAt: 10, gain: 0.75 }); // skips a long, quiet fade-in
     this.marchSong = new Song('./assets/music/fano-fano.m4a', { gain: 0.5 });
     this.menuOpen = true; // try at once, while the game is still loading
+    this.victorySong = null; // only Level Four needs it, so only Level Four loads it
     this.marching = false;
+    this.celebrating = false;
     this.dialogue = false;
     this.setVolume(volume);
     this.choose();
   }
 
   get playing() {
-    return this.menuSong.playing || this.marchSong.playing;
+    return this.menuSong.playing || this.marchSong.playing || Boolean(this.victorySong?.playing);
   }
 
   setVolume(volume) {
+    this.volume = volume;
     this.menuSong.setVolume(volume);
     this.marchSong.setVolume(volume);
+    this.victorySong?.setVolume(volume);
   }
 
   setMenuOpen(open) {
@@ -37,6 +42,17 @@ export class Soundtrack {
     this.choose();
   }
 
+  /** Called well before the victory, so that the song is ready when it comes. */
+  prepareVictory() {
+    this.victorySong = new Song('./assets/music/tikur-sew.m4a', { startAt: VICTORY_STARTS_AT, gain: 0.6, repeats: false });
+    this.victorySong.setVolume(this.volume);
+  }
+
+  setCelebrating(celebrating) {
+    this.celebrating = celebrating;
+    this.choose();
+  }
+
   setDialogue(dialogue) {
     if (dialogue === this.dialogue) return;
     this.dialogue = dialogue;
@@ -44,8 +60,9 @@ export class Soundtrack {
   }
 
   choose() {
-    const marchLevel = this.dialogue ? UNDER_DIALOGUE : 1;
+    const songLevel = this.dialogue ? UNDER_DIALOGUE : 1;
     this.menuSong.fadeTo(this.menuOpen ? 1 : 0);
-    this.marchSong.fadeTo(this.marching && !this.menuOpen ? marchLevel : 0);
+    this.marchSong.fadeTo(this.marching && !this.menuOpen ? songLevel : 0);
+    this.victorySong?.fadeTo(this.celebrating && !this.menuOpen ? songLevel : 0);
   }
 }
