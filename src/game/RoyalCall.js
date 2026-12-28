@@ -9,7 +9,7 @@ const DRUM_PITCH = 52;
 const SECONDS_BETWEEN_BEATS = 0.95;
 const CARD_SECONDS = 5;
 
-/** The opening of the game: Emperor Menelik II, with Empress Taytu beside him, calls his people. */
+/** What ends the peace of the village: Emperor Menelik II, with Empress Taytu beside him, calls his people. */
 export class RoyalCall {
   constructor(game) {
     this.g = game;
@@ -71,6 +71,7 @@ export class RoyalCall {
   }
 
   leaveHall() {
+    this.g.ui.hideCard();
     this.set.close();
     this.court = null;
   }

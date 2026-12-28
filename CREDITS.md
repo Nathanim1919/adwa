@@ -5,6 +5,7 @@
 - **“Adwa”** by Ejigayehu “Gigi” Shibabaw, played on the title, pause, controls and settings screens. © Ejigayehu Shibabaw and the respective rights holders. All rights reserved.
 - **“Fanno” (ፋኖ ፋኖ)** by Kassa Tessema, played on the march in Levels Two, Three and Four. © Kassa Tessema and the respective rights holders. All rights reserved.
 - **“Tikur Sew” (ጥቁር ሰው)** by Teddy Afro (Tewodros Kassahun), played from 7:35 at the victory in Level Four. © Teddy Afro and the respective rights holders. All rights reserved. **The recording is not in this repository, because permission is not confirmed yet.** Until then the victory has no song. Once it is confirmed, add `public/assets/music/tikur-sew.m4a`, take it out of `.gitignore`, and name the song in `songCredit` in `src/text/en.js`.
+- **“Yaku Banizaw” (Hagere Nafekegn)** by Mekuanent Melese, played from 0:20 at the New Year's dance in Level One. © Mekuanent Melese and the respective rights holders. All rights reserved. **The recording is not in this repository, because permission is not confirmed yet.** Without it the dance is silent. Once it is confirmed, add `public/assets/music/yaku-banizaw.m4a`, take it out of `.gitignore`, and name the song in `songCredit` in `src/text/en.js`.
 - “Adwa” and “Fanno” are used in this game with permission, as confirmed by the game's author in December 2026.
 - That permission is for this game only. The songs are **not** free to use: anyone who copies this project must ask the rights holders themselves, or remove `public/assets/music/`. The game also runs without them.
 

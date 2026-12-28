@@ -4,7 +4,10 @@ import { hold, shotel } from '../characters/gear.js';
 import { LevelTwo } from './LevelTwo.js';
 import { LevelThree } from './LevelThree.js';
 import { FiresideTale } from './FiresideTale.js';
+import { FeastDance } from './FeastDance.js';
 import { RoyalCall } from './RoyalCall.js';
+import { VillageMorning } from './VillageMorning.js';
+import { Festival } from '../world/Festival.js';
 import { text } from '../text/index.js';
 import { Audience } from './Audience.js';
 import { LevelFour } from './LevelFour.js';
@@ -259,7 +262,7 @@ export class Mission {
     });
   }
 
-  /** Called while the game loads: Level One opens with the Emperor's call, and in Level Four Belay stands before him. */
+  /** Called while the game loads: Level One has a feast, a story and the Emperor's call, and in Level Four Belay stands before him. */
   async prepare() {
     if (this.g.level === ADWA_CHAPTER) {
       this.audience = new Audience(this.g);
@@ -270,9 +273,23 @@ export class Mission {
     this.tale = new FiresideTale(this.g, this);
     await this.royalCall.prepare();
     await this.tale.prepare();
+    this.g.soundtrack.prepareFeast();
+    this.festival = await Festival.create(this.g, this.g.quality !== 'low');
+    this.mare = await this.g.bringMare();
+    this.dance = new FeastDance(this.g, this, this.festival, this.mare);
+  }
+
+  /** The feast, the mare and the peace belong to the first morning only. */
+  endNewYear() {
+    if (!this.festival) return;
+    this.dance.end();
+    this.festival.close();
+    this.g.sendMareHome(this.mare);
+    this.festival = this.mare = null;
   }
 
   async run(from = 0) {
+    if (from > 0) this.endNewYear();
     if (from > 0) this.g.rig.end(0.1); // chapter links skip the opening shot, so release the title camera here
     if (from === 4) {
       this.arm();
@@ -308,41 +325,30 @@ export class Mission {
     }
     if (from < 1) {
       p.control = false;
-      await this.royalCall.play();
-      /* 1. Morning on the meadow */
-      ui.cine(true);
-      p.control = false;
-      p.ch.setMood({ smile: 0.5 });
-      g.rig.play({
-        from: y(M.x + 9, M.z + 9, 6.5),
-        to: y(M.x + 3.6, M.z + 2.6, 1.5),
-        lookFrom: y(0, 0, 4),
-        lookTo: y(M.x, M.z, 1.1),
-        time: 7.5,
-        fov: 40,
-      });
-      ui.card('መስከረም ፲፰፻፹፰', 'The Ethiopian highlands', 'September 1895. The rains have ended and the hills are gold with adey abeba.');
-      await g.wait(5.6);
-      ui.hideCard();
-      await g.wait(0.6);
+      /* 1. New Year's morning: how the village lives */
+      await new VillageMorning(g, this.festival).play();
       await this.prologue();
       ui.cine(false);
       g.rig.yaw = p.yaw + Math.PI;
       g.rig.end(1.4);
       p.control = true;
       g.talking = false;
-      ui.hint('[move] Walk &nbsp; [run] Run &nbsp; Follow the gold marker', 9);
       g.marks = {};
-      /* 2. A village at peace: conversations begin by themselves when Belay walks up */
+      /* 2. Down to the feast on horseback, and into the circle */
+      await this.dance.ride();
+      await this.dance.contest();
+      /* 3. The old man's story. Conversations begin by themselves when Belay walks up. */
       this.practice();
-      await this.meet(elder, 'Greet your grandfather', 'Follow the gold marker down the path to Ababa Tessema, by the fire.');
+      await this.meet(elder, 'Greet your grandfather', 'Ababa Tessema sits by the fire, beside the dance.');
+      this.tale.onVillageHidden = () => this.endNewYear();
       await this.tale.tell(elder);
+      this.endNewYear();
     } else if (from === 1) {
       p.pos.set(-26, g.terrain.height(-26, 14), 14);
       p.control = true;
     }
     if (from < 2) {
-      /* 3. The veteran's lesson */
+      /* 4. The veteran's lesson */
       await this.meet(gebre, 'The training yard', 'Balambaras Gebre teaches the village youths west of the fire.');
       await this.talk(gebre, [
         [gebre, 'So the goat-herd wants to be a lion.', { mood: { browDown: 0.4 } }],
@@ -383,11 +389,12 @@ export class Mission {
         { stay: true },
       );
       p.tail.mesh.visible = true;
-      /* 4. The news */
+      /* 5. The Emperor's call ends the peace, and the news reaches the village */
+      await this.royalCall?.play();
       await this.news(kebede, elder, gebre, mother);
     }
     if (from < 3) {
-      /* 5. The trial */
+      /* 6. The trial */
       await this.meet(gebre, 'Prove yourself', 'Gebre is choosing who will march. Ask to go with him.');
       await this.talk(gebre, [
         ['me', 'Take me with you, Balambaras. I can carry water, messages, anything.', { mood: { browUp: 0.7 } }],
@@ -408,7 +415,7 @@ export class Mission {
       gebre.pos.set(13, g.terrain.height(13, -74), -74);
       p.control = true;
     }
-    /* 6. The ridge: Gebre leads the way */
+    /* 7. The ridge: Gebre leads the way */
     const R = PLACES.ridge;
     g.host.start();
     g.audio.mode = 'war';
@@ -591,6 +598,7 @@ export class Mission {
   }
 
   /** Opening story: who Belay is, what is coming, and his mother's errand. */
+  /** Belay, his mother and the old mare on the hill above the village. */
   async prologue() {
     const g = this.g,
       p = g.player,
@@ -598,28 +606,6 @@ export class Mission {
       ui = g.ui,
       y = (x, z, h) => V(x, g.terrain.height(x, z) + h, z);
     g.talking = true;
-    const tell = (text) => ui.say('The story', '', text);
-    g.rig.play({ from: y(34, 38, 7), to: y(22, 26, 4.5), lookFrom: y(-6, -10, 3), lookTo: y(0, 0, 1.5), time: 14, fov: 46 });
-    await tell('In a village of stone and thatch, the days are counted in harvests and feast days. No stranger has ever ruled here.');
-    g.rig.play({ from: y(-13, 11.5, 1.5), to: y(-11.5, 8.5, 1.25), lookFrom: y(-5, 6, 0.9), lookTo: y(-3, 2, 0.9), time: 12, fov: 46 });
-    await tell('The children run where they please, and nobody tells them to stop. This is what freedom feels like.');
-    g.rig.play({ from: y(4.6, 17.5, 1.6), to: y(3.6, 15.6, 3.2), lookFrom: y(0.2, 8.2, 5.8), lookTo: y(0.6, 8.0, 6.9), time: 14, fov: 44 });
-    await tell('Above them flies the flag of green, yellow and red, and on it walks the Lion of Judah.');
-    {
-      const e = g.cast.elder,
-        s = Math.sin(e.yaw + 0.25),
-        c = Math.cos(e.yaw + 0.25);
-      g.rig.play({
-        from: y(e.pos.x + s * 4, e.pos.z + c * 4, 1.5),
-        to: y(e.pos.x + s * 3.1, e.pos.z + c * 3.1, 1.25),
-        lookFrom: y(e.pos.x, e.pos.z, 0.85),
-        time: 12,
-        fov: 42,
-      });
-    }
-    await tell('And every day the old man tells them how their ancestors kept this land free.');
-    g.rig.play({ from: y(20, -96, 5), to: y(26, -108, 6), lookFrom: V(0, 20, -260), lookTo: V(10, 45, -300), time: 14, fov: 48 });
-    await tell('But beyond the northern mountains, the army of Italy is marching inland from the Red Sea.');
     p.yaw = Math.PI + 0.2;
     g.rig.play({
       from: y(p.pos.x + 1.4, p.pos.z - 2.5, 1.2),
@@ -628,23 +614,16 @@ export class Mission {
       time: 9,
       fov: 40,
     });
-    await tell("This is Belay. He herds goats, and he dreams of the warriors in his grandfather's stories.");
+    await ui.say('The story', '', "This is Belay. He herds goats, and he dreams of the warriors in his grandfather's stories.");
     mother.pos.set(p.pos.x - 1.7, g.terrain.height(p.pos.x - 1.7, p.pos.z + 0.9), p.pos.z + 0.9);
     await this.talk(
       mother,
-      [
-        [mother, 'Belay! The goats came home an hour before you did. They have better manners.', { mood: { smile: 0.8 } }],
-        ['me', 'I was training, Emama. One day I will carry a spear like Balambaras Gebre.', { mood: { smile: 0.6, browUp: 0.4 } }],
-        [
-          mother,
-          'One day. Today you carry good wishes to your grandfather. He is by the fire. Go and greet him properly.',
-          { mood: { smile: 0.6 } },
-        ],
-        ['me', 'Yes, Emama. I am going!', { mood: { smile: 0.9 } }],
-      ],
+      text.newYear.meadow.map(({ who, say, mood }) => [who === 'mother' ? mother : 'me', say, { mood }]),
       { stay: true },
     );
+    ui.endSay();
     p.tail.mesh.visible = p.weapon.visible = true;
+    p.face(this.mare.pos);
     mother
       .follow([
         [60, 66],
@@ -724,7 +703,7 @@ export class Mission {
       { run: true },
     );
     kebede.ch.setMood({ browUp: 1, mouthOpen: 0.4, wide: 0.6 });
-    g.rig.play({ from: y(8.5, -12, 1.2), to: y(6.2, -5, 1.5), lookFrom: y(8.5, -24, 1.4), lookTo: y(3.2, -7, 1.4), time: 3.4, fov: 40 });
+    g.rig.play({ from: y(3.4, -13, 1.2), to: y(4.4, -5, 1.5), lookFrom: y(8.5, -24, 1.4), lookTo: y(3.2, -7, 1.4), time: 3.4, fov: 40 });
     await g.wait(3.3);
     p.weapon.visible = true;
     g.setMood(1);

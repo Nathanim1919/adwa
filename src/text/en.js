@@ -24,7 +24,7 @@ export default {
       number: 'One',
       name: 'The village',
       date: 'September 1895',
-      summary: 'A herder’s staff, a village at peace, and a drum about to sound.',
+      summary: 'A new year, a dance, a village at peace, and a drum about to sound.',
     },
     road: { number: 'Two', name: 'The road north', date: 'Late 1895', summary: 'Belay meets the horse Koster and rides under the flag.' },
     alagi: {
@@ -42,12 +42,59 @@ export default {
     sky: { number: 'Five', name: 'The sky', date: 'Spring 1936', summary: 'Forty years later, a new sound comes over the hills.' },
   },
 
+  /** The first morning. Each line of the film names its scene in src/game/VillageMorning.js. */
+  newYear: {
+    card: {
+      native: 'እንቁጣጣሽ ፲፰፻፹፰',
+      title: 'New Year’s morning',
+      body: 'The Ethiopian highlands, September 1895. The rains have ended and the hills are gold with adey abeba.',
+    },
+    lines: [
+      { scene: 'hills', say: 'In these hills the year begins when the rain ends. This is the first morning of the year.' },
+      { scene: 'church', say: 'Some go up to the church, dressed in white, and thank God for the rain.' },
+      { scene: 'mosque', say: 'Some go up to the mosque on the other hill, and thank God for the same rain.' },
+      {
+        scene: 'table',
+        say: 'Then they sit down to one bread. In this village a wedding can join a church and a mosque, and a child can have uncles in both.',
+      },
+      { scene: 'fire', say: 'And by the fire the old people tell the children who they are, so that nobody forgets.' },
+    ],
+    meadow: [
+      {
+        who: 'mother',
+        say: 'Belay! It is the new year, the whole village is dancing, and you are up here with the goats!',
+        mood: { smile: 0.8 },
+      },
+      { who: 'me', say: 'I was training, Emama. Dalcha does not laugh at me.', mood: { smile: 0.6, browUp: 0.4 } },
+      { who: 'mother', say: 'Dalcha is a wise old mare. Get on her back, and ride! I am coming with the bread.', mood: { smile: 0.9 } },
+      { who: 'me', say: 'Come, Dalcha! Can you hear the drum?', mood: { smile: 1 } },
+    ],
+    goals: {
+      mount: { title: 'Dalcha', body: 'Climb onto the old mare beside you.' },
+      ride: {
+        title: 'Ride to the feast',
+        body: 'Follow the music down to the village.',
+        hint: '[move] to ride. Hold [run] to gallop, [jump] to leap',
+      },
+    },
+    circle: [
+      { who: 'alemu', say: 'Look who has come down from the hill! Can a goat-herd dance?', mood: { smile: 1 } },
+      { who: 'me', say: 'Ask my goats. They have never complained.', mood: { smile: 0.8 } },
+      { who: 'alemu', say: 'Then come into the circle, and let your shoulders speak!', mood: { smile: 1 } },
+    ],
+    hint: { watch: 'Watch Alemu, and listen to the beat', dance: 'Your turn! Press [jump] when the ring closes' },
+    farewell: [
+      { who: 'alemu', say: 'Your shoulders are braver than your staff! Go now. Your grandfather has a story for you.', mood: { smile: 1 } },
+      { who: 'me', say: 'Next year I will dance you into the ground, Alemu.', mood: { smile: 1 } },
+    ],
+  },
+
   /** The original words are in src/data/call.js; keep the lines in the same order. */
   call: {
     opening: {
       native: 'መስከረም ፲፰፻፹፰',
       title: 'The call',
-      body: 'September 1895. The army of Italy has marched into the north of Ethiopia. The Emperor has the great drum beaten.',
+      body: 'The new year is only days old. The army of Italy has marched into the north of Ethiopia. The Emperor has the great drum beaten.',
     },
     menelik: { name: 'Emperor Menelik II', title: 'ዳግማዊ ምኒልክ' },
     lines: [
@@ -252,7 +299,11 @@ export default {
       striking: {
         name: 'Striking',
         steps: {
-          finisher: ['Three strikes', 'Hit the straw man three times in a row.', '[attack] [attack] [attack]: the third blow is a finisher'],
+          finisher: [
+            'Three strikes',
+            'Hit the straw man three times in a row.',
+            '[attack] [attack] [attack]: the third blow is a finisher',
+          ],
           heavy: ['Heavy blow', 'Slower, but it breaks a guard.', '[heavy] beside the straw man'],
           kick: ['Kick', 'A kick opens a guard.', '[kick]'],
           whirl: ['Whirl', 'A full circle, for when they surround you.', '[attack] then [heavy]'],
@@ -265,10 +316,18 @@ export default {
         name: 'Defending',
         steps: {
           guard: ['Guard', 'Alemu will attack. Stop his blow with your weapon.', 'Hold [block] and face him'],
-          parry: ['Parry', 'Guard at the last moment, and he loses his balance.', 'His health bar flashes before he strikes. Press [block] just as the blow lands'],
+          parry: [
+            'Parry',
+            'Guard at the last moment, and he loses his balance.',
+            'His health bar flashes before he strikes. Press [block] just as the blow lands',
+          ],
           counter: ['Counter', 'After a parry he is open for a moment.', 'Parry with [block], then [attack] at once'],
           evade: ['Roll clear', 'Roll while he is striking. Time slows down when you do it well.', '[dodge] during his blow'],
-          openGuard: ['Open his guard', 'A fighter who has been hit a few times starts to guard. Kick him.', '[attack] [attack] then [kick]'],
+          openGuard: [
+            'Open his guard',
+            'A fighter who has been hit a few times starts to guard. Kick him.',
+            '[attack] [attack] then [kick]',
+          ],
           disarm: ['Disarm', 'Kick right after a parry, and his weapon flies away.', 'Parry with [block], then [kick] at once'],
           fury: ['Lion’s Fury', 'Fighting well fills the gold bar. It is full now.', '[fury] to let it out'],
         },
@@ -278,11 +337,27 @@ export default {
         steps: {
           throwSpear: ['Throw a spear', 'Spears reach people your sword cannot.', 'Look at the straw man, then [throw]'],
           spearBack: ['Take it back', 'A thrown spear is not lost.', 'Walk over the spear'],
-          takeRifle: ['Take a rifle', 'In battle, soldiers drop their rifles when they fall.', 'Walk to the rifle on the ground, then [interact]'],
-          focus: ['Aim and focus', 'Turn toward the straw man. The ring closes as your hands grow steady.', 'Hold [aim] until the ring turns gold'],
-          fire: ['Fire', 'The rifle is strong, but every shot is followed by a slow reload.', 'Hold [aim], wait for gold, then let go. [dodge] cancels'],
+          takeRifle: [
+            'Take a rifle',
+            'In battle, soldiers drop their rifles when they fall.',
+            'Walk to the rifle on the ground, then [interact]',
+          ],
+          focus: [
+            'Aim and focus',
+            'Turn toward the straw man. The ring closes as your hands grow steady.',
+            'Hold [aim] until the ring turns gold',
+          ],
+          fire: [
+            'Fire',
+            'The rifle is strong, but every shot is followed by a slow reload.',
+            'Hold [aim], wait for gold, then let go. [dodge] cancels',
+          ],
           moreRounds: ['Find more bullets', 'Other fallen rifles still have bullets in them.', 'Walk over the second rifle'],
-          dodgeShot: ['Dodge a bullet', 'Zewde will shoot at you. Watch the red line.', 'When the line turns bright, move aside or [dodge]'],
+          dodgeShot: [
+            'Dodge a bullet',
+            'Zewde will shoot at you. Watch the red line.',
+            'When the line turns bright, move aside or [dodge]',
+          ],
         },
       },
       riding: {

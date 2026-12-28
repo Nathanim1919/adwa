@@ -505,6 +505,30 @@ function leafMaterial(tex, color, amp) {
 }
 const depth = (tex) => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.42 });
 
+/** Plants highland trees outside the map. Each place is { kind: 'olive' | 'juniper', x, y, z, size }. */
+export function plantGrove(parent, places, detail = 0.6) {
+  const bark = new THREE.MeshStandardMaterial({ ...Assets.pair('bark'), color: 0xc9a98a, roughness: 0.95 });
+  const leaves = leafTexture('broad');
+  const kinds = {
+    olive: { tree: makeTree('olive', 13, detail), leaf: leafMaterial(leaves, 0xb9c28e, 0.4) },
+    juniper: { tree: juniper(8), leaf: leafMaterial(leaves, 0x7f9560, 0.3) },
+  };
+  for (const [name, { tree, leaf }] of Object.entries(kinds)) {
+    const list = places
+      .filter(({ kind }) => kind === name)
+      .map(({ x, y, z, size }) =>
+        new THREE.Matrix4().compose(
+          new THREE.Vector3(x, y, z),
+          new THREE.Quaternion().setFromAxisAngle(UP, x * 7 + z),
+          new THREE.Vector3(size, size * (0.9 + ((x * x) % 0.25)), size),
+        ),
+      );
+    if (!list.length) continue;
+    scatterMesh(parent, tree.wood, bark, list, { cell: 40 });
+    scatterMesh(parent, tree.leaf, leaf, list, { cell: 40, depth: depth(leaves) });
+  }
+}
+
 export async function plantWorld(scene, terrain, col, q) {
   const bark = new THREE.MeshStandardMaterial({ ...Assets.pair('bark'), color: 0xc9a98a, roughness: 0.95 }),
     aT = leafTexture('acacia'),

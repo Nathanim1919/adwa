@@ -45,6 +45,7 @@ export class ClosedSet {
 
   /** Gives back the graphics memory of everything made for this set alone. Bodies are shared with the village, so they stay. */
   free() {
+    this.set.dispose?.();
     this.set.group.traverse((node) => {
       if (!node.isMesh || node.isSkinnedMesh) return;
       node.geometry.dispose();

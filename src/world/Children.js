@@ -128,6 +128,14 @@ export class Children {
     r.weapon = hold(r.ch, dula(0.4));
     r.weapon.userData.staff = null;
   }
+  /** The children who play tag leave the square while the grown-ups dance there. */
+  restTag(isResting) {
+    this.tagRests = isResting;
+    for (const child of this.tag) {
+      child.hidden = isResting;
+      child.dest = null;
+    }
+  }
   update(dt) {
     const g = this.g,
       cam = g.camera.position;
@@ -136,7 +144,7 @@ export class Children {
       return;
     }
     if (this.playing) {
-      this.runTag(dt);
+      if (!this.tagRests) this.runTag(dt);
       this.runGanna(dt);
       this.runHoop(dt);
       if ((this.laughT -= dt) < 0) {

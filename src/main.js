@@ -359,6 +359,31 @@ class Game {
     document.body.classList.add('hashorse');
     return this.horses;
   }
+  /** Level One's mount: the old grey mare of Belay's family. */
+  async bringMare() {
+    const { x, z } = PLACES.meadow;
+    const mare = await Horse.create(this, {
+      name: 'Dalcha',
+      x: x + 3.5,
+      z: z + 0.5,
+      yaw: 0.5,
+      scale: 0.94,
+      coat: COATS.grey,
+      master: this.player,
+    });
+    this.horses = [mare];
+    this.npcColliders.push(mare.collider);
+    document.body.classList.add('hashorse');
+    return mare;
+  }
+  /** She goes home before the war; Koster comes later. */
+  sendMareHome(mare) {
+    mare.dismount(true);
+    this.scene.remove(mare.root);
+    this.horses = this.horses.filter((horse) => horse !== mare);
+    this.npcColliders = this.npcColliders.filter((collider) => collider !== mare.collider);
+    document.body.classList.remove('hashorse');
+  }
   horseNear(taken) {
     const p = this.player,
       h = this.horses[0];
@@ -474,8 +499,7 @@ class Game {
   /** From the menus. Levels One, Two and the training share a landscape, so from the title they start without a reload. */
   playLevel(level) {
     const loaded = levelOfChapter(this.level);
-    const needsNoReload =
-      level === loaded || (level.id === 'road' && loaded.id === 'village') || (level === TRAINING && WORLD === 'home');
+    const needsNoReload = level === loaded || (level.id === 'road' && loaded.id === 'village') || (level === TRAINING && WORLD === 'home');
     if (!this.started && needsNoReload) this.begin(level.chapter);
     else this.goLevel(level.chapter);
   }

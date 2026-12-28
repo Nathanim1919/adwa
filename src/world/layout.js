@@ -11,6 +11,8 @@ const HOME = {
   home: { x: 22.5, z: 12.5 },
   training: { x: -38, z: 20 },
   church: { x: -78, z: -52 },
+  mosque: { x: 54, z: -17 },
+  feast: { x: 0, z: -8 }, // the dance on New Year's morning
   ridge: { x: 26, z: -112 },
   northGate: { x: 14, z: -46 },
   flag: { x: -1.2, z: 8.4 },

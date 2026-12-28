@@ -16,11 +16,11 @@ export function aimBone(ch, bone, child, d, m = 1) {
   B.quaternion.copy(parent.invert().multiply(turn).multiply(own));
   B.updateMatrixWorld(true);
 }
-/** Two-bone arm: puts the hand on `goal`, bending the elbow toward `pole`. */
-export function reach(ch, s, goal, pole) {
-  const u = ch.bones['upperarm_' + s].getWorldPosition(V()),
-    e = ch.bones['lowerarm_' + s].getWorldPosition(V()),
-    h = ch.bones['hand_' + s].getWorldPosition(V());
+/** Bends a limb of two bones so that its end lies on `goal`; the joint between them points toward `pole`. */
+export function bendLimb(ch, [upper, lower, end], goal, pole) {
+  const u = ch.bones[upper].getWorldPosition(V()),
+    e = ch.bones[lower].getWorldPosition(V()),
+    h = ch.bones[end].getWorldPosition(V());
   const a = u.distanceTo(e),
     b = e.distanceTo(h),
     to = goal.clone().sub(u),
@@ -28,14 +28,18 @@ export function reach(ch, s, goal, pole) {
   to.normalize();
   const c = Math.max(-1, Math.min(1, (a * a + l * l - b * b) / (2 * a * l))),
     side = pole.clone().addScaledVector(to, -pole.dot(to)).normalize();
-  const elbow = u
+  const joint = u
       .clone()
       .addScaledVector(to, a * c)
       .addScaledVector(side, a * Math.sqrt(1 - c * c)),
-    end = u.clone().addScaledVector(to, l);
-  aimBone(ch, 'upperarm_' + s, 'lowerarm_' + s, elbow.clone().sub(u));
-  aimBone(ch, 'lowerarm_' + s, 'hand_' + s, end.sub(ch.bones['lowerarm_' + s].getWorldPosition(V())));
+    tip = u.clone().addScaledVector(to, l);
+  aimBone(ch, upper, lower, joint.clone().sub(u));
+  aimBone(ch, lower, end, tip.sub(ch.bones[lower].getWorldPosition(V())));
 }
+/** Puts the hand on `goal`, bending the elbow toward `pole`. */
+export const reach = (ch, s, goal, pole) => bendLimb(ch, ['upperarm_' + s, 'lowerarm_' + s, 'hand_' + s], goal, pole);
+/** Puts the ankle on `goal`, bending the knee toward `pole`. */
+export const stepTo = (ch, s, goal, pole) => bendLimb(ch, ['thigh_' + s, 'calf_' + s, 'foot_' + s], goal, pole);
 
 /** A long rifle held in both hands. The gun is posed first; the arms then follow it. */
 export class RifleHold {

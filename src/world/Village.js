@@ -5,6 +5,8 @@ import { rng, noise } from '../core/noise.js';
 import { TUKULS, HIDMOS, WALLS, PLACES, WORLD } from './layout.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
+/** The direction the mosque's door faces: toward the village. */
+export const MOSQUE_DOOR = -1.0;
 /** Collects static geometry per material so a whole village costs a handful of draw calls. */
 class Batch {
   constructor() {
@@ -198,6 +200,7 @@ export async function buildVillage(scene, terrain, col) {
     leather: std('leather', 1, { color: 0xffffff }),
     white: std('plaster', 0.6, { color: 0xfff4e0 }),
     red: std('plaster', 1, { color: 0xb8432a }),
+    green: std('plaster', 1, { color: 0x2f6b46 }),
     blue: std('plaster', 1, { color: 0x4d6f8a }),
     metal: new THREE.MeshStandardMaterial({ color: 0xb08a3c, metalness: 0.9, roughness: 0.38 }),
   };
@@ -407,6 +410,35 @@ export async function buildVillage(scene, terrain, col) {
     }
     for (const q of cr) B.add(M.metal, q, c.x, cy, c.z, a);
     col.circle(c.x, c.z, R + 0.1);
+  }
+
+  if (WORLD === 'home') buildMosque();
+  /** A round village mosque: the same walls and thatch as its neighbours, a green door frame, and a crescent on the roof. */
+  function buildMosque() {
+    const { x, z } = PLACES.mosque;
+    const y = terrain.height(x, z);
+    const [WALL, YARD, POSTS] = [3.9, 7.2, 16];
+    const floor = y + 0.36;
+    B.add(M.stone, ring(YARD, 0.35, 0, 0.3), x, y, z);
+    B.add(M.stone, new THREE.CylinderGeometry(YARD - 0.05, YARD + 0.5, 2.4, 48), x, y - 1.22, z); // the hillside falls away here
+    B.add(M.plaster, new THREE.CircleGeometry(YARD - 0.05, 48).rotateX(-Math.PI / 2), x, y + 0.35, z);
+    B.add(M.white, ring(WALL, 3.1, 1.3), x, floor, z, MOSQUE_DOOR);
+    doorway(M, x, floor, z, MOSQUE_DOOR, WALL, 1.3, 2.2);
+    for (const height of [0.55, 2.5]) B.add(M.green, ring(WALL + 0.012, 0.71, 1.42, 0.3, 1, 0.05), x, floor + height, z, MOSQUE_DOOR);
+    for (let i = 0; i < POSTS; i++) {
+      const angle = ((i + 0.5) / POSTS) * Math.PI * 2 + MOSQUE_DOOR;
+      const [postX, postZ] = [Math.sin(angle) * 5.9, Math.cos(angle) * 5.9];
+      B.add(M.wood, pole(postX, 0, postZ, postX, 2.3, postZ, 0.1, 8), x, floor, z);
+      col.circle(x + postX, z + postZ, 0.14);
+    }
+    B.add(M.thatch, thatch(6.9, 5.4, 6, 37), x, floor + 2.2, z);
+    const crescent = new THREE.Shape();
+    crescent.absarc(0, 0, 0.42, 0.75, Math.PI * 2 - 0.75, false);
+    crescent.absarc(0.16, 0, 0.33, Math.PI * 2 - 1.05, 1.05, true);
+    const moon = new THREE.ExtrudeGeometry(crescent, { depth: 0.05, bevelEnabled: false }).rotateZ(Math.PI / 2).translate(0, 1.25, -0.025);
+    B.add(M.metal, pole(0, -0.2, 0, 0, 0.86, 0, 0.035), x, floor + 7.5, z);
+    B.add(M.metal, moon, x, floor + 7.5, z, MOSQUE_DOOR);
+    col.circle(x, z, WALL + 0.1);
   }
 
   /* daily life: granaries, wood stacks, hitching rails, drying frames, plough */

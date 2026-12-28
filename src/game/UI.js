@@ -156,6 +156,21 @@ export class UI {
     void f.offsetWidth;
     f.classList.add('on');
   }
+  /** A ring that closes on every beat of the dance, or nothing (`null`). */
+  showBeat(beat) {
+    const ring = $('#beat');
+    ring.classList.toggle('on', beat !== null);
+    if (beat === null) return;
+    const left = Math.ceil(beat) - beat; // 1 just after a beat, 0 on the next one
+    ring.firstElementChild.style.transform = `scale(${1 + left * 0.8})`;
+    ring.firstElementChild.style.opacity = 1 - left * 0.75;
+  }
+  beatHit() {
+    const dot = $('#beat').lastElementChild;
+    dot.classList.remove('on');
+    void dot.offsetWidth; // starts the animation again
+    dot.classList.add('on');
+  }
   hurt() {
     this.hurtV = 1;
   }

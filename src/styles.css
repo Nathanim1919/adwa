@@ -252,6 +252,49 @@ kbd {
     opacity: 0;
   }
 }
+#beat {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  width: 52px;
+  height: 52px;
+  margin-left: -26px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+#beat.on {
+  opacity: 1;
+}
+#beat i,
+#beat b {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid var(--gold);
+}
+#beat b {
+  border-color: #fff8;
+}
+#beat b.on {
+  animation: beat-hit 0.4s ease-out;
+}
+@keyframes beat-hit {
+  0% {
+    background: var(--gold);
+    transform: scale(1.35);
+  }
+  100% {
+    background: transparent;
+    transform: scale(1);
+  }
+}
+.dancing #flash {
+  top: 9%;
+}
+.dancing #vitals,
+.dancing #objective {
+  visibility: hidden;
+}
 #hint {
   position: absolute;
   left: 50%;

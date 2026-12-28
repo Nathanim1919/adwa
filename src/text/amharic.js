@@ -44,23 +44,28 @@ export const LINES = {
     'እዚህ ግቢ ውስጥ የሚጎዳህ ነገር የለም። እዚያ እንዳትሳሳት፣ ስህተቱን ሁሉ እዚህ ጨርሰው።',
 
   /* ------------------------------------------------ Level One: the opening */
-  'In a village of stone and thatch, the days are counted in harvests and feast days. No stranger has ever ruled here.':
-    'በድንጋይና በሣር በተሠራች አንዲት መንደር፣ ቀን የሚቆጠረው በመኸርና በበዓላት ነው። እዚህ ባዕድ ገዝቶ አያውቅም።',
-  'The children run where they please, and nobody tells them to stop. This is what freedom feels like.':
-    'ልጆች እንዳሻቸው ይሮጣሉ፤ ቁሙ የሚላቸው የለም። ነፃነት ማለት እንዲህ ነው።',
-  'Above them flies the flag of green, yellow and red, and on it walks the Lion of Judah.':
-    'ከበላያቸው አረንጓዴ፣ ቢጫ፣ ቀይ ሰንደቅ ዓላማ ይውለበለባል፤ በላዩም የይሁዳ አንበሳ ይራመዳል።',
-  'And every day the old man tells them how their ancestors kept this land free.':
-    'ሽማግሌውም በየቀኑ አባቶቻቸው ይህችን ምድር እንዴት በነፃነት እንዳቆዩአት ይነግሯቸዋል።',
-  'But beyond the northern mountains, the army of Italy is marching inland from the Red Sea.':
-    'ነገር ግን ከሰሜን ተራሮች ማዶ፣ የጣሊያን ጦር ከቀይ ባሕር ተነሥቶ ወደ መሐል አገር እየገሰገሰ ነው።',
+  'In these hills the year begins when the rain ends. This is the first morning of the year.':
+    'በእነዚህ ተራሮች ዓመቱ የሚጀምረው ዝናቡ ሲያበቃ ነው። ይህ የአዲስ ዓመት የመጀመሪያው ጧት ነው።',
+  'Some go up to the church, dressed in white, and thank God for the rain.': 'አንዳንዶቹ ነጭ ለብሰው ወደ ቤተ ክርስቲያን ይወጣሉ፤ ስለ ዝናቡም ፈጣሪን ያመሰግናሉ።',
+  'Some go up to the mosque on the other hill, and thank God for the same rain.': 'ሌሎቹ በሌላው ኮረብታ ወዳለው መስጊድ ይወጣሉ፤ ስለዚያው ዝናብ ፈጣሪን ያመሰግናሉ።',
+  'Then they sit down to one bread. In this village a wedding can join a church and a mosque, and a child can have uncles in both.':
+    'ከዚያም ለአንድ እንጀራ አብረው ይቀመጣሉ። በዚህች መንደር ጋብቻ ቤተ ክርስቲያንንና መስጊድን ያገናኛል፤ አንድ ልጅም በሁለቱም ወገን አጎቶች አሉት።',
+  'And by the fire the old people tell the children who they are, so that nobody forgets.':
+    'በእሳቱ ዳር ደግሞ፣ ማንም እንዳይረሳ፣ ሽማግሌዎች ለልጆች ማንነታቸውን ይነግሯቸዋል።',
+  'Belay! It is the new year, the whole village is dancing, and you are up here with the goats!':
+    'በላይ! አዲስ ዓመት ነው፤ መንደሩ ሁሉ እየጨፈረ ነው፤ አንተ እዚህ ከፍየሎቹ ጋር ነህ!',
+  'I was training, Emama. Dalcha does not laugh at me.': 'እየተለማመድኩ ነበር እማማ። ዳልቻ አትስቅብኝም።',
+  'Dalcha is a wise old mare. Get on her back, and ride! I am coming with the bread.':
+    'ዳልቻ ብልህ አሮጊት ፈረስ ናት። ውጣባትና ጋልብ! እኔም እንጀራውን ይዤ እመጣለሁ።',
+  'Come, Dalcha! Can you hear the drum?': 'ነይ ዳልቻ! ከበሮው ይሰማሻል?',
+  'Look who has come down from the hill! Can a goat-herd dance?': 'ከኮረብታው የወረደውን እዩት! ፍየል ጠባቂ መጨፈር ይችላል?',
+  'Ask my goats. They have never complained.': 'ፍየሎቼን ጠይቅ። አንድም ቀን ቅር ብሏቸው አያውቅም።',
+  'Then come into the circle, and let your shoulders speak!': 'እንግዲያው ወደ ክቡ ግባና ትከሻህ ይናገር!',
+  'Your shoulders are braver than your staff! Go now. Your grandfather has a story for you.':
+    'ትከሻህ ከዱላህ ይልቅ ጀግና ነው! በል ሂድ። አያትህ ተረት ይዘውልሃል።',
+  'Next year I will dance you into the ground, Alemu.': 'በሚመጣው ዓመት በጭፈራ እረታሃለሁ፣ ዓለሙ።',
   "This is Belay. He herds goats, and he dreams of the warriors in his grandfather's stories.":
     'ይህ በላይ ነው። ፍየል ይጠብቃል፤ በአያቱ ተረት ውስጥ ያሉትን ጀግኖችም ያልማል።',
-  'Belay! The goats came home an hour before you did. They have better manners.': 'በላይ! ፍየሎቹ ካንተ አንድ ሰዓት ቀድመው ገቡ። ከአንተ ይልቅ እነሱ ጨዋ ናቸው።',
-  'I was training, Emama. One day I will carry a spear like Balambaras Gebre.': 'እየተለማመድኩ ነበር እማማ። አንድ ቀን እንደ ባላምባራስ ገብሬ ጦር እይዛለሁ።',
-  'One day. Today you carry good wishes to your grandfather. He is by the fire. Go and greet him properly.':
-    'አንድ ቀን። ዛሬ ግን ለአያትህ ሰላምታ ይዘህ ሂድ። እሳቱ ዳር ናቸው። ሄደህ በወጉ ሰላም በላቸው።',
-  'Yes, Emama. I am going!': 'እሺ እማማ። ሄድኩ!',
 
   /* ------------------------------------------------ Level One: the fireside story */
   'A story, Ababa! A big one! One with lions in it!': 'ተረት አባባ! ትልቅ ተረት! አንበሳ ያለበት!',
@@ -357,8 +362,7 @@ export const LINES = {
   'Grazie. Grazie...': 'ግራዚዬ። ግራዚዬ...',
   'Did we take the guns? I only closed my eyes for a moment.': 'መድፎቹን ያዝናቸው? ዓይኔን ለአፍታ ብቻ ነው የጨፈንኩት።',
   'We took them. Now drink.': 'ያዝናቸው። አሁን ጠጣ።',
-  'Give it to the others first. I am not thirsty. ...No, that was a lie.':
-    'መጀመሪያ ለሌሎቹ ስጥ። እኔ አልጠማኝም። ...አይ፣ ዋሽቼ ነው።',
+  'Give it to the others first. I am not thirsty. ...No, that was a lie.': 'መጀመሪያ ለሌሎቹ ስጥ። እኔ አልጠማኝም። ...አይ፣ ዋሽቼ ነው።',
   'Belay! There is another brigade in the valley behind the hill. They fight well, and our line is bending!':
     'በላይ! ከኮረብታው ጀርባ ሸለቆው ውስጥ ሌላ ብርጌድ አለ። በርትተው ይዋጋሉ፤ መስመራችን እየተናጋ ነው!',
   'Do not look at me. What do you hear?': 'እኔን አትመልከት። ምን ይሰማሃል?',

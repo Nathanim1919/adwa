@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { rng } from '../core/noise.js';
 import { ON_CAMPAIGN, PLACES } from './layout.js';
 import { Flag } from './Flag.js';
-import { crowdMaterial } from './crowdMesh.js';
+import { createCrowd } from './crowdMesh.js';
 import { MARCHERS } from './marchers.js';
 
 const COTTON_TONES = [0xffffff, 0xf2e2c2, 0xe0c9a0, 0xcbb188, 0xb79a74, 0xd8d2c4, 0xa98d6c]; // undyed, earth-stained and smoke-stained
@@ -67,8 +67,8 @@ export class Host {
       const { stride, build, pose } = await marcher.create(climbing);
       const people = Array.from({ length: count }, (_, i) => createPerson(marcher, i, count, random));
       const nearLimit = marcher.mounted ? NEAR_LIMIT.mounted : NEAR_LIMIT.foot;
-      const near = this.createMesh(build(false), pose, Math.min(count, nearLimit));
-      const far = this.createMesh(build(true), pose, count);
+      const near = createCrowd(this.scene, build(false), pose, Math.min(count, nearLimit));
+      const far = createCrowd(this.scene, build(true), pose, count);
       if (!this.groups.length) this.giveFlags(people);
       this.groups.push({ people, stride, mounted: marcher.mounted, near, far });
       await new Promise((done) => setTimeout(done)); // lets the loading screen move
@@ -80,34 +80,6 @@ export class Host {
     this.flags.forEach(({ userData: { along, across, file, side, pace } }, i) => {
       if (people[i]) Object.assign(people[i], { along: along - 0.28, across, file, side, pace });
     });
-  }
-
-  createMesh(crowd, pose, limit) {
-    const geometry = new THREE.BufferGeometry();
-    const perPoint = (name, values, count) => geometry.setAttribute(name, new THREE.Float32BufferAttribute(values, count));
-    perPoint('position', crowd.position, 3);
-    perPoint('normal', crowd.normal, 3);
-    perPoint('color', crowd.color, 3);
-    perPoint('aTint', crowd.tint, 1);
-    perPoint('aPoint', [...crowd.tint.keys()], 1);
-    geometry.setIndex(crowd.index);
-    const perPerson = (name, count) => {
-      const attribute = new THREE.InstancedBufferAttribute(new Float32Array(limit * count), count);
-      attribute.setUsage(THREE.DynamicDrawUsage);
-      geometry.setAttribute(name, attribute);
-      return attribute;
-    };
-    const stride = perPerson('aStride', 2);
-    const tone = perPerson('aTone', 3);
-    const coat = perPerson('aCoat', 3);
-
-    const mesh = new THREE.InstancedMesh(geometry, crowdMaterial(crowd.bake(pose)), limit);
-    mesh.count = 0;
-    mesh.visible = false;
-    mesh.frustumCulled = false;
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    this.scene.add(mesh);
-    return { mesh, limit, stride, tone, coat };
   }
 
   start() {

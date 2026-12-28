@@ -224,8 +224,38 @@ function coatColors(mesh) {
   };
 }
 
+/** One instanced mesh for up to `limit` people who share a body and a movement. `pose` is described at `bake`. */
+export function createCrowd(parent, crowd, pose, limit) {
+  const geometry = new THREE.BufferGeometry();
+  const perPoint = (name, values, count) => geometry.setAttribute(name, new THREE.Float32BufferAttribute(values, count));
+  perPoint('position', crowd.position, 3);
+  perPoint('normal', crowd.normal, 3);
+  perPoint('color', crowd.color, 3);
+  perPoint('aTint', crowd.tint, 1);
+  perPoint('aPoint', [...crowd.tint.keys()], 1);
+  geometry.setIndex(crowd.index);
+  const perPerson = (name, count) => {
+    const attribute = new THREE.InstancedBufferAttribute(new Float32Array(limit * count), count);
+    attribute.setUsage(THREE.DynamicDrawUsage);
+    geometry.setAttribute(name, attribute);
+    return attribute;
+  };
+  const stride = perPerson('aStride', 2);
+  const tone = perPerson('aTone', 3);
+  const coat = perPerson('aCoat', 3);
+
+  const baked = crowd.bake(pose);
+  const mesh = new THREE.InstancedMesh(geometry, crowdMaterial(baked), limit);
+  mesh.count = 0;
+  mesh.visible = false;
+  mesh.frustumCulled = false;
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  parent.add(mesh);
+  return { mesh, limit, stride, tone, coat, baked };
+}
+
 /** Moves every person by the baked stride, and gives each their own skin, cotton and horse. */
-export function crowdMaterial({ places, directions }) {
+function crowdMaterial({ places, directions }) {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide });
   material.onBeforeCompile = (shader) => {
     shader.uniforms.tPlaces = { value: places };

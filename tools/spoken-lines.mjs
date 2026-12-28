@@ -52,5 +52,8 @@ function visit(node) {
 
 for (const file of fs.readdirSync(GAME)) visit(parseAst(fs.readFileSync(path.join(GAME, file), 'utf8')));
 const tale = [...text.tale.opening, ...text.tale.pictures.flatMap(({ lines }) => lines), ...text.tale.closing];
-for (const { who, say } of [...tale, ...text.adwa.audience.lines]) spoken.set(say, who === 'me' ? 'belay' : who);
+const { lines: film, meadow, circle, farewell } = text.newYear;
+for (const { say } of film) spoken.set(say, 'the story');
+for (const { who, say } of [...meadow, ...circle, ...farewell, ...tale, ...text.adwa.audience.lines])
+  spoken.set(say, who === 'me' ? 'belay' : who);
 for (const line of text.call.lines) spoken.set(line, 'menelik');
