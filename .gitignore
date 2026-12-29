@@ -3,7 +3,3 @@ dist/
 # reference pictures: not used by the game, rights unknown
 adwaImages/
 voice-sheet.csv
-# the song for the victory at Adwa: kept out until permission is confirmed (see CREDITS.md)
-public/assets/music/tikur-sew.m4a
-# the song of the New Year's dance: kept out until permission is confirmed (see CREDITS.md)
-public/assets/music/yaku-banizaw.m4a

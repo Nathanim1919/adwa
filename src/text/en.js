@@ -16,7 +16,7 @@ export default {
     close: 'Close',
     begin: (level) => `Begin Level ${level}`,
     songCredit:
-      'Music: “Adwa” by Ejigayehu “Gigi” Shibabaw. © Ejigayehu Shibabaw and the respective rights holders. “Fanno” (ፋኖ ፋኖ) by Kassa Tessema. © Kassa Tessema and the respective rights holders.',
+      'Music: “Adwa” by Ejigayehu “Gigi” Shibabaw. © Ejigayehu Shibabaw and the respective rights holders. “Fanno” (ፋኖ ፋኖ) by Kassa Tessema. © Kassa Tessema and the respective rights holders. “Yaku Banizaw” by Mekuanent Melese. © Mekuanent Melese and the respective rights holders. “Tikur Sew” (ጥቁር ሰው) by Teddy Afro. © Teddy Afro and the respective rights holders.',
   },
 
   levels: {

@@ -6,7 +6,7 @@ const VICTORY_STARTS_AT = 7 * 60 + 35; // seconds into “Tikur Sew”
 
 /**
  * Chooses the recorded song for the moment: one for the menus, one for the New Year's dance, one for the march toward the Italian army, one for the victory at Adwa.
- * The recordings are copyrighted and not in git (see CREDITS.md). Without them the game has no music, only the sounds of the world.
+ * The recordings are copyrighted and used with permission (see CREDITS.md). Without them the game has no music, only the sounds of the world.
  */
 export class Soundtrack {
   constructor(volume) {
