@@ -226,7 +226,7 @@ export class Horse {
         } else {
           want = Math.atan2(dx, dz);
           const gap = r.leading ? Math.hypot(p.pos.x - this.pos.x, p.pos.z - this.pos.z) : 0;
-          speed = r.leading ? (gap > 11 ? PACE.walk : PACE.trot) : d.run ? PACE.canter : PACE.trot;
+          speed = r.leading ? (gap > 11 ? PACE.walk : r.leadPace || PACE.trot) : d.run ? PACE.canter : PACE.trot;
           if (l < 5) speed = Math.min(speed, 1.2 + l * 0.5);
         }
       }
@@ -275,7 +275,7 @@ export class Horse {
       fz = Math.cos(this.yaw),
       rise = (T.height(p.x + fx * 0.9, p.z + fz * 0.9) - T.height(p.x - fx * 0.9, p.z - fz * 0.9)) / 1.8;
     this.slope += (rise - this.slope) * Math.min(1, dt * 5);
-    speed *= clamp(1 - Math.max(0, this.slope - 0.08) * 1.1, 0.25, 1);
+    speed *= clamp(1 - Math.max(0, this.slope - 0.08) * 1.1, this.eager ? 0.7 : 0.25, 1); // an eager horse hardly slows on a hill
     if (this.onGround) {
       const dv = speed - this.v,
         a = dv > 0 ? 3.4 - this.v * 0.13 : 5.2;

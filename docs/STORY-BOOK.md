@@ -93,6 +93,8 @@ All of this is invented, set inside the real battle.
 
 ## The fireside story: what we have, and how to keep it
 
+**The ride to war (built 2026-12-29).** Level One ends on horseback: after the trial Gebre gives Belay the sword and then Koster, and the two gallop through the village to the ridge, where they see the army from the saddle. Koster used to arrive in Level Two.
+
 **The first morning (built 2026-12-28).** The order of Level One is now: New Year's morning in the village, Belay and his mother, the ride on the mare Dalcha, the dance, the old man's story, the training, and only then the Emperor's call and the messenger.
 
 - **History:** Ethiopia's new year, Enkutatash, falls on 11 September, a few days before the Emperor's call of September 1895. In Wollo, Christians and Muslims have shared festivals and married into each other's families for centuries (https://link.springer.com/article/10.1007/s44282-025-00229-x). Eskista is the dance of the shoulders, with its own style in Wollo, Gojjam, Gondar and Shewa (https://en.wikipedia.org/wiki/Eskista).
@@ -160,8 +162,8 @@ Belay's clothes and weapons show how far they have come. Every new thing comes f
 
 | Level | Belay gets | Belay looks like | Built |
 |---|---|---|---|
-| One | Staff, then Gebre's sword | Clean herder's clothes | Yes |
-| Two | The horse Koster | Dusty traveller | Yes |
+| One | Staff, then Gebre's sword and the horse Koster | Clean herder's clothes | Yes |
+| Two | Nothing new: Belay rides Koster to the first fight | Dusty traveller | Yes |
 | Three | A captured rifle | Cartridge belt, then Desta's green sash | Yes |
 | Four | Gebre's shield, four friends to lead, then Gebre's lion mane | Lion mane and a white cape with a broad border | Yes |
 | Five | The grandson receives the old sword | Different, simple clothes | Yes |
@@ -171,7 +173,7 @@ Belay's clothes and weapons show how far they have come. Every new thing comes f
 - **Night:** Belay runs in from his watch: the Italian column is on the wrong hill. He tells the Emperor and the Empress. (No play here: on 2026-12-26 the water round and the scouting were cut because they slowed the start.)
 - **Dawn:** Gebre gives him a shield and four friends to lead. New: the call "With me!" (H) raises the fallen and shakes close enemies.
 - **Noon:** Gebre saves Belay from a shell and is wounded, but lives. Belay gives water to Tariku, to an askari and to an Italian soldier.
-- **Evening:** After the last field the soldiers call him Abba Koster, as Gebre foretold in Level Two. Gebre gives him his own lion mane. Then the birds are heard again, for the first time since the messenger came in Level One.
+- **Evening:** After the last field the soldiers call him Abba Koster, as Gebre foretold when he gave him Koster. Gebre gives him his own lion mane. Then the birds are heard again, for the first time since the messenger came in Level One.
 - **Children learn:** Adwa was won by many peoples together, by women as well as men, and a thirsty enemy is still a person.
 
 ## Level Six: The rock and the fig tree, January 1936

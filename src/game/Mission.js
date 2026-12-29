@@ -5,6 +5,7 @@ import { LevelTwo } from './LevelTwo.js';
 import { LevelThree } from './LevelThree.js';
 import { FiresideTale } from './FiresideTale.js';
 import { FeastDance } from './FeastDance.js';
+import { RideToWar } from './RideToWar.js';
 import { RoyalCall } from './RoyalCall.js';
 import { VillageMorning } from './VillageMorning.js';
 import { Festival } from '../world/Festival.js';
@@ -314,7 +315,8 @@ export class Mission {
       M = PLACES.meadow,
       T = PLACES.training,
       ui = g.ui,
-      y = (x, z, h) => V(x, g.terrain.height(x, z) + h, z);
+      y = (x, z, h) => V(x, g.terrain.height(x, z) + h, z),
+      rideToWar = new RideToWar(g, this);
     if (from > 1) {
       g.children.hush();
       g.setMood(1);
@@ -409,55 +411,32 @@ export class Mission {
         ["[fury] Your courage is full: release Lion's Fury", () => g.marks.fury],
       ]);
       await this.giveSword(gebre);
+      await rideToWar.giveKoster();
+      await rideToWar.mountUp();
     } else {
       this.arm();
-      p.pos.set(14, g.terrain.height(14, -70), -70);
-      gebre.pos.set(13, g.terrain.height(13, -74), -74);
+      await rideToWar.startOutside();
       p.control = true;
     }
-    /* 7. The ridge: Gebre leads the way */
+    /* 7. The ridge: Gebre and Belay ride out to the army */
     const R = PLACES.ridge;
     g.host.start();
     g.audio.mode = 'war';
     gebre.idle = 'idle';
-    ui.objective('Walk with Gebre', 'Follow Balambaras Gebre north to the ridge.');
-    g.audio.objective();
-    g.setMarker(gebre);
-    const way = [
-      [-26, 14],
-      [-14, 5],
-      [-5, -5],
-      [6, -18],
-      [13, -34],
-      [16, -54],
-      [12, -78],
-      [22, -98],
-      [R.x - 1.6, R.z + 1],
-    ];
     g.children.farewell();
-    await this.lead(gebre, from === 3 ? way.slice(6) : way, () => Math.hypot(p.pos.x - R.x, p.pos.z - R.z - 1.5) < 3.2);
-    await g.until(() => !g.talking && Math.hypot(p.pos.x - R.x, p.pos.z - R.z - 1.5) < 4.5);
-    g.setMarker(null);
+    await rideToWar.gallop();
     gebre.noLook = true;
-    gebre.idle = 'armsFolded';
-    gebre.yaw = Math.PI;
     p.control = false;
     g.input.release();
     ui.cine(true);
     g.talking = true;
     p.vel.set(0, 0, 0);
     const EZ = R.z - 6.5;
-    p.pos.set(R.x + 0.3, g.terrain.height(R.x + 0.3, EZ), EZ);
-    gebre.pos.set(R.x - 1.3, 0, EZ + 0.2);
-    p.yaw = Math.PI;
-    p.crouch = false;
-    p.free();
-    p.ch.release(0.1);
-    p.ch.play('idle');
+    rideToWar.haltAtTheRidge(EZ);
     g.rig.play({
       from: y(R.x + 1.6, EZ + 7, 2.6),
       to: y(R.x + 0.6, EZ + 4.6, 3.3),
-      lookFrom: y(R.x - 0.6, EZ, 1.2),
+      lookFrom: y(R.x - 0.4, EZ, 1.9),
       lookTo: V(R.x - 4, -8, R.z - 52),
       time: 6,
       fov: 48,
@@ -487,12 +466,10 @@ export class Mission {
         fov: 32,
       });
       p.ch.setMood({ browDown: 0.35, browUp: 0.3 });
-      p.weapon.visible = false;
     }
     p.ch.talking = true;
     await ui.say('Belay', 'በላይ', 'Then I will learn every one of their songs before we reach the end of the road.');
     p.ch.talking = false;
-    p.weapon.visible = true;
     ui.endSay();
     g.rig.play({ from: y(R.x + 2, EZ + 6, 3.6), to: y(R.x + 5, EZ + 14, 11), lookFrom: V(R.x - 6, -2, R.z - 60), time: 16, fov: 48 });
     g.audio.drum(0.9, 55);
@@ -566,30 +543,27 @@ export class Mission {
     g.fx.sparks(tip, 16, true);
     await g.wait(3.4);
     gebre.hidden = false;
-    await this.talk(gebre, [
-      ['me', 'I will not shame it.', { mood: { browDown: 0.4 } }],
-      [
-        gebre,
-        'I know. Come, walk with me. The army is passing below the northern ridge, and we are going with it.',
-        { mood: { smile: 0.5 } },
-      ],
-    ]);
+    await this.talk(gebre, [['me', 'I will not shame it.', { mood: { browDown: 0.4 } }]], { stay: true });
   }
   /** `npc` walks ahead along `pts`, waiting whenever Belay falls behind. */
   async lead(npc, pts, stop = () => false) {
     const g = this.g,
       p = g.player;
     npc.walking = true;
-    for (const [x, z] of pts) {
-      await g.until(() => stop() || (!g.talking && p.distTo(npc) < 9));
+    const last = pts.at(-1),
+      near = npc.riding ? 16 : 9;
+    for (const point of pts) {
+      const [x, z] = point,
+        short = npc.riding && point !== last ? 4.5 : 0.9; // a rider does not slow down at every bend
+      await g.until(() => stop() || (!g.talking && p.distTo(npc) < near));
       if (stop()) break;
       let there = false;
       const t0 = g.time;
-      npc.walkTo(x, z, { run: true, stop: 0.9 }).then(() => {
+      npc.walkTo(x, z, { run: true, stop: short }).then(() => {
         there = true;
       });
       await g.until(() => there || stop() || g.time - t0 > 20);
-      if (!there && !stop()) npc.pos.set(x, g.terrain.height(x, z), z);
+      if (!there && !stop()) (npc.riding ?? npc).pos.set(x, g.terrain.height(x, z), z);
       npc.dest = null;
       if (stop()) break;
     }

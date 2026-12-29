@@ -172,8 +172,12 @@ export const LINES = {
   'This was my first sword. My father placed it in my hand, as I place it in yours.':
     'ይህ የመጀመሪያው ሰይፌ ነበር። አሁን በእጅህ እንደማስቀምጠው፣ አባቴም በእጄ አስቀመጠልኝ።',
   'I will not shame it.': 'አላሳፍረውም።',
-  'I know. Come, walk with me. The army is passing below the northern ridge, and we are going with it.':
-    'አውቃለሁ። ና አብረን እንሂድ። ሠራዊቱ ከሰሜኑ ሸንተረር በታች እያለፈ ነው፤ እኛም አብረን እንሄዳለን።',
+  'I know. The army is passing below the northern ridge, and we are going with it. But you will not go on foot, Belay. Look behind you.':
+    'አውቃለሁ። ሠራዊቱ ከሰሜኑ ሸንተረር በታች እያለፈ ነው፤ እኛም አብረን እንሄዳለን። አንተ ግን በእግርህ አትሄድም በላይ። ወደ ኋላህ ተመልከት።',
+  'A horse? For me, Balambaras?': 'ፈረስ? ለእኔ ባላምባራስ?',
+  'His name is Koster. Speak to him softly and he will carry you to the end of the world. One day men may call you by his name: Abba Koster.':
+    'ስሙ ኮስትር ነው። በለስላሳ ቃል አናግረው፤ እስከ ዓለም ዳርቻ ይወስድሃል። አንድ ቀን ሰዎች በስሙ አባ ኮስትር ብለው ይጠሩህ ይሆናል።',
+  'Selam, Koster. I am only a goat-herd. Be patient with me.': 'ሰላም ኮስትር። እኔ ፍየል ጠባቂ ብቻ ነኝ። ታገሠኝ።',
   'So many... The whole valley is walking.': 'እንዴት ብዙ ናቸው... ሸለቆው ሁሉ እየተራመደ ነው።',
   'From Shewa and Gojjam, from Wello and Harar, from Tigray. They do not all speak one tongue, Belay. But they all heard the same drum.':
     'ከሸዋና ከጎጃም፣ ከወሎና ከሐረር፣ ከትግራይ። ሁሉም አንድ ቋንቋ አይናገሩም በላይ። ሁሉም ግን አንድ ነጋሪት ሰሙ።',
@@ -236,11 +240,8 @@ export const LINES = {
   'I ran two days. In every market the drums were already beating.': 'ሁለት ቀን ሮጥኩ። በየገበያው ነጋሪቱ ቀድሞ እየተጎሰመ ነበር።',
 
   /* ------------------------------------------------ Level Two */
-  'Your feet have earned a rest, Belay. Look behind you.': 'እግርህ ዕረፍት ይገባዋል በላይ። ወደ ኋላህ ተመልከት።',
-  'A horse? For me, Balambaras?': 'ፈረስ? ለእኔ ባላምባራስ?',
-  'His name is Koster. Speak to him softly and he will carry you to the end of the world. One day men may call you by his name: Abba Koster.':
-    'ስሙ ኮስትር ነው። በለስላሳ ቃል አናግረው፤ እስከ ዓለም ዳርቻ ይወስድሃል። አንድ ቀን ሰዎች በስሙ አባ ኮስትር ብለው ይጠሩህ ይሆናል።',
-  'Selam, Koster. I am only a goat-herd. Be patient with me.': 'ሰላም ኮስትር። እኔ ፍየል ጠባቂ ብቻ ነኝ። ታገሠኝ።',
+  'So many weeks on the road, Belay, and Koster has not thrown you once.': 'ይህን ያህል ሳምንት በመንገድ ላይ ነን በላይ፤ ኮስትር ግን አንድ ቀን እንኳ አልጣለህም።',
+  'I speak to him softly, Balambaras, as you told me.': 'እንደ ነገሩኝ በለስላሳ ቃል አናግረዋለሁ ባላምባራስ።',
   'Our scouts saw strangers near the rocks ahead. Mount up. We ride first, beneath the flag.':
     'ቃፊሮቻችን ከፊት ባሉት ዐለቶች አጠገብ እንግዳ ሰዎች አይተዋል። ተቀመጥ። ከሰንደቅ ዓላማው ሥር ሆነን እኛ እንቀድማለን።',
   'Halt! This road belongs to the King of Italy. Turn back.': 'ቁም! ይህ መንገድ የጣሊያን ንጉሥ ነው። ተመለሱ።',

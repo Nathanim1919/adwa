@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { wearOutfit } from '../characters/outfits.js';
+import { text } from '../text/index.js';
+import { RideToWar } from './RideToWar.js';
 import { hold, sabre, headwear, rifle, Trail } from '../characters/gear.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -56,11 +58,13 @@ export class LevelTwo {
     g.audio.mode = 'war';
     g.audio.drum(0.9, 55);
     const [patrol, horses] = await Promise.all([this.patrol(), g.stable(), g.wait(3.2)]),
-      [koster, dama] = horses;
+      [koster, dama] = horses,
+      { companions } = text.rideToWar;
     const { zewde, worku, desta } = g.cast;
     kebede.hidden = true;
     g.host.start();
     g.setMood(0.7);
+    for (const horse of horses) horse.dismount(true); // Level One ends in the saddle
     p.free();
     p.crouch = false;
     p.ch.release(0.1);
@@ -93,29 +97,11 @@ export class LevelTwo {
     ui.hideCard();
     await g.wait(4.5);
     await this.m.talk(gebre, [
-      [gebre, 'Your feet have earned a rest, Belay. Look behind you.', { mood: { smile: 0.6 } }],
-      ['me', 'A horse? For me, Balambaras?', { mood: { browUp: 1, smile: 0.9, wide: 0.5 } }],
-      [
-        gebre,
-        'His name is Koster. Speak to him softly and he will carry you to the end of the world. One day men may call you by his name: Abba Koster.',
-        { mood: { smile: 0.7 } },
-      ],
-      ['me', 'Selam, Koster. I am only a goat-herd. Be patient with me.', { mood: { smile: 0.9 } }],
+      [gebre, companions.weeksOnTheRoad, { mood: { smile: 0.6 } }],
+      ['me', companions.heKnows, { mood: { smile: 0.8 } }],
       [gebre, 'Our scouts saw strangers near the rocks ahead. Mount up. We ride first, beneath the flag.', { mood: { browDown: 0.5 } }],
     ]);
-    /* Koster */
-    koster.hold = dama.hold = false;
-    koster.follow = false;
-    dama.follow = true;
-    ui.objective('Abba Koster', 'Walk to your horse and climb into the saddle.');
-    g.audio.objective();
-    g.setMarker(koster);
-    ui.hint('[interact] beside Koster to ride', 9);
-    await g.until(() => koster.rider === p);
-    koster.follow = true;
-    g.setMarker(null);
-    dama.mount(gebre);
-    await g.until(() => koster.k >= 1 && dama.k >= 1);
+    await new RideToWar(g, this.m).mountUp();
     ui.hint('[move] to ride. Hold [run] to gallop, [jump] to leap, [crouch] to walk', 9);
     g.after(11, () => {
       if (p.riding) ui.hint('[interact] when slow to get down. On foot, Koster walks with you. [call] tells him to stay or come', 9);

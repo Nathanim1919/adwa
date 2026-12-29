@@ -19,14 +19,41 @@ export default {
       'Music: “Adwa” by Ejigayehu “Gigi” Shibabaw. © Ejigayehu Shibabaw and the respective rights holders. “Fanno” (ፋኖ ፋኖ) by Kassa Tessema. © Kassa Tessema and the respective rights holders. “Yaku Banizaw” by Mekuanent Melese. © Mekuanent Melese and the respective rights holders. “Tikur Sew” (ጥቁር ሰው) by Teddy Afro. © Teddy Afro and the respective rights holders.',
   },
 
+  /** The end of Level One: Belay gets a horse and rides out with Gebre. `companions` opens Level Two. */
+  rideToWar: {
+    lookBehind:
+      'I know. The army is passing below the northern ridge, and we are going with it. But you will not go on foot, Belay. Look behind you.',
+    flash: ['KOSTER', 'ኮስትር'],
+    forMe: 'A horse? For me, Balambaras?',
+    hisName:
+      'His name is Koster. Speak to him softly and he will carry you to the end of the world. One day men may call you by his name: Abba Koster.',
+    greeting: 'Selam, Koster. I am only a goat-herd. Be patient with me.',
+    goals: {
+      mount: {
+        title: 'Abba Koster',
+        body: 'Walk to your horse and climb into the saddle.',
+        hint: '[interact] beside Koster to ride',
+      },
+      ride: {
+        title: 'Ride to the army',
+        body: 'Gallop with Balambaras Gebre through the village and up to the northern ridge.',
+        hint: '[move] to ride. Hold [run] to gallop, [jump] to leap',
+      },
+    },
+    companions: {
+      weeksOnTheRoad: 'So many weeks on the road, Belay, and Koster has not thrown you once.',
+      heKnows: 'I speak to him softly, Balambaras, as you told me.',
+    },
+  },
+
   levels: {
     village: {
       number: 'One',
       name: 'The village',
       date: 'September 1895',
-      summary: 'A new year, a dance, a village at peace, and a drum about to sound.',
+      summary: 'A new year, a dance, a drum of war, and a horse of his own.',
     },
-    road: { number: 'Two', name: 'The road north', date: 'Late 1895', summary: 'Belay meets the horse Koster and rides under the flag.' },
+    road: { number: 'Two', name: 'The road north', date: 'Late 1895', summary: 'Belay rides Koster under the flag, and meets the enemy.' },
     alagi: {
       number: 'Three',
       name: 'Amba Alagi',
