@@ -10,6 +10,7 @@ const FOREARM = /^(lowerarm|hand|thumb|index|middle|ring|pinky)/;
 /** Which part of the body each kind of cloth has to go around. */
 export const COVERS = {
   shoulders: (bone) => !FOREARM.test(bone) && !/^(Head|neck|thigh|calf|foot|ball)/.test(bone), // the forearms stay free
+  arms: (bone) => !/^(Head|neck|thigh|calf|foot|ball)/.test(bone), // a long cloak, over the hands as well
   legs: (bone) => !ARM.test(bone),
 };
 

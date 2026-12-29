@@ -8,7 +8,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 /** The direction the mosque's door faces: toward the village. */
 export const MOSQUE_DOOR = -1.0;
 /** Collects static geometry per material so a whole village costs a handful of draw calls. */
-class Batch {
+export class Batch {
   constructor() {
     this.m = new Map();
   }
@@ -49,7 +49,7 @@ function box(w, h, d, s = 0.5) {
   return g;
 }
 /** Curved, slightly uneven masonry ring with an optional doorway centred on +z. */
-function ring(R, h, door = 0, thick = 0.38, uvs = 0.42, bulge = 0.05) {
+export function ring(R, h, door = 0, thick = 0.38, uvs = 0.42, bulge = 0.05) {
   const pos = [],
     uv = [],
     idx = [],
@@ -79,7 +79,7 @@ function ring(R, h, door = 0, thick = 0.38, uvs = 0.42, bulge = 0.05) {
   return geo(pos, uv, idx);
 }
 /** Thatch: stacked, sagging courses with a ragged lip on each. */
-function thatch(R, H, courses, seed) {
+export function thatch(R, H, courses, seed) {
   const r = rng(seed),
     pos = [],
     uv = [],

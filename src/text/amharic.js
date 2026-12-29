@@ -98,20 +98,32 @@ export const LINES = {
     'በአንድ ወቅት በእምነታቸው የተሳደዱ እንግዶች ባሕር ተሻግረው መጡ። እነሱን ለመመለስ ለአክሱም ንጉሥ ወርቅ ተላከለት። ወርቁን መለሰ። እንግዶቹን አስቀረ።',
   'He gave back the gold?': 'ወርቁን መለሰው?',
   'All of it. A land is only as great as the people it makes room for.': 'ሁሉንም። የአገር ታላቅነት የሚለካው ለሰው በምትሰጠው ቦታ ነው።',
-  'Then came bad years. Every lord was king of his own hill, and brother barred the door against brother. But in Qwara, at the edge of the land, a boy named Kassa dreamed of one house with one roof.':
-    'ከዚያ ክፉ ዘመን መጣ። መስፍን ሁሉ በየኮረብታው ነገሠ፤ ወንድምም በወንድሙ ላይ በሩን ዘጋ። በቋራ ግን፣ በአገር ዳርቻ፣ ካሣ የሚባል ልጅ አንድ ጣሪያ ያላትን አንድ ቤት አለመ።',
+  'Then came bad years. In Gondar stood the castles of the great kings, but nobody obeyed the kings who sat in them. Every lord ruled his own hill, and brother barred the door against brother.':
+    'ከዚያ ክፉ ዘመን መጣ። በጎንደር የታላላቅ ነገሥታት ግንቦች ቆመዋል፤ በውስጣቸው የተቀመጡትን ነገሥታት ግን ማንም አይሰማቸውም ነበር። መስፍን ሁሉ በየኮረብታው ነገሠ፤ ወንድምም በወንድሙ ላይ በሩን ዘጋ።',
+  'But in Qwara, at the edge of the land, there was a boy named Kassa. He looked toward Gondar, and he dreamed of one house with one roof.':
+    'በቋራ ግን፣ በአገር ዳርቻ፣ ካሣ የሚባል ልጅ ነበር። ወደ ጎንደር ተመለከተ፤ አንድ ጣሪያ ያላትን አንድ ቤትም አለመ።',
   'He had no throne. He had a sword and a stubborn heart. Hill by hill he won that house back, and they crowned him Tewodros, King of Kings.':
     'ዙፋን አልነበረውም። ሰይፍና እምቢተኛ ልብ ነበረው። ኮረብታ በኮረብታ ያችን ቤት መለሳት፤ ቴዎድሮስ፣ ንጉሠ ነገሥት ብለውም ዘውድ ጫኑለት።',
   'He saw great guns in the hands of strangers, and he said: we shall make our own! They cast one so heavy that hundreds of men had to pull it over the mountains. And when the road was bad, the king got down and moved the stones with his own hands.':
     'በባዕዳን እጅ ታላላቅ መድፎችን አየ፤ የራሳችንን እንሠራለን! አለ። በመቶ የሚቆጠሩ ሰዎች በተራራ ላይ የሚጎትቱት እጅግ ከባድ መድፍ ተሠራ። መንገዱ ሲከፋም ንጉሡ ወርዶ ድንጋዩን በገዛ እጁ አነሣ።',
   'A king, Ababa? Carrying stones?': 'ንጉሥ አባባ? ድንጋይ ተሸክሞ?',
-  'A king, carrying stones. But hear all of it. Grief made him hard, and his anger fell on his own people too. A song that hides the sorrow is only half a song.':
-    'ንጉሥ፣ ድንጋይ ተሸክሞ። ግን ሁሉንም ስሙ። ሐዘን ጨካኝ አደረገው፤ ቁጣውም በገዛ ሕዝቡ ላይ ወረደ። ሐዘኑን የሚደብቅ ዘፈን ግማሽ ዘፈን ነው።',
-  'Then an army came from over the sea, to his mountain, Magdala. Most of his friends had left him. He let his prisoners go home. Give yourself up, they told him. He would not. No one ever led Tewodros away in chains.':
-    'ከዚያ ባሕር ተሻግሮ የመጣ ጦር ወደ ተራራው ወደ መቅደላ ደረሰ። አብዛኞቹ ወዳጆቹ ትተውት ነበር። እስረኞቹን ወደ አገራቸው ሰደደ። እጅህን ስጥ አሉት። እምቢ አለ። ቴዎድሮስን በሰንሰለት አስሮ የወሰደው ማንም የለም።',
+  'A king, carrying stones. And on the last steep road he stood on a rock above them all, leaning on his spear. He lifted one hand, and thousands fell silent.':
+    'ንጉሥ፣ ድንጋይ ተሸክሞ። በመጨረሻው አቀበት ላይም ጦሩን ተደግፎ ከሁሉም በላይ በዐለት ላይ ቆመ። አንድ እጁን አነሣ፤ ሺዎችም ዝም አሉ።',
+  'But hear all of it. Grief made him hard, and his anger fell on his own people too. He burned Gondar, the city of kings, and its churches with it. A song that hides the sorrow is only half a song.':
+    'ግን ሁሉንም ስሙ። ሐዘን ጨካኝ አደረገው፤ ቁጣውም በገዛ ሕዝቡ ላይ ወረደ። የነገሥታቱን ከተማ ጎንደርን ከነአብያተ ክርስቲያናቷ አቃጠላት። ሐዘኑን የሚደብቅ ዘፈን ግማሽ ዘፈን ነው።',
+  'Then an army came from over the sea, to his mountain, Maqdala. In one afternoon its guns broke his soldiers, and Gebriye, his bravest, fell. Most of his friends had left him.':
+    'ከዚያ ባሕር ተሻግሮ የመጣ ጦር ወደ ተራራው ወደ መቅደላ ደረሰ። በአንድ ከሰዓት በኋላ መድፎቹ ሠራዊቱን ሰበሩ፤ ጀግናው ገብርዬም ወደቀ። አብዛኞቹ ወዳጆቹ ትተውት ነበር።',
+  'He let his prisoners from over the sea go home. Now give yourself up, the strangers told him. He would not.':
+    'ከባሕር ማዶ የመጡትን እስረኞቹን ወደ አገራቸው ሰደደ። አሁን እጅህን ስጥ አሉት እንግዶቹ። እምቢ አለ።',
+  'To the last few beside him he said: “Leave me. I will die alone.” And they would not go.':
+    'አብረውት ለቀሩት ጥቂቶች “ተዉኝ፤ ብቻዬን እሞታለሁ” አላቸው። እነሱ ግን አልሄዱም።',
+  'When the gate broke, he laid aside his golden robe, and stood in the cloth of a plain soldier. They had come to lead him away in chains. He took his own pistol, and ended his own life. No one ever led Tewodros away in chains.':
+    'በሩ ሲሰበር የወርቅ ካባውን አውልቆ እንደ ተራ ወታደር በሸማ ቆመ። በሰንሰለት አስረው ሊወስዱት መጥተው ነበር። የገዛ ሽጉጡን አንሥቶ የገዛ ሕይወቱን አጠፋ። ቴዎድሮስን በሰንሰለት አስሮ የወሰደው ማንም የለም።',
   'Was he alone, Ababa?': 'ብቻውን ነበር አባባ?',
-  'At the end, nearly alone. And a boy who had grown up on that same mountain remembered it. His name was Menelik. One heart can love a country, little one. It takes all of us to keep it.':
-    'በመጨረሻው ብቻውን ነበር ማለት ይቻላል። በዚያው ተራራ ያደገ አንድ ልጅ ግን ይህን አልረሳም። ስሙ ምኒልክ ነበር። አገርን መውደድ አንድ ልብ ይበቃዋል የኔ ልጅ። ለመጠበቅ ግን ሁላችንም ያስፈልጋል።',
+  'At the end, nearly alone. One servant stayed. Weep for him, little one. It is not his dying that we keep. It is how he loved this land.':
+    'በመጨረሻው ብቻውን ነበር ማለት ይቻላል። አንድ አገልጋይ ብቻ ቀረ። አልቅሽለት የኔ ልጅ። የምንጠብቀው አሟሟቱን አይደለም። አገሩን እንዴት እንደ ወደደ ነው።',
+  'And a boy who had grown up on that same mountain remembered. His name was Menelik. One heart can love a country, little one. It takes all of us to keep it.':
+    'በዚያው ተራራ ያደገ አንድ ልጅም ይህን አልረሳም። ስሙ ምኒልክ ነበር። አገርን መውደድ አንድ ልብ ይበቃዋል የኔ ልጅ። ለመጠበቅ ግን ሁላችንም ያስፈልጋል።',
   'But a lamp on a hill is seen from far away. They came from the north with new rifles, to Gundet, and to Gura. They came from over the sea with cannon, to Dogali. And each time, the drum spoke.':
     'በኮረብታ ላይ ያለ መብራት ግን ከሩቅ ይታያል። አዲስ ጠመንጃ ይዘው ከሰሜን ወደ ጉንደትና ወደ ጉራ መጡ። መድፍ ይዘው ባሕር ተሻግረው ወደ ዶጋሊ መጡ። በእያንዳንዱም ጊዜ ነጋሪት ተናገረ።',
   'Then up rose Yohannes the king, who bent only to pray. Up rose Alula of the swift spears, who fell on Dogali as the storm falls on dry grass. They were afraid, and they stood. That is all that brave means.':

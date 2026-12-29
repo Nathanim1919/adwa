@@ -252,6 +252,12 @@ export function enchant(...tools) {
 
 const COTTON = [0xffffff, 0xf2e2c2, 0xe0c9a0, 0xcbb188, 0xd8d2c4];
 
+/** The small mesh of a gang takes its colours from the painted skin, which may still be on its way. */
+async function skinLoaded(person) {
+  const { map } = person.model.getObjectByName('skin').material;
+  while (!map.image) await new Promise((resolve) => setTimeout(resolve, 30));
+}
+
 /**
  * Many people who do the same work, drawn by the graphics card at the price of a few.
  * `movements` names what they can do: each is a function (person, phase) that poses the body for one moment of the cycle.
@@ -259,6 +265,7 @@ const COTTON = [0xffffff, 0xf2e2c2, 0xe0c9a0, 0xcbb188, 0xd8d2c4];
 export class Gang {
   static async create(parent, kind, people, movements, load, isFar) {
     const person = await Character.create(kind);
+    await skinLoaded(person);
     return new Gang(parent, person, people, movements, load, isFar);
   }
 

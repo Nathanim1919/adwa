@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { text } from '../text/index.js';
 import { PLACES } from '../world/layout.js';
 import { TaleStage } from '../world/TaleStage.js';
+import { MAQDALA_AT as onMaqdala } from '../world/tale/Maqdala.js';
 import { ClosedSet } from './ClosedSet.js';
 
 const STAGE_HEIGHT = 60; // metres above the hills, where no camera of the game ever looks
@@ -23,6 +24,8 @@ export class FiresideTale {
     const { x, z } = PLACES.court;
     this.stage = await TaleStage.create({ crowded: g.quality !== 'low' });
     this.stage.onThud = () => g.rig.shake(THUD);
+    const sounds = { shot: () => g.audio.shot(), thunder: () => g.audio.boom(120, 1.6) };
+    this.stage.onSound = (sound) => sounds[sound]();
     this.set = new ClosedSet(g, this.stage);
     this.set.prepare(new THREE.Vector3(x, g.terrain.height(x, z) + STAGE_HEIGHT, z));
     this.shots = this.planShots();
@@ -57,16 +60,26 @@ export class FiresideTale {
         stage.turnTo(i);
         this.shine(stage.light);
         const shots = this.shots[picture];
-        if (shots[i]) g.rig.play(shots[i]);
+        if (shots[i]) this.film(shots[i]);
         const { name, title } = speakers[line.who];
         await g.ui.say(name, title, line.say, { skip: () => this.skip() });
       }
     }
 
+    this.filming = null;
     g.ui.endSay();
     this.set.close();
     this.brighten();
     removeEventListener('keydown', skip);
+  }
+
+  /** Plays a camera move, or several in a row for as long as nothing else is filmed. */
+  async film(moves) {
+    this.filming = moves;
+    for (const move of [moves].flat()) {
+      if (this.filming !== moves) return;
+      await this.g.rig.play(move);
+    }
   }
 
   /** Straight to the end of the story. The three ways are never skipped with it. */
@@ -99,7 +112,7 @@ export class FiresideTale {
     g.setMood(0);
   }
 
-  /** One camera move for each line; a line without one keeps the shot before it. */
+  /** One camera move for each line, or a list of them; a line without one keeps the shot before it. */
   planShots() {
     const at = (...point) => this.stage.at(...point);
     const shot = (from, to, lookFrom, lookTo, time, fov) => ({
@@ -131,15 +144,28 @@ export class FiresideTale {
         shot([0.4, 1.45, 1.0], [0.6, 3.1, 4.2], [0, 0.6, 0], [0, 0.2, 0.4], 12, 44),
         shot([-0.35, 1.9, 3.1], [0.25, 1.85, 3.0], [0, 0.45, 0], [0, 0.45, 0], 12, 46),
       ],
-      tewodros: [
-        shot([-0.2, 3.3, 7.2], [0.3, 3.2, 6.8], [4.2, 1.9, 3.6], [4.4, 2.0, 3.4], 13, 50),
-        shot([3.5, 2.95, 7.3], [3.3, 3, 7.0], [1.9, 2.95, 4.95], [1.9, 3, 4.95], 12, 28),
-        shot([6.5, 3.6, 8.5], [2.6, 3.6, 7.8], [0, 1.5, -0.5], [-1.2, 1.7, 0], 16, 50),
-        shot([-0.7, 2.5, 6.4], [-0.9, 2.55, 6], [-2, 2.6, 1.6], [-2, 2.55, 2], 9, 34),
-        shot([-1.0, 2.9, 5.2], [-1.15, 2.95, 5], [-2, 2.95, 3.25], [-2, 3, 3.25], 14, 34),
-        shot([4.4, 2.5, 8.2], [3.8, 2.7, 7.4], [1.4, 2.8, 4.4], [1.6, 2.9, 4.6], 14, 40),
+      gondar: [
+        shot([33, 13.5, 47], [27, 12.5, 43], [2, 6, -10], [1, 6.5, -12], 15, 50),
+        shot([26.2, 6.9, 41.8], [25.4, 6.6, 41.2], [18, 5.9, 25], [17.4, 6, 24], 12, 50),
+        shot([-26.6, 1.5, 16.6], [-28, 1.6, 13], [-31.2, 2.6, 6], [-30.2, 1.75, 8], 13, 46),
+      ],
+      sebastopol: [
+        shot([11, 5.5, 17], [6.5, 4.4, 13.5], [0, 0.5, -2], [0.4, 2, -7], 16, 56),
+        shot([-1.9, -0.9, 10.6], [-1.7, -1.2, 11], [-2.3, 0.5, 3], [-2.2, -0.6, 6], 9, 44),
+        shot([-1.6, 1.3, 4.4], [0.4, 1.9, 2.8], [3.7, 2.9, -1.5], [4, 3.2, -1.5], 9, 42),
+      ],
+      burningGondar: [shot([25.4, 6.7, 42.2], [24.4, 6.2, 41.4], [15.4, 5.5, 22], [15, 5.6, 22], 16, 52)],
+      maqdala: [
+        shot(onMaqdala(-10, 5.5, 1), onMaqdala(-6, 4, 5), onMaqdala(1, 0.5, 16), onMaqdala(1, 0.2, 18), 14, 54),
+        shot(onMaqdala(1.5, 1.35, 15.3), onMaqdala(1.0, 1.45, 14.8), onMaqdala(0, 1.6, 12.6), onMaqdala(0, 1.65, 12.6), 10, 36),
+        shot(onMaqdala(3.9, 1.7, 7), onMaqdala(3.4, 1.7, 7.4), onMaqdala(0, 1.35, 11), onMaqdala(0, 1.4, 11.4), 10, 44),
+        [
+          shot(onMaqdala(-3.3, 1.0, 9.6), onMaqdala(-2.5, 0.95, 10.2), onMaqdala(0, 1.2, 12.6), onMaqdala(0, 1.3, 12.6), 8, 42),
+          shot(onMaqdala(-2.5, 0.95, 10.2), onMaqdala(-2.4, 1.1, 10.3), onMaqdala(0, 1.3, 12.6), onMaqdala(2, 12, 19), 3.4, 42), // away from him, to the sky
+        ],
+        shot(onMaqdala(3.2, 1.5, 9.4), onMaqdala(2.6, 1.3, 9.9), onMaqdala(0, 0.5, 12.4), onMaqdala(0, 0.6, 12.6), 12, 46),
         null,
-        shot([-3.2, 4.6, 9.5], [-4.4, 6.4, 14], [2, 3, 0], [5, 3.4, -6], 18, 52),
+        shot(onMaqdala(1.6, 2.2, 8), onMaqdala(3, 8.5, 1.5), onMaqdala(0, 1.4, 14), onMaqdala(0, 3, 22), 20, 52),
       ],
       defenders: [
         shot([-9, 2.6, 10], [-6, 2.8, 9], [0, 3.1, 0], [0, 3.2, 0], 12, 46),

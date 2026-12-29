@@ -80,11 +80,84 @@ export async function createTaytu() {
   return ch;
 }
 
-/** Emperor Tewodros II: braided hair and a plain white shamma, for he dressed like his soldiers. */
+/**
+ * Emperor Tewodros II: braided hair, and the same white shamma as his soldiers but for its border of silk.
+ * `ch.dress(outfit)` changes his clothes: 'soldier', 'crowned', or 'golden' for the rich robe he rode in on his last day.
+ */
 export async function createTewodros() {
   const ch = await Character.create('tewodros', { scale: 1.04 });
-  wearBraids(ch, WARRIOR_BRAIDS);
+  hideParts(ch, ['netela']);
+  const drape = (length, flare, paint) => {
+    const top = jointHeight(ch, 'neck_01', 'idle') + COLLAR;
+    return wearRobe(ch, {
+      poses: ['idle'],
+      top,
+      bottom: top - length,
+      covers: COVERS.arms,
+      bone: 'spine_03',
+      flare,
+      paint,
+    });
+  };
+  const shamma = drape(0.96, 0.05, paintShamma);
+  const golden = drape(1.02, 0.07, paintGoldenRobe);
+  const braids = wearBraids(ch, WARRIOR_BRAIDS);
+  const crown = wearCrown(ch);
+  ch.dress = (outfit) => {
+    shamma.visible = outfit === 'soldier';
+    golden.visible = !shamma.visible;
+    crown.visible = outfit === 'crowned';
+    braids.visible = !crown.visible;
+  };
+  ch.dress('soldier');
   return ch;
+}
+
+const COTTON = '#efe8d8';
+const COTTON_SHADE = '#d9cfb9';
+const SILK_RED = '#9c1a1c';
+
+/** White cotton in soft folds, with a broad band of red silk between two threads of gold. */
+function paintShamma(width, height, side) {
+  const art = new Embroidery(width, height, COTTON, 700);
+  for (let x = -width / 2; x < width / 2; x += 0.021)
+    art.line(
+      [
+        [x, 0],
+        [x + 0.012 * Math.sin(x * 40), height],
+      ],
+      0.004,
+      COTTON_SHADE,
+      { metal: false, height: 0.05 },
+    );
+  art.rect(-width / 2, height - 0.15, width, 0.1, SILK_RED, { height: 0.35 });
+  for (const y of [height - 0.158, height - 0.043]) art.rect(-width / 2, y, width, 0.008, GOLD, { metal: true, height: 0.6 });
+  if (side === 'front') wrappedEdge(art, width, height);
+  return art.material();
+}
+
+/** The end of the cloth, thrown over the left shoulder. */
+function wrappedEdge(art, width, height) {
+  const edge = Array.from({ length: 24 }, (_, i) => {
+    const down = i / 23;
+    return [-0.13 + (width * 0.36 + 0.13) * down ** 1.4, height * 0.82 * down];
+  });
+  const beside = (offset) => edge.map(([x, y]) => [x + offset, y]);
+  art.line(beside(0.012), 0.012, COTTON_SHADE, { metal: false, height: 0 });
+  art.line(edge, 0.05, SILK_RED, { metal: false, height: 0.7 });
+  for (const offset of [-0.029, 0.029]) art.line(beside(offset), 0.006, GOLD);
+}
+
+/** Dark red velvet, worked all over with gold. */
+function paintGoldenRobe(width, height, side) {
+  const art = new Embroidery(width, height, MAROON, 800);
+  for (const s of [-1, 1])
+    for (let y = 0.1; y < height - 0.12; y += 0.13)
+      for (let x = 0.12; x < width / 2; x += 0.13) goldLeafSpray(art, s * (x + (Math.round(y / 0.13) % 2) * 0.05), y, 0.03, s);
+  if (side === 'front') goldFront(art, height);
+  collar(art);
+  hemFringe(art, width, height);
+  return art.material();
 }
 
 /** A mantle over the shoulders that leaves the forearms free, and a long gown over the knees. */
@@ -328,7 +401,7 @@ function wearCrown(ch) {
   hat.traverse((node) => {
     node.castShadow = true;
   });
-  ch.attach('Head', hat);
+  return ch.attach('Head', hat);
 }
 
 /** White cloth that frames the face, from the crown down past the ears and around the back. */
@@ -717,7 +790,7 @@ function wearBraids(ch, style = FINE_BRAIDS) {
   const braids = new THREE.Group();
   braids.add(knotMesh(knots, thickness));
   if (style === FINE_BRAIDS) braids.add(earring(scalp, 1), earring(scalp, -1));
-  ch.attach('Head', braids);
+  return ch.attach('Head', braids);
 }
 
 /** An open gold crown with points and pearls, worn above the hairline. */

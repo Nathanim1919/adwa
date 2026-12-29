@@ -167,11 +167,14 @@ function personColors(mesh, look) {
   if (mesh.name === 'skin') return skinColors(mesh);
   if (mesh.name === 'eyes') return plain(new THREE.Color(0x1b100a));
   if (mesh.name === 'belt') return plain(new THREE.Color(0x4a2c1a));
+  if (mesh.name === 'brass') return plain(new THREE.Color(0xb98d3a));
+  if (mesh.name === 'boots') return plain(new THREE.Color(look.boots));
   if (mesh.name === 'fur') {
     const [dark, light] = [new THREE.Color(0x3a2110), new THREE.Color(0x8d6030)];
     return (i) => (i % 5 < 2 ? dark : light);
   }
   if (mesh.geometry.attributes.aShell) return plain(new THREE.Color(look[mesh.name][0]));
+  if (!look[mesh.name]) throw new Error(`No colour for ${mesh.name}`);
   const color = new THREE.Color(look[mesh.name].color);
   return plain(CLOTHES.has(mesh.name) ? color.multiplyScalar(0.95) : color);
 }

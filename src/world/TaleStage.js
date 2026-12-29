@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { Assets } from '../core/Assets.js';
-import { fbm } from '../core/noise.js';
 import { Character } from '../characters/Character.js';
 import { gasha, spear } from '../characters/gear.js';
 import { createTewodros } from '../characters/royals.js';
@@ -9,16 +8,19 @@ import { SUN_DIR } from './Atmosphere.js';
 import { Particles } from './Effects.js';
 import { createMesob } from './Feast.js';
 import { Aksum } from './tale/Aksum.js';
+import { BurningGondar, Gondar } from './tale/Gondar.js';
 import { Lalibela } from './tale/Lalibela.js';
-import { HOURS, glow, place, stone, stretch } from './tale/staging.js';
+import { Maqdala } from './tale/Maqdala.js';
+import { Sebastopol } from './tale/Sebastopol.js';
+import { HOURS, glow, place, stone } from './tale/staging.js';
 
-const { lerp, clamp, smoothstep } = THREE.MathUtils;
+const { clamp } = THREE.MathUtils;
 const SKY_RADIUS = 80;
 const PLAYERS = ['fighter', 'guard', 'woman', 'elder', 'youth', 'fighter', 'woman', 'guard', 'warrior', 'youth', 'elder'];
 const PLAYERS_ON_SMALL_COMPUTERS = 7;
 
 /**
- * What the children see while the old man tells his story: six pictures under a night sky.
+ * What the children see while the old man tells his story: nine pictures, by day, by night and in a storm.
  * One troupe of people plays in all of them, as in a theatre.
  */
 export class TaleStage {
@@ -29,12 +31,17 @@ export class TaleStage {
     const stage = new TaleStage(players, await createTewodros(), stool.scene);
     await stage.build(Aksum, 'aksum', crowded);
     await stage.build(Lalibela, 'lalibela', crowded);
+    await stage.build(Gondar, 'gondar', crowded);
+    await stage.build(Sebastopol, 'sebastopol', crowded);
+    await stage.build(BurningGondar, 'burningGondar', crowded, stage.pictures.gondar);
+    await stage.build(Maqdala, 'maqdala', crowded);
     return stage;
   }
 
-  constructor(players, tewodros, stool) {
+  constructor(players, king, stool) {
     this.group = new THREE.Group();
-    this.players = [...players, tewodros];
+    this.king = king;
+    this.players = [...players, king];
     this.time = 0;
     this.sky = createSky();
     this.floor = createFloor();
@@ -46,16 +53,16 @@ export class TaleStage {
     this.pictures = {
       letters: new Letters(),
       table: new SharedTable(players, stool),
-      tewodros: new Tewodros(players, tewodros),
       defenders: new Defenders(players),
     };
     for (const picture of Object.values(this.pictures)) this.group.add(picture.group);
   }
 
   /** Adds a picture with a whole country and many people in it. */
-  async build(Picture, name, crowded) {
-    const picture = await Picture.create(this.players.slice(0, -1), this.dust, crowded, this.lamps);
+  async build(Picture, name, crowded, earlier) {
+    const picture = await Picture.create(this.players.slice(0, -1), this.dust, crowded, this.lamps, this.king, earlier);
     picture.onThud = () => this.onThud?.();
+    picture.onSound = (sound) => this.onSound?.(sound);
     this.pictures[name] = picture;
     this.group.add(picture.group);
   }
@@ -83,7 +90,9 @@ export class TaleStage {
   /** Tells the picture which line of its story begins. */
   turnTo(line) {
     this.current.turnTo?.(line);
-    this.sky.material.uniforms.uNight.value = this.light.night;
+    const { uNight, uStorm } = this.sky.material.uniforms;
+    uNight.value = this.light.night;
+    uStorm.value = this.light.storm ?? 0;
   }
 
   at(x, y, z) {
@@ -95,20 +104,21 @@ export class TaleStage {
     for (const player of this.players) if (player.root.visible) player.update(dt);
     this.current?.update?.(this.time, dt);
     this.dust.update(dt);
+    this.sky.material.uniforms.uFlash.value = this.current?.flash ?? 0;
   }
 }
 
-/** By night: ember light along the horizon, and stars. By day: a high, warm sky with thin clouds. */
+/** By night: ember light along the horizon, and stars. By day: a high, warm sky with thin clouds. In a storm: dark clouds over a strip of gold. */
 function createSky() {
   const material = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
-    uniforms: { uNight: { value: 1 } },
+    uniforms: { uNight: { value: 1 }, uStorm: { value: 0 }, uFlash: { value: 0 } },
     vertexShader:
       'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader: `
       varying vec3 vDir;
-      uniform float uNight;
+      uniform float uNight, uStorm, uFlash;
       ${NOISE}
       float hash(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
       void main() {
@@ -126,8 +136,15 @@ function createSky() {
         float cloud = smoothstep(.5, .78, vn3(wisp) * .55 + vn3(wisp * 2.3 + 4.) * .3 + vn3(wisp * 5.1) * .15);
         day = mix(day, vec3(1.05, .94, .82), cloud * .75 * smoothstep(.02, .16, h));
         day += vec3(1., .72, .4) * (pow(sun, 600.) * 5. + pow(sun, 24.) * .22);
+        vec3 roll = vec3(d.x * 1.7, d.y * 4.2, d.z * 1.7) / (.28 + h) + 40.; // the noise is mirrored around zero
+        float mass = vn3(roll) * .55 + vn3(roll * 2.1 + 7.) * .3 + vn3(roll * 4.6 + 2.) * .15;
+        vec3 storm = mix(vec3(.045, .052, .07), vec3(.27, .27, .30), smoothstep(.3, .75, mass));
+        vec3 opening = mix(vec3(.72, .33, .14), vec3(1.75, 1.0, .42), pow(sun, 4.)) * (.72 + .5 * vn3(vec3(d.x * 3., d.y * 26., d.z * 3.)));
+        float gap = (1. - smoothstep(.0, .06 + .3 * mass * mass, h)) * smoothstep(-.35, .75, dot(normalize(d.xz + 1e-4), normalize(SUN.xz)));
+        storm = mix(storm, opening, gap) + vec3(.75, .85, 1.15) * uFlash * smoothstep(.35, .8, mass) * .9;
+        day = mix(day, storm, smoothstep(0., .9, uStorm));
         gl_FragColor = vec4(mix(day, color, uNight), 1.);
-      }`.replace('SUN', `vec3(${SUN_DIR.toArray().map((value) => value.toFixed(4))})`),
+      }`.replaceAll('SUN', `vec3(${SUN_DIR.toArray().map((value) => value.toFixed(4))})`),
   });
   return new THREE.Mesh(new THREE.SphereGeometry(SKY_RADIUS, 48, 24), material);
 }
@@ -248,272 +265,6 @@ function sized(model, height) {
   const group = new THREE.Group();
   group.add(copy);
   return group;
-}
-
-/* ------------------------------ Tewodros and the great gun of Magdala */
-
-const ROAD_SLOPE = 0.13; // radians
-const WAGON_START = 3;
-const HAULING_SPEED = 0.16; // metres a second: the journey took months
-const WHEEL_RADIUS = 0.62;
-const GUN_BRONZE = { color: 0x5a4a30, metalness: 0.75, roughness: 0.48 };
-
-const ROAD_HEIGHT = 2; // lifts the lower end of the road clear of the floor
-
-/* The lines of the story at which the king moves. */
-const STONES_LINE = 2;
-const SORROW_LINE = 4;
-const MAGDALA_LINE = 5;
-const CARRYING = { from: -2.4, to: 3.3, speed: 0.55 };
-
-/** The mortar Sebastopol on its way up the mountain. The king clears stones from the road himself. */
-class Tewodros {
-  constructor(players, king) {
-    this.players = players;
-    this.king = king;
-    this.group = new THREE.Group();
-    this.road = new THREE.Group(); // everything on it shares the slope
-    this.road.rotation.x = ROAD_SLOPE;
-    this.road.position.y = ROAD_HEIGHT;
-    this.wagon = createGunWagon();
-    this.ropes = players.map(() => createRope());
-    this.burden = createStone(0.2);
-    this.road.add(createMountainRoad(), this.wagon, createClearedStones(), ...this.ropes);
-    this.group.add(this.road, createAmbas(), this.burden);
-  }
-
-  begin() {
-    this.haulers = this.players.map((player, i) => {
-      const side = i % 2 ? 1 : -1;
-      const start = { x: side * (0.62 + (i % 4 > 1 ? 0.18 : 0)), ahead: 3.4 + Math.floor(i / 2) * 1.35 };
-      place(player, 0, 0, 0, Math.PI, 'push', 0.7);
-      player.setMood({ browDown: 0.7 });
-      return { player, side, start };
-    });
-    this.standAtTheEdge();
-    this.update(0, 0);
-  }
-
-  /** The king plays his part as the old man reaches each line. */
-  turnTo(line) {
-    if (line === STONES_LINE) this.carryStone();
-    if (line === SORROW_LINE) this.stopCarrying();
-    if (line === MAGDALA_LINE) this.standAtTheEdge();
-  }
-
-  standAtTheEdge() {
-    this.carrying = false;
-    this.burden.visible = false;
-    const { x, y, z } = this.onRoad(1.9, 5);
-    place(this.king, x, y, z, 0.9, 'idle');
-    this.king.setMood({ browDown: 0.4 });
-  }
-
-  carryStone() {
-    this.carrying = true;
-    this.burden.visible = true;
-    const { x, y, z } = this.onRoad(-2, CARRYING.from);
-    place(this.king, x, y, z, 0, 'carryWalk', 0.55);
-    this.king.setMood({ browDown: 0.7 });
-  }
-
-  stopCarrying() {
-    this.carrying = false;
-    this.burden.visible = false;
-    const { x, y, z } = this.onRoad(-2, CARRYING.to);
-    place(this.king, x, y, z, 0.3, 'idle');
-    this.king.setMood({ frown: 0.6 });
-  }
-
-  update(time, dt) {
-    const travelled = time * HAULING_SPEED;
-    this.wagon.position.z = WAGON_START - travelled;
-    for (const wheel of this.wagon.userData.wheels) wheel.rotation.x = -travelled / WHEEL_RADIUS;
-    this.haulers.forEach(({ player, side, start }, i) => {
-      const z = this.wagon.position.z - start.ahead;
-      player.root.position.copy(this.onRoad(start.x, z));
-      const knot = new THREE.Vector3(side * 0.45, 0.75, this.wagon.position.z - 1.5);
-      const shoulder = new THREE.Vector3(start.x - side * 0.14, player.height * 0.76, z);
-      stretch(this.ropes[i], knot, shoulder);
-    });
-    if (this.carrying) this.moveBurden(dt);
-  }
-
-  moveBurden(dt) {
-    const { root, bones } = this.king;
-    const z = root.position.z / Math.cos(ROAD_SLOPE) + CARRYING.speed * dt;
-    if (z >= CARRYING.to) return this.stopCarrying();
-    root.position.copy(this.onRoad(-2, z));
-    root.updateMatrixWorld(true);
-    const [left, right] = [bones.hand_l, bones.hand_r].map((hand) => this.group.worldToLocal(hand.getWorldPosition(new THREE.Vector3())));
-    this.burden.position.lerpVectors(left, right, 0.5);
-    this.burden.position.y += 0.1;
-    this.burden.position.z += 0.06;
-  }
-
-  /** A point of the sloping road, in the picture's own measures. */
-  onRoad(x, z) {
-    return new THREE.Vector3(x, ROAD_HEIGHT - Math.sin(ROAD_SLOPE) * z, Math.cos(ROAD_SLOPE) * z);
-  }
-}
-
-function createRope() {
-  const rope = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.013, 0.013, 1, 6),
-    new THREE.MeshStandardMaterial({ color: 0x7a5f3c, roughness: 1 }),
-  );
-  rope.castShadow = true;
-  return rope;
-}
-
-/** A short, wide gun lying on a heavy wooden wagon. Its mouth looks back down the road. */
-function createGunWagon() {
-  const wagon = new THREE.Group();
-  const wood = new THREE.MeshStandardMaterial({ ...Assets.pair('planks', 1), color: 0x7a5a3c, roughness: 0.9 });
-  const iron = new THREE.MeshStandardMaterial({ color: 0x2a2624, metalness: 0.7, roughness: 0.6 });
-  const beam = (width, height, depth, x, y, z) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), wood);
-    mesh.position.set(x, y, z);
-    wagon.add(mesh);
-  };
-  for (const x of [-0.5, 0.5]) beam(0.2, 0.24, 3.1, x, 0.78, 0);
-  for (const z of [-1.3, -0.45, 0.45, 1.3]) beam(1.3, 0.14, 0.24, 0, 0.94, z);
-
-  const outline = [
-    [0.001, -1.02],
-    [0.34, -0.98],
-    [0.5, -0.82],
-    [0.52, -0.3],
-    [0.57, -0.28],
-    [0.57, -0.18],
-    [0.62, -0.14],
-    [0.62, 0.72],
-    [0.69, 0.78],
-    [0.69, 0.96],
-    [0.62, 1],
-    [0.45, 1],
-    [0.42, 0.9],
-    [0.42, 0.1],
-    [0.001, 0.05],
-  ].map(([radius, along]) => new THREE.Vector2(radius, along));
-  const gun = new THREE.Mesh(
-    new THREE.LatheGeometry(outline, 56),
-    new THREE.MeshStandardMaterial({ ...GUN_BRONZE, side: THREE.DoubleSide }),
-  );
-  gun.rotation.x = Math.PI / 2 - 0.3;
-  gun.position.set(0, 1.62, 0);
-  const trunnion = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 1.56, 20), new THREE.MeshStandardMaterial(GUN_BRONZE));
-  trunnion.rotation.z = Math.PI / 2;
-  trunnion.position.copy(gun.position);
-  wagon.add(gun, trunnion);
-  for (const x of [-0.7, 0.7]) beam(0.16, 0.75, 0.7, x, 1.25, 0);
-
-  wagon.userData.wheels = [];
-  for (const x of [-0.92, 0.92])
-    for (const z of [-1.05, 1.05]) {
-      const wheel = createWheel(wood, iron);
-      wheel.position.set(x, WHEEL_RADIUS, z);
-      wagon.userData.wheels.push(wheel);
-      wagon.add(wheel);
-    }
-  wagon.traverse((node) => {
-    node.castShadow = node.receiveShadow = true;
-  });
-  return wagon;
-}
-
-function createWheel(wood, iron) {
-  const wheel = new THREE.Group();
-  const across = (mesh) => {
-    mesh.rotation.y = Math.PI / 2;
-    return mesh;
-  };
-  wheel.add(across(new THREE.Mesh(new THREE.TorusGeometry(WHEEL_RADIUS - 0.09, 0.075, 10, 36), wood)));
-  wheel.add(across(new THREE.Mesh(new THREE.TorusGeometry(WHEEL_RADIUS - 0.025, 0.03, 6, 36), iron)));
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.24, 16), wood);
-  hub.rotation.z = Math.PI / 2;
-  wheel.add(hub);
-  for (let i = 0; i < 5; i++) {
-    const spokes = new THREE.Mesh(new THREE.BoxGeometry(0.07, (WHEEL_RADIUS - 0.1) * 2, 0.08), wood);
-    spokes.rotation.x = (i / 5) * Math.PI;
-    wheel.add(spokes);
-  }
-  return wheel;
-}
-
-function createMountainRoad() {
-  const mountain = new THREE.Group();
-  const slope = new THREE.Mesh(new THREE.PlaneGeometry(60, 90, 90, 120), stone(14, 0x8a6a50));
-  const { position } = slope.geometry.attributes;
-  for (let i = 0; i < position.count; i++) {
-    const x = position.getX(i);
-    const y = position.getY(i);
-    const beside = Math.max(0, Math.abs(x) - 3);
-    const rough = (fbm(x * 0.16 + 7, y * 0.16) * 1.6 + fbm(x * 0.6, y * 0.6 + 3) * 0.5) * Math.min(beside, 4);
-    const steep = x < 0 ? Math.min(beside, 7) * 0.85 + Math.max(0, beside - 7) * 0.3 : -beside * 0.6; // a wall on the left, a drop on the right, where the light comes from
-    position.setZ(i, steep + rough);
-  }
-  slope.geometry.computeVertexNormals();
-  slope.rotation.x = -Math.PI / 2;
-  const track = new THREE.Mesh(
-    new THREE.PlaneGeometry(4.6, 90),
-    new THREE.MeshStandardMaterial({ ...Assets.pair('ground', 2, 36), color: 0xa88460, roughness: 1 }),
-  );
-  track.rotation.x = -Math.PI / 2;
-  track.position.y = 0.015;
-  mountain.add(slope, track);
-  for (const mesh of mountain.children) mesh.receiveShadow = true;
-  return mountain;
-}
-
-function createStone(size) {
-  const geometry = new THREE.IcosahedronGeometry(size, 3);
-  const { position } = geometry.attributes;
-  const point = new THREE.Vector3();
-  for (let i = 0; i < position.count; i++) {
-    point.fromBufferAttribute(position, i);
-    const { x, y, z } = point.clone().divideScalar(size);
-    point.multiplyScalar(0.88 + 0.13 * Math.sin(x * 3.1 + y * 2.3) * Math.cos(z * 2.7 - y) + 0.05 * Math.sin(y * 7 + x * 5));
-    position.setXYZ(i, point.x * 1.2, point.y * 0.8, point.z);
-  }
-  geometry.computeVertexNormals();
-  const mesh = new THREE.Mesh(geometry, stone(1, 0xb09a88));
-  mesh.castShadow = mesh.receiveShadow = true;
-  return mesh;
-}
-
-/** The pile beside the road, and a few stones still in the way. */
-function createClearedStones() {
-  const stones = new THREE.Group();
-  const add = (x, y, z, size) => {
-    const mesh = createStone(size);
-    mesh.position.set(x, y, z);
-    mesh.rotation.y = x * 9 + z * 5;
-    stones.add(mesh);
-  };
-  for (let i = 0; i < 9; i++) add(-2.55 - (i % 3) * 0.34, 0.12 + Math.floor(i / 5) * 0.23, 4.3 - (i % 4) * 0.34, 0.19 + (i % 3) * 0.035);
-  add(-1.35, 0.08, -1.2, 0.13);
-  add(1.6, 0.1, -3, 0.15);
-  return stones;
-}
-
-/** Flat-topped mountains far away, dark against the last light. */
-function createAmbas() {
-  const ambas = new THREE.Group();
-  const material = new THREE.MeshStandardMaterial({ color: 0x2a1a18, roughness: 1 });
-  for (const [x, z, width, height] of [
-    [34, -46, 15, 19],
-    [52, -20, 12, 14],
-    [14, -62, 9, 24],
-    [58, 12, 16, 10],
-    [44, 34, 11, 17],
-  ]) {
-    const amba = new THREE.Mesh(new THREE.CylinderGeometry(width * 0.72, width * 1.25, height, 11, 3), material);
-    amba.position.set(x, height / 2 - 6, z);
-    amba.rotation.y = x;
-    ambas.add(amba);
-  }
-  return ambas;
 }
 
 /* ------------------------------------------------------- the defenders */
