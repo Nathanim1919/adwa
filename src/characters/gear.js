@@ -450,7 +450,7 @@ export function musket(bayonet = true) {
 export function helmet(ch, officer = false) {
   const g = new THREE.Group(),
     h = ch.height,
-    cloth = new THREE.MeshStandardMaterial({ ...Assets.pair('linen', 3), color: officer ? 0xb9ad90 : 0xa8946a, roughness: 0.96 }),
+    cloth = new THREE.MeshStandardMaterial({ ...Assets.pair('linen', 3), color: officer ? 0xefe8d6 : 0xe2d8bd, roughness: 0.96 }),
     dark = new THREE.MeshStandardMaterial({ color: 0x5a4127, roughness: 0.9, side: THREE.DoubleSide });
   const prof = [
       [0, 0.092],

@@ -34,13 +34,9 @@ npm run build      # static site in dist/
 | Whirl / cleave | Click, F / click, click, F | Strike, Heavy / Strike, Strike, Heavy |
 | Counter, just after a parry | Left click | Strike |
 
-## Training
-
-**Training** on the title screen, or `?chapter=8`, opens short lessons in Gebre's yard: moving, striking, defending, spear and rifle, riding, and free practice. A step ends when the player has done it. The pause menu can skip a step or go back to the list of lessons. The lessons are in `src/game/Training.js`, their words under `training` in `src/text/en.js`.
-
 ## Story
 
-A short prologue, your mother on the meadow, your grandfather by the fire, Gebre in the training yard, the messenger's news, the trial, the gifts of the sword and the horse Koster, then the gallop to the northern ridge. Level Two starts on the march north: ride with Gebre and drive off a colonial patrol together. For testing, `?chapter=1` starts at the training yard, `2` at the trial, `3` before the ridge, `4` at Level Two, `5` at Level Three (`?chapter=5&part=guns` skips to its second half, `part=captain` to the duel) and `6` at Level Five.
+New Year's morning belongs to the player: dance, hear the grandfather's story, spar or ride, in any order or not at all. Hearing the runner on the north road ends the feast; then come the Emperor's call, a place in the army (asked for or fought for), the sword and the horse Koster, and the gallop to the northern ridge. Backspace, or the button at the top right, leaves any scene or conversation. Level Two starts on the march north: ride with Gebre and drive off a colonial patrol together. For testing, `?chapter=1` starts with the news, `2` in the training yard, `3` before the ridge, `4` at Level Two, `5` at Level Three (`?chapter=5&part=guns` skips to its second half, `part=captain` to the duel) and `6` at Level Five.
 
 Level Three is the battle of Amba Alagi, December 1895. Level Four is Adwa, 1 March 1896: one night and one day, from Belay's news in the dark to the last field (`?chapter=7`; for tests, `&part=dawn`, `noon`, `field` or `evening` starts in the middle). Level Five jumps to 1936, when Italian aircraft bombed Ethiopia, and is played as Belay's grandson. [docs/STORY-BOOK.md](docs/STORY-BOOK.md) records what is history and what is invented.
 
@@ -72,7 +68,7 @@ Vercel Web Analytics counts visits, without cookies. Turn it on once in the Verc
 - The opening quotes passages of Menelik II's call to arms of September 1895, in Amharic, from Gebre Selassie's chronicle as printed by Dechasa Abebe (2022). The English is our own translation. The messenger in Level One repeats it in short.
 - The flag with the crowned Lion of Judah, over the village and carried by the army, follows a picture of the imperial flag dated 1935. In 1895 the colours usually flew as three separate pennants, so this is a symbolic choice. `tools/build-flag.py` makes its texture.
 - Belay's horse is named after Abba Koster, the horse-name of Belay Zeleke. The horse, its coat and saddlery are original work, sculpted by `tools/build-horse.mjs`; the saddlery is inspired by Ethiopian tack and has not been checked by a historian.
-- `tools/build-skins.mjs` prepares the skins and `tools/build-characters.mjs` the people, including the soldiers. `tools/build-faces.mjs` reshapes a head into Menelik, Taytu and Tewodros, and `tools/build-lion.mjs` makes the lion.
+- `tools/build-skins.mjs` prepares the skins and `tools/build-characters.mjs` the people, including the soldiers. `tools/build-faces.mjs` reshapes a head into Menelik and Taytu, and `tools/build-lion.mjs` makes the lion.
 - Level One opens on Enkutatash, the Ethiopian New Year, a few days before the Emperor's call. Christians and Muslims sharing a feast follows accounts of Wollo; the village, the mare Dalcha and the dance steps are invented. `docs/STORY-BOOK.md` has the sources.
 - The grandfather's story joins history (Aksum, Lalibela, the Ethiopic letters, Gundet, Gura and Dogali) with tradition (the angels of Lalibela, the king who sheltered the first Muslims). `docs/STORY-BOOK.md` says which is which. The children play ganna, a traditional stick-and-ball game linked with Ethiopian Christmas.
 - Landscape, plants and the boy's clothes and hair rest on general knowledge and the images in `adwaImages/`, not on a specific source. Have someone who knows the region and period review them.

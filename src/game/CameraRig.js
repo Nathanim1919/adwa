@@ -3,6 +3,9 @@ const V = THREE.Vector3,
   ease = (t) => t * t * (3 - 2 * t);
 /** Aiming a rifle: the camera comes close over the shoulder, narrows its view, and turns more slowly. */
 const AIM = { distance: 1.75, fov: 36, side: 0.5, turning: 0.55, seconds: 0.18 };
+/** How far the player has zoomed. 1 is the usual distance, 0 is the view through Belay's own eyes. */
+const ZOOM = { nearest: 0.45, farthest: 2.6, wheelStep: 1.16, views: [1, 1.9, 0, 0.6] };
+const EYES = { fov: 70, height: 0.93, ahead: 0.13, saddle: 0.68, bodyTurnsWithView: 10 };
 const mix = (a, b, k) => a + (b - a) * k;
 /** Third-person orbit camera with collision, combat framing, shake, and a small cinematic director. */
 export class CameraRig {
@@ -21,6 +24,8 @@ export class CameraRig {
     this.fp = new V();
     this.fq = new THREE.Quaternion();
     this.t = 0;
+    this.zoom = 1;
+    this.eased = 1; // follows `zoom` smoothly
     this.aiming = 0; // 0 is the usual view, 1 the view along the rifle
   }
   snap(p) {
@@ -48,6 +53,49 @@ export class CameraRig {
     this.waiter?.();
     this.waiter = null;
   }
+  get isFirstPerson() {
+    return this.zoom === 0 && !this.shot;
+  }
+  /** The wheel zooms step by step, the view key goes from one view to the next. */
+  readZoom(input) {
+    const before = this.zoom;
+    if (input.hit('view')) {
+      const { views } = ZOOM;
+      const closest = views.reduce((best, view) => (Math.abs(view - before) < Math.abs(best - before) ? view : best));
+      this.zoom = views[(views.indexOf(closest) + 1) % views.length];
+    } else if (input.zoom) {
+      const wanted = Math.max(before, input.zoom > 0 ? ZOOM.nearest / ZOOM.wheelStep : 0) * ZOOM.wheelStep ** input.zoom;
+      this.zoom = wanted < ZOOM.nearest ? 0 : Math.min(ZOOM.farthest, wanted);
+    }
+    if (this.zoom !== before) this.onZoom?.(this.zoom);
+  }
+  /** Nobody sees his own head. The arms and the weapon stay in view. */
+  hideHead(player, isHidden) {
+    player.ch.bones.Head.scale.setScalar(isHidden ? 0.001 : 1);
+    if (this.headIsHidden === isHidden) return;
+    this.headIsHidden = isHidden;
+    const mane = player.ch.model.getObjectByName('fur');
+    if (mane) mane.visible = !isHidden;
+  }
+  /** The camera is where Belay's eyes are. Standing still, the body turns with the view. */
+  lookThroughEyes(dt, player) {
+    const c = this.cam;
+    const { pos, crouch, riding, ch } = player;
+    const forward = new V(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
+    const height = ch.height * (crouch ? 0.6 : EYES.height) + (riding ? riding.k * EYES.saddle : 0);
+    this.eyeHeight = mix(this.eyeHeight ?? height, height, Math.min(1, dt * 10));
+    c.position.copy(pos).addScaledVector(forward, EYES.ahead);
+    c.position.y += this.eyeHeight;
+    const cp = Math.cos(this.pitch);
+    c.lookAt(c.position.x + forward.x * cp, c.position.y - Math.sin(this.pitch), c.position.z + forward.z * cp);
+    this.setFov(mix(EYES.fov, AIM.fov, this.aiming), Math.min(1, dt * 10));
+    this.focus.copy(pos).y += height;
+    this.cur = 0.55;
+    if (!riding && player.state === 'free' && player.speed < 0.6 && player.control) {
+      const turn = this.yaw + Math.PI - player.yaw;
+      player.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * EYES.bodyTurnsWithView);
+    }
+  }
   clear(p) {
     const y = this.terrain.height(p.x, p.z);
     return p.y > y + 0.18 && !this.col.blocked(p.x, p.z, 0.16, p.y);
@@ -55,6 +103,8 @@ export class CameraRig {
   update(dt, player, input) {
     this.t += dt;
     const c = this.cam;
+    if (!this.shot) this.readZoom(input);
+    this.hideHead(player, this.isFirstPerson);
     if (this.shot) {
       const s = this.shot;
       s.t += dt;
@@ -86,12 +136,20 @@ export class CameraRig {
       const a = Math.atan2(player.pos.x - tgt.pos.x, player.pos.z - tgt.pos.z),
         d = Math.atan2(Math.sin(a - this.yaw), Math.cos(a - this.yaw));
       if (this.idle > 0.5) this.yaw += d * Math.min(1, dt * 1.6);
-    } else if (this.idle > 1.4 && sp > 1) {
+    } else if (this.idle > 1.4 && sp > 1 && !this.isFirstPerson) {
       const a = player.yaw + Math.PI,
         d = Math.atan2(Math.sin(a - this.yaw), Math.cos(a - this.yaw));
       if (Math.abs(d) < 2.4) this.yaw += d * Math.min(1, dt * 0.75);
       this.pitch += (0.15 - this.pitch) * dt * 0.6;
     }
+    if (this.isFirstPerson) {
+      this.eased = ZOOM.nearest;
+      this.lookThroughEyes(dt, player);
+      this.comeFromShot(dt);
+      this.shakeIt(dt);
+      return;
+    }
+    this.eased += (this.zoom - this.eased) * Math.min(1, dt * 9);
     const h = player.ch.height * (player.crouch ? 0.62 : 0.9),
       want = player.pos.clone();
     want.y += h + (player.riding ? player.riding.k * 0.62 : 0);
@@ -104,7 +162,7 @@ export class CameraRig {
         : player.crouch
           ? 2.7
           : 3.15 + Math.min(1, sp / 6) * 0.55 + (player.riding ? player.riding.k * (1.7 + Math.min(1, sp / 11) * 0.9) : 0),
-      goal = mix(usual, AIM.distance, this.aiming),
+      goal = mix(usual * this.eased, AIM.distance, this.aiming),
       cp = Math.cos(this.pitch),
       dir = new V(Math.sin(this.yaw) * cp, Math.sin(this.pitch), Math.cos(this.yaw) * cp),
       side = new V(Math.cos(this.yaw), 0, -Math.sin(this.yaw)).multiplyScalar(mix(tgt ? 0.25 : 0.34, AIM.side, this.aiming)),
@@ -128,13 +186,17 @@ export class CameraRig {
     c.lookAt(this.focus.clone().add(side).addScaledVector(dir, -2));
     const usualFov = 52 + Math.min(14, Math.max(0, sp - 4) * (player.riding ? 1.1 : 2.6));
     this.setFov(mix(usualFov, AIM.fov, this.aiming), Math.min(1, dt * mix(4, 14, this.aiming)));
-    if (this.blend < 1) {
-      this.blend = Math.min(1, this.blend + dt / this.bt);
-      const e = ease(this.blend);
-      c.position.lerpVectors(this.fp, c.position.clone(), e);
-      c.quaternion.slerpQuaternions(this.fq, c.quaternion.clone(), e);
-    }
+    this.comeFromShot(dt);
     this.shakeIt(dt);
+  }
+  /** After a scene the camera glides back to the player. */
+  comeFromShot(dt) {
+    if (this.blend >= 1) return;
+    const c = this.cam;
+    this.blend = Math.min(1, this.blend + dt / this.bt);
+    const e = ease(this.blend);
+    c.position.lerpVectors(this.fp, c.position.clone(), e);
+    c.quaternion.slerpQuaternions(this.fq, c.quaternion.clone(), e);
   }
   setFov(f, k) {
     const c = this.cam;

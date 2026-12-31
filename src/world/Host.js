@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { rng } from '../core/noise.js';
 import { ON_CAMPAIGN, PLACES } from './layout.js';
 import { Flag } from './Flag.js';
-import { createCrowd } from './crowdMesh.js';
+import { createCrowd, setStride } from './crowdMesh.js';
 import { MARCHERS } from './marchers.js';
 
 const COTTON_TONES = [0xffffff, 0xf2e2c2, 0xe0c9a0, 0xcbb188, 0xb79a74, 0xd8d2c4, 0xa98d6c]; // undyed, earth-stained and smoke-stained
@@ -101,8 +101,8 @@ export class Host {
     for (const group of this.groups) {
       group.near.mesh.count = group.far.mesh.count = 0;
       for (const person of group.people) this.draw(person, group, move(person), eye);
-      for (const { mesh, stride, tone, coat } of [group.near, group.far])
-        mesh.instanceMatrix.needsUpdate = stride.needsUpdate = tone.needsUpdate = coat.needsUpdate = true;
+      for (const { mesh, moment, tone, coat } of [group.near, group.far])
+        mesh.instanceMatrix.needsUpdate = moment.needsUpdate = tone.needsUpdate = coat.needsUpdate = true;
     }
 
     this.banner.tick(dt);
@@ -126,7 +126,7 @@ export class Host {
     if (mounted) rotation.setFromEuler(lean.set(this.slope(x, z, yaw), yaw, 0));
     else rotation.setFromAxisAngle(UP, yaw);
     level.mesh.setMatrixAt(i, matrix.compose(place, rotation, size.setScalar(person.scale)));
-    level.stride.setXY(i, person.stride + distance / stride, person.skin);
+    setStride(level.moment, i, person.stride + distance / stride, person.skin);
     level.tone.setXYZ(i, ...person.tone);
     level.coat.setXYZ(i, ...person.coat);
   }

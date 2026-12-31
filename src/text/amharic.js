@@ -39,49 +39,34 @@ export const NAMES = {
 };
 
 export const LINES = {
-  /* ------------------------------------------------ Training */
-  'Nothing in this yard can harm you. Make every mistake here, so that you do not make it out there.':
-    'እዚህ ግቢ ውስጥ የሚጎዳህ ነገር የለም። እዚያ እንዳትሳሳት፣ ስህተቱን ሁሉ እዚህ ጨርሰው።',
-
   /* ------------------------------------------------ Level One: the opening */
-  'In these hills the year begins when the rain ends. This is the first morning of the year.':
-    'በእነዚህ ተራሮች ዓመቱ የሚጀምረው ዝናቡ ሲያበቃ ነው። ይህ የአዲስ ዓመት የመጀመሪያው ጧት ነው።',
+  'Then they sit down to one bread.': 'ከዚያም ለአንድ እንጀራ አብረው ይቀመጣሉ።',
+  'Your shoulders are braver than your staff!': 'ትከሻህ ከዱላህ ይልቅ ጀግና ነው!',
+  'Listen. What do you hear?': 'ስማ። ምን ይሰማሃል?',
+  'Water... Thank you, brother. Now call everyone together. I bring the Emperor’s word.':
+    'ውኃ... አመሰግናለሁ ወንድሜ። አሁን ሰዉን ሁሉ ሰብስብ። የጃንሆይን ቃል ይዤ መጥቻለሁ።',
+  'Dance, eat, ride! Today nobody gives you any work.': 'ጨፍር፣ ብላ፣ ጋልብ! ዛሬ ማንም ሥራ አይሰጥህም።',
+  'Go and dance, goat-herd. Tomorrow your arms will ache.': 'ሂድና ጨፍር፣ ፍየል ጠባቂ። ነገ ክንድህ ያምሃል።',
+  'The Emperor says: “You who are strong, help me with your strength. You who are not, help me with your prayers.”':
+    'ጃንሆይ እንዲህ ብለዋል፦ «ጉልበት ያለህ በጉልበትህ እርዳኝ፤ ጉልበት የሌለህ በኀዘን እርዳኝ።»',
+  'Tariku! Take a staff. Show our friend how the ground tastes.': 'ታሪኩ! ዱላ ያዝ። ለወዳጃችን የመሬትን ጣዕም አሳየው።',
   'Some go up to the church, dressed in white, and thank God for the rain.': 'አንዳንዶቹ ነጭ ለብሰው ወደ ቤተ ክርስቲያን ይወጣሉ፤ ስለ ዝናቡም ፈጣሪን ያመሰግናሉ።',
   'Some go up to the mosque on the other hill, and thank God for the same rain.': 'ሌሎቹ በሌላው ኮረብታ ወዳለው መስጊድ ይወጣሉ፤ ስለዚያው ዝናብ ፈጣሪን ያመሰግናሉ።',
-  'Then they sit down to one bread. In this village a wedding can join a church and a mosque, and a child can have uncles in both.':
-    'ከዚያም ለአንድ እንጀራ አብረው ይቀመጣሉ። በዚህች መንደር ጋብቻ ቤተ ክርስቲያንንና መስጊድን ያገናኛል፤ አንድ ልጅም በሁለቱም ወገን አጎቶች አሉት።',
-  'And by the fire the old people tell the children who they are, so that nobody forgets.':
-    'በእሳቱ ዳር ደግሞ፣ ማንም እንዳይረሳ፣ ሽማግሌዎች ለልጆች ማንነታቸውን ይነግሯቸዋል።',
   'Belay! It is the new year, the whole village is dancing, and you are up here with the goats!':
     'በላይ! አዲስ ዓመት ነው፤ መንደሩ ሁሉ እየጨፈረ ነው፤ አንተ እዚህ ከፍየሎቹ ጋር ነህ!',
-  'I was training, Emama. Dalcha does not laugh at me.': 'እየተለማመድኩ ነበር እማማ። ዳልቻ አትስቅብኝም።',
-  'Dalcha is a wise old mare. Get on her back, and ride! I am coming with the bread.':
-    'ዳልቻ ብልህ አሮጊት ፈረስ ናት። ውጣባትና ጋልብ! እኔም እንጀራውን ይዤ እመጣለሁ።',
   'Come, Dalcha! Can you hear the drum?': 'ነይ ዳልቻ! ከበሮው ይሰማሻል?',
   'Look who has come down from the hill! Can a goat-herd dance?': 'ከኮረብታው የወረደውን እዩት! ፍየል ጠባቂ መጨፈር ይችላል?',
   'Ask my goats. They have never complained.': 'ፍየሎቼን ጠይቅ። አንድም ቀን ቅር ብሏቸው አያውቅም።',
-  'Then come into the circle, and let your shoulders speak!': 'እንግዲያው ወደ ክቡ ግባና ትከሻህ ይናገር!',
-  'Your shoulders are braver than your staff! Go now. Your grandfather has a story for you.':
-    'ትከሻህ ከዱላህ ይልቅ ጀግና ነው! በል ሂድ። አያትህ ተረት ይዘውልሃል።',
-  'Next year I will dance you into the ground, Alemu.': 'በሚመጣው ዓመት በጭፈራ እረታሃለሁ፣ ዓለሙ።',
-  "This is Belay. He herds goats, and he dreams of the warriors in his grandfather's stories.":
-    'ይህ በላይ ነው። ፍየል ይጠብቃል፤ በአያቱ ተረት ውስጥ ያሉትን ጀግኖችም ያልማል።',
 
   /* ------------------------------------------------ Level One: the fireside story */
   'A story, Ababa! A big one! One with lions in it!': 'ተረት አባባ! ትልቅ ተረት! አንበሳ ያለበት!',
   'Teret, teret! A story, a story!': 'ተረት ተረት!',
   'Yelam beret! We are listening, Ababa!': 'የላም በረት! እየሰማን ነው አባባ!',
-  'Selam, Ababa. Is there room for one more at the fire?': 'ሰላም አባባ። እሳቱ ዳር ለአንድ ሰው ቦታ አለ?',
-  'For you, Belay, always. Sit. This is the oldest story I own, and you are in it.':
-    'ለአንተ በላይ፣ ሁልጊዜም አለ። ተቀመጥ። ይህ ካሉኝ ታሪኮች ሁሉ የቆየው ነው፤ አንተም በውስጡ አለህ።',
-  'Wake, old fire, and lend me your tongue! Let me tell of the high country, nearest to the sun: of the hands that made it, and the hearts that would not let it go.':
-    'ንቃ አንተ አሮጌ እሳት፣ ምላስህን አውሰኝ! ለፀሐይ ስለምትቀርበው ደገኛ አገር ልናገር፤ ስለሠሯት እጆች፣ አንለቃትም ስላሉ ልቦች።',
   'First came Aksum, Aksum of the tall stones! Her ships crossed the Red Sea, and her kings pressed their own faces into gold.':
     'መጀመሪያ አክሱም ነበረች፣ የረጃጅም ሐውልቶቿ አክሱም! መርከቦቿ ቀይ ባሕርን ተሻገሩ፤ ነገሥታቷም መልካቸውን በወርቅ ላይ ቀረጹ።',
   'And they said: let us raise one stone higher than fourteen men. They pulled as one ox pulls. They breathed as one chest breathes. Ho! And ho! And the mountain stood up.':
     'እንዲህም አሉ፦ ከዐሥራ አራት ሰው ቁመት የሚበልጥ አንድ ድንጋይ እናቁም። እንደ አንድ በሬ ጎተቱ። እንደ አንድ ደረት ተነፈሱ። ሆ! ሆ! ተራራውም ቆመ።',
   'Who made it, Ababa?': 'ማን ሠራው አባባ?',
-  'Your people made it.': 'ወገኖችሽ ሠሩት።',
   'Then came Lalibela, the king who built downward. Other kings pile stone upon stone. He looked into the living rock, and saw a church asleep inside it.':
     'ከዚያ ላሊበላ መጣ፣ ወደ ታች የገነባው ንጉሥ። ሌሎች ነገሥታት ድንጋይ በድንጋይ ላይ ይከምራሉ። እሱ ግን ወደ ሕያው ዐለት ተመለከተ፤ በውስጡም የተኛች ቤተ ክርስቲያን አየ።',
   'All day the chisels rang like rain. And at night, the old ones say, angels picked up the tools, so that every morning found more done than the evening had left.':
@@ -90,110 +75,48 @@ export const LINES = {
   'But a stone can only stand. A word can walk! So our people made letters of their own, and gave to each one seven faces.':
     'ድንጋይ ግን መቆም ብቻ ነው የሚችለው። ቃል ግን ይራመዳል! ስለዚህ ሕዝባችን የራሱን ፊደል ሠራ፤ ለእያንዳንዱም ሰባት መልክ ሰጠው። ሀ ሁ ሂ ሃ ሄ ህ ሆ።',
   'Ha! Hu! Hi! I know them, Ababa! I know them all!': 'ሀ! ሁ! ሂ! አውቃቸዋለሁ አባባ! ሁሉንም አውቃቸዋለሁ!',
-  'Then you are rich. An enemy can burn a house, little one. He cannot burn what you know by heart.':
-    'እንግዲያው ሀብታም ነሽ። ጠላት ቤት ሊያቃጥል ይችላል የኔ ልጅ። በልብሽ የያዝሽውን ግን ሊያቃጥለው አይችልም።',
   'And the house had many rooms. Farmers and herders, people of the cross and people of the crescent, each with their own songs and their own tongue, and one basket of bread between them.':
     'ቤቱም ብዙ ክፍሎች ነበሩት። ገበሬና አርብቶ አደር፣ ክርስቲያንና ሙስሊም፣ እያንዳንዱ የራሱ ዘፈንና የራሱ ቋንቋ አለው፤ የሚበሉት ግን ከአንድ መሶብ ነው።',
   'Once strangers came over the sea, hunted for their faith. Gold was sent to the king of Aksum, to buy them back. He returned the gold. He kept the strangers.':
     'በአንድ ወቅት በእምነታቸው የተሳደዱ እንግዶች ባሕር ተሻግረው መጡ። እነሱን ለመመለስ ለአክሱም ንጉሥ ወርቅ ተላከለት። ወርቁን መለሰ። እንግዶቹን አስቀረ።',
-  'He gave back the gold?': 'ወርቁን መለሰው?',
-  'All of it. A land is only as great as the people it makes room for.': 'ሁሉንም። የአገር ታላቅነት የሚለካው ለሰው በምትሰጠው ቦታ ነው።',
-  'Then came bad years. In Gondar stood the castles of the great kings, but nobody obeyed the kings who sat in them. Every lord ruled his own hill, and brother barred the door against brother.':
-    'ከዚያ ክፉ ዘመን መጣ። በጎንደር የታላላቅ ነገሥታት ግንቦች ቆመዋል፤ በውስጣቸው የተቀመጡትን ነገሥታት ግን ማንም አይሰማቸውም ነበር። መስፍን ሁሉ በየኮረብታው ነገሠ፤ ወንድምም በወንድሙ ላይ በሩን ዘጋ።',
-  'But in Qwara, at the edge of the land, there was a boy named Kassa. He looked toward Gondar, and he dreamed of one house with one roof.':
-    'በቋራ ግን፣ በአገር ዳርቻ፣ ካሣ የሚባል ልጅ ነበር። ወደ ጎንደር ተመለከተ፤ አንድ ጣሪያ ያላትን አንድ ቤትም አለመ።',
-  'He had no throne. He had a sword and a stubborn heart. Hill by hill he won that house back, and they crowned him Tewodros, King of Kings.':
-    'ዙፋን አልነበረውም። ሰይፍና እምቢተኛ ልብ ነበረው። ኮረብታ በኮረብታ ያችን ቤት መለሳት፤ ቴዎድሮስ፣ ንጉሠ ነገሥት ብለውም ዘውድ ጫኑለት።',
-  'He saw great guns in the hands of strangers, and he said: we shall make our own! They cast one so heavy that hundreds of men had to pull it over the mountains. And when the road was bad, the king got down and moved the stones with his own hands.':
-    'በባዕዳን እጅ ታላላቅ መድፎችን አየ፤ የራሳችንን እንሠራለን! አለ። በመቶ የሚቆጠሩ ሰዎች በተራራ ላይ የሚጎትቱት እጅግ ከባድ መድፍ ተሠራ። መንገዱ ሲከፋም ንጉሡ ወርዶ ድንጋዩን በገዛ እጁ አነሣ።',
-  'A king, Ababa? Carrying stones?': 'ንጉሥ አባባ? ድንጋይ ተሸክሞ?',
-  'A king, carrying stones. And on the last steep road he stood on a rock above them all, leaning on his spear. He lifted one hand, and thousands fell silent.':
-    'ንጉሥ፣ ድንጋይ ተሸክሞ። በመጨረሻው አቀበት ላይም ጦሩን ተደግፎ ከሁሉም በላይ በዐለት ላይ ቆመ። አንድ እጁን አነሣ፤ ሺዎችም ዝም አሉ።',
-  'But hear all of it. Grief made him hard, and his anger fell on his own people too. He burned Gondar, the city of kings, and its churches with it. A song that hides the sorrow is only half a song.':
-    'ግን ሁሉንም ስሙ። ሐዘን ጨካኝ አደረገው፤ ቁጣውም በገዛ ሕዝቡ ላይ ወረደ። የነገሥታቱን ከተማ ጎንደርን ከነአብያተ ክርስቲያናቷ አቃጠላት። ሐዘኑን የሚደብቅ ዘፈን ግማሽ ዘፈን ነው።',
-  'Then an army came from over the sea, to his mountain, Maqdala. In one afternoon its guns broke his soldiers, and Gebriye, his bravest, fell. Most of his friends had left him.':
-    'ከዚያ ባሕር ተሻግሮ የመጣ ጦር ወደ ተራራው ወደ መቅደላ ደረሰ። በአንድ ከሰዓት በኋላ መድፎቹ ሠራዊቱን ሰበሩ፤ ጀግናው ገብርዬም ወደቀ። አብዛኞቹ ወዳጆቹ ትተውት ነበር።',
-  'He let his prisoners from over the sea go home. Now give yourself up, the strangers told him. He would not.':
-    'ከባሕር ማዶ የመጡትን እስረኞቹን ወደ አገራቸው ሰደደ። አሁን እጅህን ስጥ አሉት እንግዶቹ። እምቢ አለ።',
-  'To the last few beside him he said: “Leave me. I will die alone.” And they would not go.':
-    'አብረውት ለቀሩት ጥቂቶች “ተዉኝ፤ ብቻዬን እሞታለሁ” አላቸው። እነሱ ግን አልሄዱም።',
-  'When the gate broke, he laid aside his golden robe, and stood in the cloth of a plain soldier. They had come to lead him away in chains. He took his own pistol, and ended his own life. No one ever led Tewodros away in chains.':
-    'በሩ ሲሰበር የወርቅ ካባውን አውልቆ እንደ ተራ ወታደር በሸማ ቆመ። በሰንሰለት አስረው ሊወስዱት መጥተው ነበር። የገዛ ሽጉጡን አንሥቶ የገዛ ሕይወቱን አጠፋ። ቴዎድሮስን በሰንሰለት አስሮ የወሰደው ማንም የለም።',
-  'Was he alone, Ababa?': 'ብቻውን ነበር አባባ?',
-  'At the end, nearly alone. One servant stayed. Weep for him, little one. It is not his dying that we keep. It is how he loved this land.':
-    'በመጨረሻው ብቻውን ነበር ማለት ይቻላል። አንድ አገልጋይ ብቻ ቀረ። አልቅሽለት የኔ ልጅ። የምንጠብቀው አሟሟቱን አይደለም። አገሩን እንዴት እንደ ወደደ ነው።',
-  'And a boy who had grown up on that same mountain remembered. His name was Menelik. One heart can love a country, little one. It takes all of us to keep it.':
-    'በዚያው ተራራ ያደገ አንድ ልጅም ይህን አልረሳም። ስሙ ምኒልክ ነበር። አገርን መውደድ አንድ ልብ ይበቃዋል የኔ ልጅ። ለመጠበቅ ግን ሁላችንም ያስፈልጋል።',
   'But a lamp on a hill is seen from far away. They came from the north with new rifles, to Gundet, and to Gura. They came from over the sea with cannon, to Dogali. And each time, the drum spoke.':
     'በኮረብታ ላይ ያለ መብራት ግን ከሩቅ ይታያል። አዲስ ጠመንጃ ይዘው ከሰሜን ወደ ጉንደትና ወደ ጉራ መጡ። መድፍ ይዘው ባሕር ተሻግረው ወደ ዶጋሊ መጡ። በእያንዳንዱም ጊዜ ነጋሪት ተናገረ።',
   'Then up rose Yohannes the king, who bent only to pray. Up rose Alula of the swift spears, who fell on Dogali as the storm falls on dry grass. They were afraid, and they stood. That is all that brave means.':
     'ያኔ ለጸሎት ብቻ የሚንበረከከው ንጉሥ ዮሐንስ ተነሣ። ባለ ፈጣን ጦሩ አሉላ ተነሣ፤ ማዕበል በደረቅ ሣር ላይ እንደሚወርድ በዶጋሊ ላይ ወረደ። ፈርተው ነበር፤ ግን ቆሙ። ጀግንነት ማለት ይኸው ነው።',
-  'And who kept it, Ababa?': 'ማን ጠበቃት አባባ?',
   'Nobody gave it to us, and nobody kept it for us. Your people kept it.': 'ማንም አልሰጠንም፤ ማንም አልጠበቀልንም። ወገኖችሽ ጠበቋት።',
   'But I only herd goats, Ababa. What can I keep?': 'እኔ ግን ፍየል ጠባቂ ብቻ ነኝ አባባ። ምን መጠበቅ እችላለሁ?',
   'Everything, Belay. A country is kept in three ways. Learn it, so you know what it is worth. Share it, so that no one stands alone. And if someone comes to take it, stand in front of it.':
     'ሁሉንም በላይ። አገር በሦስት መንገድ ትጠበቃለች። ተማራት፣ ዋጋዋን እንድታውቅ። አካፍላት፣ ማንም ብቻውን እንዳይቆም። ሊወስዳት የሚመጣ ካለም በፊቷ ቁም።',
-  'Most days, the first two are enough. Now, children! Who made it?': 'አብዛኛውን ጊዜ የመጀመሪያዎቹ ሁለቱ ይበቃሉ። አሁን ልጆች! ማን ሠራት?',
-  'Our people made it!': 'ወገኖቻችን ሠሯት!',
-  'Who kept it?': 'ማን ጠበቃት?',
-  'Our people kept it!': 'ወገኖቻችን ጠበቋት!',
-  'And who will keep it now? ... Belay? What do you hear?': 'አሁንስ ማን ይጠብቃታል? ... በላይ? ምን ይሰማሃል?',
   'Birds. The fire. Children laughing, and the flag snapping in the wind.': 'ወፎች። እሳቱ። የልጆች ሣቅ፣ በነፋስ የሚውለበለበው ሰንደቅ ዓላማ።',
   'That is what a country sounds like when it is free. Learn the sound well, so you will know if it ever stops.':
     'ነፃ የሆነች አገር ድምፅዋ እንዲህ ነው። ድምፁን በደንብ ተማረው፤ አንድ ቀን ቢቆም እንድታውቅ።',
   'My story is told. Give it back to me one day, and wipe my mouth with bread!': 'ተረቴን መልሱ፣ አፌን በዳቦ አብሱ።',
-  'Ababa, is it true that Balambaras Gebre was at Dogali?': 'አባባ፣ ባላምባራስ ገብሬ ዶጋሊ ነበሩ የሚባለው እውነት ነው?',
-  'He was, and he carries it still. Go and hear it from him. He is in the training yard, and he says you hold that staff like a broom.':
-    'ነበረ፤ አሁንም በልቡ ተሸክሞታል። ሄደህ ከእሱ ስማ። ልምምድ ሜዳው ላይ ነው፤ ያንን ዱላ እንደ መጥረጊያ ነው የምትይዘው ይላል።',
 
   /* ------------------------------------------------ Level One: training, the news, the trial */
-  'So the goat-herd wants to be a lion.': 'ፍየል ጠባቂው አንበሳ መሆን አማረው ማለት ነው።',
   'Balambaras, my grandfather says you have faced the Italians. Were you afraid?': 'ባላምባራስ፣ አያቴ ጣሊያኖችን ገጥመዋል ይላሉ። ፈርተው ነበር?',
   'Only a fool is not. I was at Dogali. Their rifles spoke like thunder, and still we went forward, because our homes were behind us.':
     'የማይፈራ ሞኝ ብቻ ነው። ዶጋሊ ነበርኩ። ጠመንጃቸው እንደ ነጎድጓድ ጮኸ፤ እኛ ግን ወደ ፊት ሄድን፤ ቤታችን ከኋላችን ነበርና።',
-  'Then teach me. I want to stand where you stood.': 'እንግዲያው ያስተምሩኝ። እርስዎ የቆሙበት መቆም እፈልጋለሁ።',
-  'Good. But a lion does not begin with his teeth. He begins with his feet.': 'ጥሩ። አንበሳ ግን በጥርሱ አይጀምርም። በእግሩ ነው የሚጀምረው።',
-  'Alemu! Take a staff. Show our friend how the ground tastes.': 'ዓለሙ! ዱላ ያዝ። ለወዳጃችን የመሬትን ጣዕም አሳየው።',
   'Hm. The broom has become a staff.': 'እም። መጥረጊያው ዱላ ሆነ።',
-  'When your courage is full, do not hold it back. Let it out all at once, like the lion whose mane I wear.':
-    'ወኔህ ሲሞላ አትያዘው። ጎፈሩን እንደ ለበስኩት አንበሳ በአንዴ ልቀቀው።',
   'People of the village! Hear me! I have run from the market road. The Italians have crossed the Mereb with soldiers and cannon!':
     'የመንደሩ ሰዎች! ስሙኝ! ከገበያው መንገድ ሮጬ መጣሁ። ጣሊያኖች ወታደርና መድፍ ይዘው መረብን ተሻግረዋል!',
-  'God protect us. How far have they come?': 'እግዚአብሔር ይጠብቀን። እስከ የት ደርሰዋል?',
-  'Ababa, will they come here too?': 'አባባ፣ እዚህም ይመጣሉ?',
-  'Not while there are hands to stop them, little one.': 'የሚያቆማቸው እጅ እስካለ ድረስ አይመጡም የኔ ልጅ።',
   'Deep into Tigray. They have taken towns and raised their flag there. They say the whole land is theirs.':
     'ትግራይ ውስጥ ዘልቀዋል። ከተሞችን ይዘው ባንዲራቸውን ሰቅለዋል። አገሩ ሁሉ የእኛ ነው ይላሉ።',
   'Theirs? But we are here. We have always been here.': 'የእነሱ? እኛ ግን እዚህ አለን። ሁልጊዜም እዚህ ነበርን።',
-  'What does the Emperor say? Speak, boy.': 'ጃንሆይ ምን አሉ? ተናገር አንተ ልጅ።',
-  'The drums are beating the Emperor’s call in every market! An enemy has come, he says, and digs into our earth like a mole. He will not hand over his country.':
-    'በየገበያው የጃንሆይ አዋጅ ነጋሪት እየተጎሰመ ነው! ጠላት መጥቷል፣ እንደ ፍልፈልም መሬታችንን እየቆፈረ ነው ይላሉ። አገሬን አሳልፌ አልሰጥም ብለዋል።',
-  'And he says: “You who are strong, help me with your strength. You who are not, help me with your prayers.”':
-    'ደግሞም እንዲህ ብለዋል፦ «ጉልበት ያለህ በጉልበትህ እርዳኝ፤ ጉልበት የሌለህ በኀዘን እርዳኝ።»',
   'Then it has come. Every one who can march, to the training yard. We leave with the new moon.':
     'እንግዲህ ጊዜው ደረሰ። መዝመት የሚችል ሁሉ ወደ ልምምድ ሜዳው። ጨረቃ ስትወጣ እንነሣለን።',
   'The birds. Ababa... the birds have stopped.': 'ወፎቹ። አባባ... ወፎቹ ዝም አሉ።',
   'Take me with you, Balambaras. I can carry water, messages, anything.': 'ይውሰዱኝ ባላምባራስ። ውኃ፣ መልእክት፣ ምንም ቢሆን እሸከማለሁ።',
-  'You are young, Belay. War is not a song.': 'ገና ልጅ ነህ በላይ። ጦርነት ዘፈን አይደለም።',
-  'Then test me. If I fall, I will stay with the goats.': 'እንግዲያው ይፈትኑኝ። ከወደቅኩ ከፍየሎቹ ጋር እቀራለሁ።',
-  'Alemu! Tariku! Both of you. Do not be kind to him.': 'ዓለሙ! ታሪኩ! ሁለታችሁም። እንዳትራሩለት።',
   'Two of them. And still you stand.': 'ሁለት ነበሩ። አንተ ግን አሁንም ቆመሃል።',
-  'My knees are shaking, Balambaras.': 'ጉልበቴ እየተንቀጠቀጠ ነው ባላምባራስ።',
-  'So were mine, the first time. Put down the staff, Belay. A herder carries a staff.':
-    'የእኔም በመጀመሪያው ቀን እንዲሁ ነበር። ዱላውን አስቀምጠው በላይ። ዱላ የሚይዝ እረኛ ነው።',
   'This was my first sword. My father placed it in my hand, as I place it in yours.':
     'ይህ የመጀመሪያው ሰይፌ ነበር። አሁን በእጅህ እንደማስቀምጠው፣ አባቴም በእጄ አስቀመጠልኝ።',
   'I will not shame it.': 'አላሳፍረውም።',
   'I know. The army is passing below the northern ridge, and we are going with it. But you will not go on foot, Belay. Look behind you.':
     'አውቃለሁ። ሠራዊቱ ከሰሜኑ ሸንተረር በታች እያለፈ ነው፤ እኛም አብረን እንሄዳለን። አንተ ግን በእግርህ አትሄድም በላይ። ወደ ኋላህ ተመልከት።',
-  'A horse? For me, Balambaras?': 'ፈረስ? ለእኔ ባላምባራስ?',
   'His name is Koster. Speak to him softly and he will carry you to the end of the world. One day men may call you by his name: Abba Koster.':
     'ስሙ ኮስትር ነው። በለስላሳ ቃል አናግረው፤ እስከ ዓለም ዳርቻ ይወስድሃል። አንድ ቀን ሰዎች በስሙ አባ ኮስትር ብለው ይጠሩህ ይሆናል።',
-  'Selam, Koster. I am only a goat-herd. Be patient with me.': 'ሰላም ኮስትር። እኔ ፍየል ጠባቂ ብቻ ነኝ። ታገሠኝ።',
   'So many... The whole valley is walking.': 'እንዴት ብዙ ናቸው... ሸለቆው ሁሉ እየተራመደ ነው።',
   'From Shewa and Gojjam, from Wello and Harar, from Tigray. They do not all speak one tongue, Belay. But they all heard the same drum.':
     'ከሸዋና ከጎጃም፣ ከወሎና ከሐረር፣ ከትግራይ። ሁሉም አንድ ቋንቋ አይናገሩም በላይ። ሁሉም ግን አንድ ነጋሪት ሰሙ።',
-  'Then I will learn every one of their songs before we reach the end of the road.': 'እንግዲያው መንገዱ ሳያልቅ የሁሉንም ዘፈን እማራለሁ።',
 
   /* ------------------------------------------------ Level One: village talk */
   'They say the new well by the church is sweet this year.': 'ከቤተ ክርስቲያኑ አጠገብ ያለው አዲሱ ጉድጓድ ዘንድሮ ውኃው ጣፋጭ ነው አሉ።',
@@ -212,7 +135,6 @@ export const LINES = {
   'My son is your age, little brother. He cried because I would not bring him.': 'ልጄ በአንተ ዕድሜ ነው ታናሽ ወንድሜ። አልወስድህም ስላልኩት አለቀሰ።',
   'Look at them, Belay. Farmers, priests, singers. Yesterday they held ploughs.': 'እያቸው በላይ። ገበሬዎች፣ ቄሶች፣ አዝማሪዎች። ትናንት ሞፈር ነበር የያዙት።',
   'When this is over I will sleep for a week and eat for two.': 'ይህ ሲያልቅ ሳምንት ሙሉ እተኛለሁ፤ የሁለት ሰውም እበላለሁ።',
-  'Your grandfather is waiting by the fire. Do not make an old man wait.': 'አያትህ እሳቱ ዳር እየጠበቁህ ነው። ሽማግሌ አታስጠብቅ።',
   'I will not tell you to stay. I will only tell you to come back.': 'ቆይ አልልህም። ተመለስ ብቻ ነው የምልህ።',
   'I will come back, Emama.': 'እመለሳለሁ እማማ።',
   'When I was young, the ruler of Egypt sent an army with new rifles. Emperor Yohannes met it at Gundet, and again at Gura.':
@@ -225,12 +147,10 @@ export const LINES = {
   'She is six years old, Belay, and she is ahead of you.': 'ገና ስድስት ዓመቷ ነው በላይ፤ ግን ቀድማሃለች።',
   'Tell Dogali again, Ababa! Please!': 'የዶጋሊን እንደገና ይንገሩን አባባ! እባክዎ!',
   'Again? I told it yesterday, and the day before. Very well. Come close...': 'እንደገና? ትናንትም ከትናንት ወዲያም ነገርኳችሁ። ይሁን። ቀረብ በሉ...',
-  "My stories will still be here tomorrow. Gebre's patience will not.": 'ተረቶቼ ነገም እዚሁ ናቸው። የገብሬ ትዕግሥት ግን አይቆይም።',
   'You have learned it, Belay, and you have shared it. Now comes the third way.': 'ተምረሃታል በላይ፣ አካፍለሃታልም። አሁን ሦስተኛው መንገድ መጣ።',
   'To stand in front of it.': 'በፊቷ መቆም።',
   'Listen, Belay. No birds. Remember what it sounded like, and bring that sound home.':
     'ስማ በላይ። ወፍ የለም። ድምፁ እንዴት እንደነበር አስታውስ፤ ያንን ድምፅ ወደ ቤት መልሰው።',
-  'Greet your elders first. Then come and find me, goat-herd.': 'መጀመሪያ ሽማግሌዎችህን ሰላም በል። ከዚያ ወደ እኔ ና፣ ፍየል ጠባቂው።',
   "Steady hands. Steady breath. The rest is God's.": 'እጅህ ይጽና። ትንፋሽህ ይርጋ። የቀረው የእግዚአብሔር ነው።',
   'You cannot catch me, Belay! Nobody can!': 'አትይዘኝም በላይ! ማንም አይችልም!',
   'Will you come back and play when it is over?': 'ሲያልቅ ተመልሰህ ትጫወታለህ?',

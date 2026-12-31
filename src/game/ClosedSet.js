@@ -33,14 +33,14 @@ export class ClosedSet {
     g.systems.push(set);
   }
 
-  /** Takes the set away for good and brings the world back. */
-  close() {
+  /** Brings the world back. The set is gone for good, unless it is needed `again`. */
+  close({ again = false } = {}) {
     const { g, set } = this;
     for (const child of this.hidden) child.visible = true;
     g.stageFloor = null;
     g.systems.splice(g.systems.indexOf(set), 1);
     g.scene.remove(set.group);
-    this.free();
+    if (!again) this.free();
   }
 
   /** Gives back the graphics memory of everything made for this set alone. Bodies are shared with the village, so they stay. */

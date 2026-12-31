@@ -18,10 +18,18 @@ const NORTH = Math.PI; // toward the enemy
 const SOUTH = 0;
 const FACING_NORTH = 0; // the camera counts its turns from the other side
 const FACING_SOUTH = Math.PI;
-const BLUE_SASH = 0x2d4a7a;
 const FULL_SPEARS = 3;
 const ROUNDS = 5;
 const COLUMN_ALREADY_WALKED = 96; // metres of its road, when the level opens
+const HILL_FRONT = -40; // where the army stops until the guns are taken
+const MARKER_FROM = 26; // metres; closer enemies need no marker
+const RIFLE_RANGE = 22;
+const FIRST_LINE_PLACES = [
+  [-3, 14],
+  [3, 10],
+  [12, 12],
+  [8, 7],
+];
 const BOX_HEIGHT = 0.02; // how far the sitting pose is raised on an ammunition box
 
 const STERN = { browDown: 0.5 };
@@ -112,34 +120,35 @@ export class LevelFour extends Battle {
 
   async loadEnemies() {
     const { g } = this;
-    const [firstLine, gunCrew, lastLine, officer] = await Promise.all([
+    const [firstLine, gunCrew, lastLine, officer, woundedAskari] = await Promise.all([
       Promise.all([
-        askari(g, 'a1', -26, 74),
-        askari(g, 'a2', -32, 62, { sash: BLUE_SASH }),
-        askari(g, 'a3', -48, 48),
-        soldato(g, 's1', 8, 8),
+        soldato(g, 'v1', -3, 14, { range: RIFLE_RANGE }),
+        soldato(g, 'v2', 3, 10, { range: RIFLE_RANGE }),
+        soldato(g, 'v3', 12, 12, { range: RIFLE_RANGE }),
+        soldato(g, 's1', 8, 8, { range: RIFLE_RANGE }),
       ]),
       Promise.all([
-        soldato(g, 's2', -8, -54, { skill: 0.55 }),
-        soldato(g, 's3', 8, -54.5, { skill: 0.55 }),
-        askari(g, 'a4', -2, -57, { hp: 95, skill: 0.55 }),
-        askari(g, 'a5', 5, -58, { hp: 95, skill: 0.5, sash: BLUE_SASH }),
+        soldato(g, 's2', -8, -54, { skill: 0.55, range: RIFLE_RANGE }),
+        soldato(g, 's3', 8, -54.5, { skill: 0.55, range: RIFLE_RANGE }),
+        soldato(g, 'c1', -2, -57, { hp: 95, skill: 0.55 }),
+        soldato(g, 'c2', 5, -58, { hp: 95, skill: 0.5 }),
       ]),
       Promise.all([
         soldato(g, 's4', -8, -126, { skill: 0.6 }),
         soldato(g, 's5', 9, -127, { skill: 0.6 }),
         soldato(g, 's6', 0, -130, { skill: 0.6 }),
-        askari(g, 'a6', -4, -124, { hp: 100, skill: 0.6 }),
+        soldato(g, 's7', -4, -124, { hp: 100, skill: 0.6 }),
       ]),
       capitano(g, 'officer', 2, -133, { hp: 380, name: 'Italian officer' }),
+      askari(g, 'a4', -2, -57), // he does not fight here: Belay gives him water
     ]);
-    for (const enemy of [...firstLine, ...gunCrew, ...lastLine, officer]) {
+    for (const enemy of [...firstLine, ...gunCrew, ...lastLine, officer, woundedAskari]) {
       enemy.idle = enemy.rifle ? 'idle' : 'swordIdle';
       enemy.yaw = SOUTH;
       enemy.hidden = true;
       enemy.noLook = true;
     }
-    return { firstLine, gunCrew, lastLine: [...lastLine, officer], officer };
+    return { firstLine, gunCrew, lastLine: [...lastLine, officer], officer, woundedAskari };
   }
 
   equipEveryone() {
@@ -200,7 +209,7 @@ export class LevelFour extends Battle {
     for (const enemy of [...this.firstLine, ...this.gunCrew]) enemy.out = true;
     for (const friend of [g.cast.gebre, ...this.friends]) this.put(friend, (Math.random() - 0.5) * 14, -60, NORTH);
     this.put(g.player, 0, -57, NORTH);
-    g.host.front = -40;
+    g.battlefield.jumpTo(-40);
     this.followers();
   }
 
@@ -241,8 +250,7 @@ export class LevelFour extends Battle {
 
   async morning() {
     await this.firstLight();
-    await this.valley();
-    await this.gunHill();
+    await this.valleyAndHill();
   }
 
   async firstLight() {
@@ -284,8 +292,27 @@ export class LevelFour extends Battle {
     this.cine(false);
     g.rig.yaw = FACING_NORTH;
     this.followers();
+    this.offerKoster();
     g.host.front = 26;
     g.war.volley = 0.9;
+  }
+
+  /** Koster waits beside Belay: into the valley on horseback, or on foot, as the player likes. */
+  offerKoster() {
+    const { g, koster } = this;
+    const { pos } = g.player;
+    koster.place(pos.x + 2.6, pos.z + 0.6, NORTH);
+    koster.hold = false;
+    koster.follow = true;
+    g.cavalry = true;
+  }
+
+  leaveKoster() {
+    const { g, koster } = this;
+    if (g.player.riding) g.player.riding.dismount(true);
+    koster.follow = false;
+    koster.hold = true;
+    g.cavalry = false;
   }
 
   takeShield() {
@@ -311,7 +338,8 @@ export class LevelFour extends Battle {
     const fireUntilStopped = async () => {
       for (let shot = 0; firing; shot++) {
         await g.wait(pause + Math.random() * 1.5);
-        const { pos, vel, out } = g.player;
+        const { pos, out, riding, yaw } = g.player;
+        const vel = riding ? { x: Math.sin(yaw) * riding.v, z: Math.cos(yaw) * riding.v } : g.player.vel;
         if (!firing || out || pos.z < -34) continue; // too close for the guns
         const x = pos.x + vel.x * 1.7 + (Math.random() - 0.5) * 6;
         const z = Math.max(-30, pos.z + vel.z * 1.7 + (Math.random() - 0.5) * 6);
@@ -324,66 +352,57 @@ export class LevelFour extends Battle {
     };
   }
 
-  async valley() {
+  /** The valley and the gun hill are one fight. Belay may ride straight to the guns, or clear the valley first. */
+  async valleyAndHill() {
     const { g } = this;
-    const { gebre, zewde, worku, alemu, tariku } = g.cast;
-    const { valley, rally } = LINES;
-    const line = [
-      [-3, 14],
-      [3, 10],
-      [12, 12],
-      [8, 7],
-    ];
-    this.firstLine.forEach((enemy, i) => this.put(enemy, ...line[i], SOUTH));
-    this.advance([
-      [zewde, 6, 38],
-      [worku, 12, 36],
-      [alemu, 0, 38],
-      [tariku, 18, 38],
-      [gebre, -5, 40],
-    ]);
+    const { valley, rally, dawn, guns } = LINES;
+    FIRST_LINE_PLACES.forEach((place, i) => this.put(this.firstLine[i], ...place, SOUTH));
+    for (const enemy of [...this.firstLine, ...this.gunCrew]) {
+      enemy.hidden = false;
+      enemy.holds = true;
+    }
     this.stopGuns = this.startBombardment(3.4);
-    this.setObjective(valley.objective);
-    g.setMarker({ x: 8, z: 30, h: 2 });
-    await g.until(() => g.player.pos.z < 46);
-    g.setMarker(null);
-    g.host.front = 2;
-    await this.fightOn(this.firstLine, ...valley.objective, {
+    g.hours.turn('noon', 180);
+    g.systems.push(this.advanceWithBelay);
+    this.watchHill();
+    await this.fightOn([...this.firstLine, ...this.gunCrew], ...valley.objective, {
       tips: [
-        [rally.hint, () => g.marks.rally, 14],
+        [dawn.rideHint, () => this.koster.rider === g.player, 9],
+        [rally.hint, () => g.marks.rally, 12],
         [valley.shieldTip, () => g.marks.block, 10],
+        [guns.rifleTip, () => g.marks.rifleShot, 12],
       ],
     });
+    g.systems.splice(g.systems.indexOf(this.advanceWithBelay), 1);
+    g.setMarker(null);
+    await g.wait(1.2);
   }
 
-  async gunHill() {
+  /** The army follows Belay forward, and the gold marker shows the nearest enemies who still stand. */
+  advanceWithBelay = {
+    update: () => {
+      const { g } = this;
+      const { player, battlefield } = g;
+      battlefield.front = Math.min(battlefield.front, Math.max(HILL_FRONT, player.pos.z - 10));
+      const standing = g.foes.filter((foe) => !foe.out).sort((a, b) => a.distTo(player) - b.distTo(player));
+      const [nearest] = standing;
+      g.setMarker(nearest && nearest.distTo(player) > MARKER_FROM ? { x: nearest.pos.x, z: nearest.pos.z, h: 2 } : null);
+    },
+  };
+
+  /** What to do next depends on what is left. The guns fall silent as soon as their crew is beaten. */
+  async watchHill() {
     const { g, guns } = this;
-    const { gebre, zewde, worku, alemu, tariku } = g.cast;
-    const { guns: lines } = LINES;
-    for (const enemy of this.gunCrew) enemy.hidden = false;
-    g.host.front = -40;
-    g.war.volley = 1.2;
-    this.advance([
-      [gebre, -4, -30],
-      [zewde, 7, -28],
-      [worku, -9, -30],
-      [alemu, 11, -31],
-      [tariku, 2, -27],
-    ]);
-    g.hours.turn('noon', 60);
-    this.setObjective(lines.approach);
-    g.ui.hint(lines.approachHint, 8);
-    g.setMarker({ x: 2, z: -44, h: 2 });
-    await g.until(() => g.player.pos.z < -33);
-    g.setMarker(null);
-    await this.fightOn(this.gunCrew, ...lines.objective, {
-      tips: [[lines.rifleTip, () => g.marks.rifleShot, 12]],
-    });
+    const { valley, guns: lines } = LINES;
+    const isBeaten = (group) => group.every((enemy) => enemy.out);
+    await g.until(() => isBeaten(this.firstLine) || isBeaten(this.gunCrew));
+    if (!isBeaten(this.gunCrew)) this.setObjective(lines.approach);
+    else this.setObjective(valley.objective);
+    await g.until(() => isBeaten(this.gunCrew));
     this.stopGuns();
     for (const gun of guns.guns) gun.userData.taken = true;
     guns.flag.visible = false;
     g.ui.flash(...lines.flash);
-    await g.wait(1.6);
   }
 
   /* ---------------------------------------------------------------- noon */
@@ -399,10 +418,11 @@ export class LevelFour extends Battle {
     const { player, cast, audio } = g;
     const { gebre, woman3: almaz } = cast;
     const { wound } = LINES;
+    this.leaveKoster();
     this.cine();
     g.allies = [];
     g.war.volley = 0.35;
-    g.host.front = -52;
+    g.battlefield.jumpTo(-104); // the fight goes on in the field behind the hill
     g.soundtrack.setMarching(false);
     this.put(player, 0, -60, NORTH);
     this.put(gebre, 2.4, -58.6, NORTH - 0.6);
@@ -468,7 +488,7 @@ export class LevelFour extends Battle {
     const { cast } = g;
     const { tariku } = cast;
     const { care } = LINES;
-    const [, , woundedAskari] = this.gunCrew;
+    const { woundedAskari } = this;
     const [woundedSoldier] = this.gunCrew;
     const [, tarikuSeat, askariSeat, soldierSeat] = BOX_SEATS;
     this.disarmAndSeat(tariku, tarikuSeat, 0.8);
@@ -529,6 +549,7 @@ export class LevelFour extends Battle {
     person.out = false;
     person.state = 'free';
     person.isEnemy = false;
+    person.hidden = false;
     person.ch.release(0.1);
     this.seat(person, place, yaw);
     person.ch.setMood(TIRED);
@@ -580,10 +601,13 @@ export class LevelFour extends Battle {
       [tariku, -10, -108],
     ]);
     this.setObjective(field.approach);
+    this.offerKoster();
+    g.ui.hint(LINES.dawn.rideHint, 9);
     g.setMarker({ x: 3, z: -112, h: 2 });
     await g.until(() => player.pos.z < -106);
     g.setMarker(null);
 
+    this.leaveKoster();
     this.cine();
     this.put(player, 0, -112, NORTH);
     this.put(officer, 1, -127, SOUTH);
@@ -595,6 +619,7 @@ export class LevelFour extends Battle {
     g.audio.fury();
     this.cine(false);
     g.rig.yaw = FACING_NORTH;
+    this.offerKoster();
     await this.fightOn(this.lastLine, ...field.objective, {
       tips: [
         [field.rallyTip, () => g.marks.rally, 10],
@@ -607,6 +632,7 @@ export class LevelFour extends Battle {
 
   async evening() {
     const { g } = this;
+    this.leaveKoster();
     const { player, cast, ui, audio } = g;
     const { gebre, woman3: almaz, zewde } = cast;
     const { victory } = LINES;
@@ -615,8 +641,9 @@ export class LevelFour extends Battle {
     g.allies = [];
     g.rally = null;
     g.war.volley = 0;
-    g.host.front = -40;
-    for (const enemy of [...this.firstLine, ...this.gunCrew, ...this.lastLine]) enemy.hidden = true;
+    g.host.front = -48;
+    g.battlefield.win();
+    for (const enemy of [...this.firstLine, ...this.gunCrew, ...this.lastLine, this.woundedAskari]) enemy.hidden = true;
     g.hours.turn('evening');
     g.soundtrack.setMarching(false);
     g.soundtrack.setCelebrating(true);

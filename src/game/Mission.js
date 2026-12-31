@@ -5,6 +5,9 @@ import { LevelTwo } from './LevelTwo.js';
 import { LevelThree } from './LevelThree.js';
 import { FiresideTale } from './FiresideTale.js';
 import { FeastDance } from './FeastDance.js';
+import { FreeMorning } from './FreeMorning.js';
+import { WayOut } from './WayOut.js';
+import { choose } from './choose.js';
 import { RideToWar } from './RideToWar.js';
 import { RoyalCall } from './RoyalCall.js';
 import { VillageMorning } from './VillageMorning.js';
@@ -13,8 +16,6 @@ import { text } from '../text/index.js';
 import { Audience } from './Audience.js';
 import { LevelFour } from './LevelFour.js';
 import { LevelSky } from './LevelSky.js';
-import { Training } from './Training.js';
-import { TRAINING } from '../data/levels.js';
 
 const ADWA_CHAPTER = 7;
 
@@ -64,7 +65,7 @@ const CHAT = {
   woman2: NEIGHBOURS,
   woman3: NEIGHBOURS,
   mother: [
-    [[['mother', 'Your grandfather is waiting by the fire. Do not make an old man wait.', { smile: 0.5 }]]],
+    [[['mother', 'Dance, eat, ride! Today nobody gives you any work.', { smile: 0.8 }]]],
     [
       [
         ['mother', 'I will not tell you to stay. I will only tell you to come back.', { browUp: 0.8, frown: 0.5 }],
@@ -93,7 +94,6 @@ const CHAT = {
         ['kidC', 'Tell Dogali again, Ababa! Please!', { smile: 1 }],
         ['elder', 'Again? I told it yesterday, and the day before. Very well. Come close...', { smile: 0.9 }],
       ],
-      [['elder', "My stories will still be here tomorrow. Gebre's patience will not.", { smile: 0.7 }]],
     ],
     [
       [
@@ -104,7 +104,7 @@ const CHAT = {
     ],
   ],
   gebre: [
-    [[['gebre', 'Greet your elders first. Then come and find me, goat-herd.', { smile: 0.4 }]]],
+    [[['gebre', 'Go and dance, goat-herd. Tomorrow your arms will ache.', { smile: 0.4 }]]],
     [[['gebre', "Steady hands. Steady breath. The rest is God's.", { browDown: 0.4 }]]],
   ],
   kidD: [
@@ -151,8 +151,8 @@ export class Mission {
   constructor(game) {
     this.g = game;
   }
-  /** Over-the-shoulder conversation. Lines: [speaker, text, {mood, clip}]. 'me' is Belay. */
-  async talk(npc, lines, { stay = false } = {}) {
+  /** Over-the-shoulder conversation. Lines: [speaker, text, {mood, clip}]. 'me' is Belay. The player may leave it, or the longer scene whose `wayOut` is given. */
+  async talk(npc, lines, { stay = false, wayOut = null } = {}) {
     const g = this.g,
       p = g.player;
     g.talking = true;
@@ -176,7 +176,9 @@ export class Mission {
     p.crouch = false;
     if (p.state === 'free') p.ch.play('idle', 0.3);
     let n = 0;
+    const leaving = wayOut ?? new WayOut(g);
     for (const [who, text, o = {}] of lines) {
+      if (leaving.taken) break;
       const sp = who === 'me' ? p : who,
         ot = who === 'me' ? npc : p,
         h = sp.ch.bones.Head.getWorldPosition(V()),
@@ -223,15 +225,17 @@ export class Mission {
       if (sp.isNpc) sp.ch.play(sp.idle, 0.4);
       n++;
     }
+    if (!wayOut) leaving.close();
     npc.hidden = false;
     p.ch.root.visible = true;
     if (!stay) this.endTalk();
   }
-  endTalk() {
+  /** The camera returns to Belay within `blend` seconds. */
+  endTalk(blend = 1) {
     const g = this.g;
     g.ui.endSay();
     g.ui.cine(false);
-    g.rig.end(1);
+    g.rig.end(blend);
     g.player.control = true;
     g.talking = false;
     g.player.weapon.visible = g.player.tail.mesh.visible = true;
@@ -247,22 +251,6 @@ export class Mission {
     await g.until(done);
     g.setMarker(null);
   }
-  /** Story conversations start when Belay walks up, so nobody can miss one; E works too. */
-  meet(npc, title, text, label) {
-    const g = this.g,
-      p = g.player;
-    g.interact = { npc, label: label || `Talk to ${npc.name}` };
-    return this.goal(
-      title,
-      text,
-      npc,
-      () => npc.met || (p.control && !g.talking && !npc.walking && !npc.dest && p.state === 'free' && p.distTo(npc) < 2.5),
-    ).then(() => {
-      npc.met = false;
-      g.interact = null;
-    });
-  }
-
   /** Called while the game loads: Level One has a feast, a story and the Emperor's call, and in Level Four Belay stands before him. */
   async prepare() {
     if (this.g.level === ADWA_CHAPTER) {
@@ -284,6 +272,7 @@ export class Mission {
   endNewYear() {
     if (!this.festival) return;
     this.dance.end();
+    this.tale.forget();
     this.festival.close();
     this.g.sendMareHome(this.mare);
     this.festival = this.mare = null;
@@ -301,10 +290,6 @@ export class Mission {
       return new LevelThree(this.g, this).run();
     }
     if (from === 6) return new LevelSky(this.g, this).run();
-    if (from === TRAINING.chapter) {
-      this.arm();
-      return new Training(this.g, this).run();
-    }
     if (from === ADWA_CHAPTER) {
       this.arm();
       return new LevelFour(this.g, this).run();
@@ -335,82 +320,26 @@ export class Mission {
       g.rig.end(1.4);
       p.control = true;
       g.talking = false;
-      g.marks = {};
-      /* 2. Down to the feast on horseback, and into the circle */
-      await this.dance.ride();
-      await this.dance.contest();
-      /* 3. The old man's story. Conversations begin by themselves when Belay walks up. */
-      this.practice();
-      await this.meet(elder, 'Greet your grandfather', 'Ababa Tessema sits by the fire, beside the dance.');
-      this.tale.onVillageHidden = () => this.endNewYear();
-      await this.tale.tell(elder);
-      this.endNewYear();
-    } else if (from === 1) {
-      p.pos.set(-26, g.terrain.height(-26, 14), 14);
-      p.control = true;
+      /* 2. The morning is the player's own, until he hears the runner */
+      await new FreeMorning(g, this).live();
     }
     if (from < 2) {
-      /* 4. The veteran's lesson */
-      await this.meet(gebre, 'The training yard', 'Balambaras Gebre teaches the village youths west of the fire.');
-      await this.talk(gebre, [
-        [gebre, 'So the goat-herd wants to be a lion.', { mood: { browDown: 0.4 } }],
-        ['me', 'Balambaras, my grandfather says you have faced the Italians. Were you afraid?', { mood: { browUp: 0.7 } }],
-        [
-          gebre,
-          'Only a fool is not. I was at Dogali. Their rifles spoke like thunder, and still we went forward, because our homes were behind us.',
-          { mood: { browDown: 0.5 } },
-        ],
-        ['me', 'Then teach me. I want to stand where you stood.', { mood: { browDown: 0.5 } }],
-        [gebre, 'Good. But a lion does not begin with his teeth. He begins with his feet.', { mood: { smile: 0.4 } }],
-        [gebre, 'Alemu! Take a staff. Show our friend how the ground tastes.', { mood: { smile: 0.5 }, clip: 'call' }],
-      ]);
-      await alemu.walkTo(T.x + 1.5, T.z - 1.5, { stop: 0.5 });
-      await this.duel(
-        [alemu],
-        'Spar with Alemu',
-        'Lower his guard. No one is truly hurt in the training yard.',
-        [
-          ['[attack] Strike three times without stopping to land a finisher', () => p.finishers > 0, 9],
-          ['[heavy] A heavy blow is slower and breaks a guard', () => g.marks.heavy, 8],
-          ['[block] Raise your guard when the gold mark flashes', () => g.marks.block, 10],
-          ['[block] Raise it just as the blow lands to parry', () => g.marks.parry, 9],
-          ['[dodge] Roll clear of a strike', () => g.marks.dodge, 12],
-        ],
-        true,
-      );
-      await this.talk(
-        gebre,
-        [
-          [gebre, 'Hm. The broom has become a staff.', { mood: { smile: 0.7 }, clip: 'yes' }],
-          [
-            gebre,
-            'When your courage is full, do not hold it back. Let it out all at once, like the lion whose mane I wear.',
-            { mood: { browDown: 0.3 } },
-          ],
-        ],
-        { stay: true },
-      );
-      p.tail.mesh.visible = true;
-      /* 5. The Emperor's call ends the peace, and the news reaches the village */
-      await this.royalCall?.play();
+      /* 3. The Emperor's call ends the peace, and the news reaches the village */
+      await this.royalCall?.play({ onHidden: () => this.endNewYear() });
       await this.news(kebede, elder, gebre, mother);
     }
     if (from < 3) {
-      /* 6. The trial */
-      await this.meet(gebre, 'Prove yourself', 'Gebre is choosing who will march. Ask to go with him.');
-      await this.talk(gebre, [
-        ['me', 'Take me with you, Balambaras. I can carry water, messages, anything.', { mood: { browUp: 0.7 } }],
-        [gebre, 'You are young, Belay. War is not a song.', { mood: { browDown: 0.5 } }],
-        ['me', 'Then test me. If I fall, I will stay with the goats.', { mood: { browDown: 0.9 } }],
-        [gebre, 'Alemu! Tariku! Both of you. Do not be kind to him.', { mood: { browDown: 0.4 }, clip: 'call' }],
+      /* 4. A place in the army: ask for it, or fight for it first */
+      const { goal, sword, trial } = text.yard;
+      ui.objective(goal.title, goal.body);
+      g.audio.objective();
+      const wish = await choose(g, [
+        { ...sword, at: gebre },
+        { ...trial, at: alemu },
       ]);
-      p.gain(100);
-      alemu.walkTo(T.x + 2, T.z - 2.4, { stop: 0.5 });
-      await tariku.walkTo(T.x - 2, T.z - 2.4, { stop: 0.5 });
-      await this.duel([alemu, tariku], 'The trial', 'Stand against Alemu and Tariku together.', [
-        ["[fury] Your courage is full: release Lion's Fury", () => g.marks.fury],
-      ]);
-      await this.giveSword(gebre);
+      const isTested = wish.at === alemu;
+      if (isTested) await this.trial();
+      await this.giveSword(gebre, isTested);
       await rideToWar.giveKoster();
       await rideToWar.mountUp();
     } else {
@@ -418,7 +347,7 @@ export class Mission {
       await rideToWar.startOutside();
       p.control = true;
     }
-    /* 7. The ridge: Gebre and Belay ride out to the army */
+    /* 5. The ridge: Gebre and Belay ride out to the army */
     const R = PLACES.ridge;
     g.host.start();
     g.audio.mode = 'war';
@@ -456,20 +385,6 @@ export class Mission {
       gebre.title,
       'From Shewa and Gojjam, from Wello and Harar, from Tigray. They do not all speak one tongue, Belay. But they all heard the same drum.',
     );
-    {
-      const a = p.ch.bones.Head.getWorldPosition(V());
-      g.rig.play({
-        from: a.clone().add(V(0.75, 0.05, -1.35)),
-        to: a.clone().add(V(0.45, 0.02, -1.15)),
-        lookFrom: a.clone(),
-        time: 7,
-        fov: 32,
-      });
-      p.ch.setMood({ browDown: 0.35, browUp: 0.3 });
-    }
-    p.ch.talking = true;
-    await ui.say('Belay', 'በላይ', 'Then I will learn every one of their songs before we reach the end of the road.');
-    p.ch.talking = false;
     ui.endSay();
     g.rig.play({ from: y(R.x + 2, EZ + 6, 3.6), to: y(R.x + 5, EZ + 14, 11), lookFrom: V(R.x - 6, -2, R.z - 60), time: 16, fov: 48 });
     g.audio.drum(0.9, 55);
@@ -501,8 +416,8 @@ export class Mission {
     p.weapon = hold(p.ch, shotel());
     p.sword = true;
   }
-  /** The veteran rewards the trial with his own first sword. */
-  async giveSword(gebre) {
+  /** The veteran gives his own first sword to the one who asks, or who has just passed the trial. */
+  async giveSword(gebre, isTested) {
     const g = this.g,
       p = g.player,
       ui = g.ui,
@@ -514,9 +429,9 @@ export class Mission {
     await this.talk(
       gebre,
       [
-        [gebre, 'Two of them. And still you stand.', { mood: { browUp: 0.6, smile: 0.4 } }],
-        ['me', 'My knees are shaking, Balambaras.', { mood: { browUp: 0.8, smile: 0.4 } }],
-        [gebre, 'So were mine, the first time. Put down the staff, Belay. A herder carries a staff.', { mood: { smile: 0.4 } }],
+        ...(isTested
+          ? [[gebre, 'Two of them. And still you stand.', { mood: { browUp: 0.6, smile: 0.4 } }]]
+          : [['me', 'Take me with you, Balambaras. I can carry water, messages, anything.', { mood: { browUp: 0.7 } }]]),
         [
           gebre,
           'This was my first sword. My father placed it in my hand, as I place it in yours.',
@@ -571,7 +486,6 @@ export class Mission {
     npc.face(p.pos);
   }
 
-  /** Opening story: who Belay is, what is coming, and his mother's errand. */
   /** Belay, his mother and the old mare on the hill above the village. */
   async prologue() {
     const g = this.g,
@@ -588,7 +502,6 @@ export class Mission {
       time: 9,
       fov: 40,
     });
-    await ui.say('The story', '', "This is Belay. He herds goats, and he dreams of the warriors in his grandfather's stories.");
     mother.pos.set(p.pos.x - 1.7, g.terrain.height(p.pos.x - 1.7, p.pos.z + 0.9), p.pos.z + 0.9);
     await this.talk(
       mother,
@@ -634,7 +547,7 @@ export class Mission {
       bd = 2.3;
     for (const k in CHAT) {
       const n = c[k];
-      if (!n || n === busy || n.hidden || n.out || n.dest || n.walking || n.noLook) continue;
+      if (!n || n === busy || !CHAT[k][this.moodOfTalk].length || n.hidden || n.out || n.dest || n.walking || n.noLook) continue;
       const d = p.distTo(n);
       if (d < bd) {
         bd = d;
@@ -643,9 +556,13 @@ export class Mission {
     }
     return best;
   }
+  /** Which small talk fits the hour: 0 in peace, 1 after the news. */
+  get moodOfTalk() {
+    return this.g.moodT > 0.5 ? 1 : 0;
+  }
   async chat(k) {
     const c = this.g.cast,
-      set = CHAT[k][this.g.moodT > 0.5 ? 1 : 0],
+      set = CHAT[k][this.moodOfTalk],
       n = c[k];
     n.chats = (n.chats || 0) + 1;
     const lines = set[(n.chats - 1) % set.length];
@@ -696,7 +613,8 @@ export class Mission {
       n.ch.setMood({ browUp: 0.5 });
     }
     g.rig.play({ from: y(4.6, -4.4, 2.6), to: y(3.6, -3.4, 2.1), lookFrom: y(0.2, 0.2, 1.1), time: 6, fov: 44 });
-    await run;
+    const wayOut = new WayOut(g);
+    await Promise.race([run, g.until(() => wayOut.taken)]);
     kebede.face(elder.pos);
     const shot = (n, s = 1, dist = 1.55) => {
       const h = n.ch.bones.Head.getWorldPosition(V()),
@@ -705,6 +623,7 @@ export class Mission {
       g.rig.play({ from: f, to: f.clone().lerp(h, 0.09), lookFrom: h.clone().add(V(0, -0.06, 0)), time: 7, fov: 33 });
     };
     const say = async (n, t, mood, s) => {
+      if (wayOut.taken) return;
       const c = n.ch;
       await g.wait(0.05);
       shot(n, s);
@@ -729,17 +648,13 @@ export class Mission {
       W,
       1,
     );
-    await say(mother, 'God protect us. How far have they come?', { browUp: 1, frown: 0.6 }, -1);
-    await say(g.cast.kidA, 'Ababa, will they come here too?', { browUp: 1, frown: 0.7 }, 1);
-    await say(elder, 'Not while there are hands to stop them, little one.', { browDown: 0.5 }, 1);
     await say(kebede, 'Deep into Tigray. They have taken towns and raised their flag there. They say the whole land is theirs.', W, 1);
     await say(p, 'Theirs? But we are here. We have always been here.', { browDown: 0.5, browUp: 0.6 }, 1);
-    await say(gebre, 'What does the Emperor say? Speak, boy.', G, -1);
-    [0, 0.45, 0.9].forEach((t) => g.after(t, () => g.audio.drum(0.6, 58)));
-    await say(kebede, text.call.messenger.arrives, { browDown: 0.5, browUp: 0.4 }, -1);
-    await say(kebede, text.call.messenger.asks, { browDown: 0.3 }, 1);
+    await say(kebede, text.call.asks, { browDown: 0.5, browUp: 0.4 }, -1);
     await say(gebre, 'Then it has come. Every one who can march, to the training yard. We leave with the new moon.', G, 1);
-    await say(p, 'The birds. Ababa... the birds have stopped.', { browUp: 1, frown: 0.4 }, -1);
+    /* the old man taught him to listen for them, if he stayed to hear the story */
+    if (this.tale?.isTold) await say(p, 'The birds. Ababa... the birds have stopped.', { browUp: 1, frown: 0.4 }, -1);
+    wayOut.close();
     ui.endSay();
     ui.cine(false);
     g.rig.end(1.2);
@@ -748,27 +663,77 @@ export class Mission {
     p.ch.setMood({ browDown: 0.3 });
     kebede.idle = 'idle';
     const T = PLACES.training;
+    const inHaste = { run: true };
     gebre
-      .follow([
-        [-14, 6],
-        [-26, 13],
-        [T.x + 2.5, T.z + 1],
-      ])
+      .follow(
+        [
+          [-14, 6],
+          [-26, 13],
+          [T.x + 2.5, T.z + 1],
+        ],
+        inHaste,
+      )
       .then(() => {
         gebre.yaw = 1.6;
       });
-    g.cast.alemu.follow([
-      [-15, 7],
-      [-27, 14],
-      [T.x + 1, T.z - 4],
-    ]);
-    g.cast.tariku.follow([
-      [-13, 5],
-      [-25, 12],
-      [T.x - 2, T.z - 4],
-    ]);
+    g.cast.alemu.follow(
+      [
+        [-15, 7],
+        [-27, 14],
+        [T.x + 1, T.z - 4],
+      ],
+      inHaste,
+    );
+    g.cast.tariku.follow(
+      [
+        [-13, 5],
+        [-25, 12],
+        [T.x - 2, T.z - 4],
+      ],
+      inHaste,
+    );
     mother.walkTo(3.6, 2.4);
     kebede.walkTo(2.2, 0.4);
+  }
+
+  /** Tariku shows Belay how to fight, for as long as Belay stands. */
+  async lesson() {
+    const g = this.g,
+      p = g.player,
+      { gebre, tariku } = g.cast;
+    await this.talk(gebre, [
+      ['me', 'Balambaras, my grandfather says you have faced the Italians. Were you afraid?', { mood: { browUp: 0.7 } }],
+      [
+        gebre,
+        'Only a fool is not. I was at Dogali. Their rifles spoke like thunder, and still we went forward, because our homes were behind us.',
+        { mood: { browDown: 0.5 } },
+      ],
+      [gebre, 'Tariku! Take a staff. Show our friend how the ground tastes.', { mood: { smile: 0.5 }, clip: 'call' }],
+    ]);
+    await this.duel(
+      [tariku],
+      'Spar with Tariku',
+      'Lower his guard. No one is truly hurt in the training yard.',
+      [
+        ['[attack] Strike three times without stopping to land a finisher', () => p.finishers > 0, 9],
+        ['[heavy] A heavy blow is slower and breaks a guard', () => g.marks.heavy, 8],
+        ['[block] Raise your guard when the gold mark flashes', () => g.marks.block, 10],
+        ['[block] Raise it just as the blow lands to parry', () => g.marks.parry, 9],
+        ['[dodge] Roll clear of a strike', () => g.marks.dodge, 12],
+      ],
+      true,
+    );
+    await this.talk(gebre, [[gebre, 'Hm. The broom has become a staff.', { mood: { smile: 0.7 }, clip: 'yes' }]]);
+  }
+
+  async trial() {
+    const g = this.g,
+      { alemu, tariku } = g.cast;
+    await g.until(() => !tariku.walking);
+    g.player.gain(100);
+    await this.duel([alemu, tariku], 'The trial', 'Stand against Alemu and Tariku together.', [
+      ["[fury] Your courage is full: release Lion's Fury", () => g.marks.fury],
+    ]);
   }
 
   /** Runs a sparring bout with optional sequential tips; losing simply restarts it. */

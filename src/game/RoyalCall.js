@@ -4,10 +4,11 @@ import { text } from '../text/index.js';
 import { Court } from '../world/Court.js';
 import { PLACES } from '../world/layout.js';
 import { ClosedSet } from './ClosedSet.js';
+import { WayOut } from './WayOut.js';
 
 const DRUM_PITCH = 52;
 const SECONDS_BETWEEN_BEATS = 0.95;
-const CARD_SECONDS = 5;
+const CARD_SECONDS = 4;
 
 /** What ends the peace of the village: Emperor Menelik II, with Empress Taytu beside him, calls his people. */
 export class RoyalCall {
@@ -25,40 +26,40 @@ export class RoyalCall {
     this.shots = this.planShots();
   }
 
-  async play() {
-    const { g, court, shots } = this;
+  /** `onHidden` is the moment to change the village unseen. */
+  async play({ onHidden }) {
+    const { g } = this;
     const { ui } = g;
-    const { opening, menelik, travels } = text.call;
+    const { opening } = text.call;
+    const wayOut = new WayOut(g);
 
     g.talking = true;
     ui.cine(true);
     ui.card(opening.native, opening.title, opening.body, null, true);
     this.beatDrum(4);
-    await g.wait(CARD_SECONDS);
-
+    onHidden();
+    await wayOut.wait(CARD_SECONDS);
     this.enterHall();
+    await this.showHall(wayOut);
+    wayOut.close();
+    this.leaveHall();
+  }
+
+  async showHall(wayOut) {
+    const { g, court, shots } = this;
+    const { ui } = g;
     this.film(shots.hall);
     await g.wait(0.3); // one moment for the light and the camera to settle
     ui.hideCard();
-    this.beatDrum(3);
-    await g.wait(5.5);
-    this.film(shots.lion);
-    await g.wait(3.2);
-
-    const views = [shots.emperor, shots.together, shots.emperorClose, shots.empress, shots.emperor];
-    for (let i = 0; i < CALL.length; i++) {
-      this.film(views[i]);
-      await this.speak(court.emperor, menelik, CALL[i], text.call.lines[i]);
+    if (!wayOut.taken) this.beatDrum(3);
+    await wayOut.wait(4);
+    const views = [shots.emperor, shots.together, shots.emperorClose];
+    for (const [i, view] of views.entries()) {
+      if (wayOut.taken) break;
+      this.film(view);
+      await this.speak(court.emperor, text.call.menelik, CALL[i], text.call.lines[i]);
     }
     ui.endSay();
-
-    this.film(shots.leaving);
-    this.beatDrum(3);
-    await g.wait(4.4);
-    ui.card(travels.native, travels.title, travels.body, null, true);
-    this.beatDrum(3, 0.4);
-    await g.wait(CARD_SECONDS);
-    this.leaveHall();
   }
 
   enterHall() {
@@ -80,12 +81,10 @@ export class RoyalCall {
     const at = (...point) => this.court.at(...point);
     return {
       hall: { from: at(0.7, 2.5, 5.0), to: at(0.15, 1.9, 4.7), lookFrom: at(0, 1.7, -0.4), lookTo: at(0, 1.35, -0.4), time: 6, fov: 58 },
-      lion: { from: at(-0.75, 0.75, 3.1), to: at(-1.0, 0.8, 2.8), lookFrom: at(-2.05, 0.8, 1.1), time: 4, fov: 40 },
       together: { from: at(0.1, 1.75, 3.9), to: at(0, 1.72, 3.4), lookFrom: at(0, 1.2, -0.4), time: 10, fov: 42 },
       emperor: { from: at(-0.35, 1.75, 2.1), to: at(-0.5, 1.75, 1.75), lookFrom: at(-0.86, 1.38, -0.35), time: 9, fov: 42 },
       emperorClose: { from: at(-0.45, 1.72, 1.5), to: at(-0.55, 1.72, 1.25), lookFrom: at(-0.86, 1.46, -0.1), time: 9, fov: 38 },
       empress: { from: at(0.45, 1.6, 1.45), to: at(0.55, 1.6, 1.2), lookFrom: at(0.86, 1.28, -0.1), time: 9, fov: 38 },
-      leaving: { from: at(0, 1.75, 3.6), to: at(0, 2.3, 5.0), lookFrom: at(0, 1.35, -0.4), lookTo: at(0, 1.6, -0.4), time: 5, fov: 56 },
     };
   }
 

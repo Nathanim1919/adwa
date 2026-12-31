@@ -44,6 +44,7 @@ export default {
     me: 'Me? Worku is twice my age!',
     complain: 'And you found them in the dark while I slept. Lead, little brother. I will complain later.',
     flash: ['SHIELD', 'ጋሻ'],
+    rideHint: '[interact] Ride Koster into the valley: gallop through them, and [attack] to cut from the saddle',
     cry: 'For Desta! For everyone who walked here! With me!',
   },
   rally: {

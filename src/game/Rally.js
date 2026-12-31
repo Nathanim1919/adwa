@@ -32,6 +32,7 @@ export class Rally {
     g.audio.drum(1, 50);
     for (const friend of g.allies) this.hearten(friend);
     for (const foe of g.foes) this.startle(foe);
+    g.battlefield?.rally(g.player.pos);
   }
 
   hearten(friend) {

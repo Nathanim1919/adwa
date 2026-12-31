@@ -206,6 +206,7 @@ export class War {
     if (dmg)
       for (const n of [...g.foes, ...g.allies])
         if (!n.out && n !== by && Math.hypot(n.pos.x - x, n.pos.z - z) < r * 0.9) g.fell(n, src, dmg * 1.4);
+    g.battlefield?.blast(x, z, r);
     g.onBlast?.(x, z, r);
   }
   /** A house or cart that keeps burning, with a leaning column of smoke. */

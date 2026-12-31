@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { QUALITY } from '../core/Renderer.js';
-import { TRAINING, introOf, levelOfChapter } from '../data/levels.js';
+import { introOf, levelOfChapter } from '../data/levels.js';
 import { LINES, NAMES } from '../text/amharic.js';
 import { text } from '../text/index.js';
 import { LevelPicker } from './LevelPicker.js';
@@ -10,6 +10,8 @@ const RETICLE_OPENING = 1.6; // how much wider the ring is when aiming starts
 const HELP = [
   ['W A S D', 'Move'],
   ['Mouse', 'Look around'],
+  ['Mouse wheel', "Zoom out, or in until you look through Belay's eyes"],
+  ['Z', 'Next view: usual, far, through his eyes, close'],
   ['Shift', 'Run'],
   ['Space', 'Jump'],
   ['C', 'Crouch'],
@@ -35,6 +37,8 @@ const HELP = [
 function touchLabel(prompt) {
   if (prompt.startsWith('Ride')) return 'Ride';
   if (prompt.startsWith('Get')) return 'Get off';
+  if (prompt.startsWith('Dance')) return 'Dance';
+  if (prompt.startsWith('Spar') || prompt.startsWith('Fight')) return 'Fight';
   return prompt === text.rifle.take ? 'Take' : 'Talk';
 }
 const firstGesture = () =>
@@ -48,12 +52,13 @@ export class UI {
     this.levelPicker = new LevelPicker((level) => game.playLevel(level));
     this.v = new THREE.Vector3();
     this.bars = new Map();
+    this.markers = [];
     /* Any click or tap continues a conversation; the event is swallowed so it never also swings the staff. */ const go = (e) => {
       if (
         !this.advance ||
         game.paused ||
         e.button > 0 ||
-        e.target.closest?.('.skip') ||
+        e.target.closest?.('#wayOut') ||
         (e.type === 'pointerdown' && e.pointerType === 'mouse')
       )
         return;
@@ -71,9 +76,14 @@ export class UI {
           e.stopImmediatePropagation();
           this.advance();
         }
+        if (e.code === 'Backspace' && this.leave && !e.repeat) this.leave();
       },
       true,
     );
+    $('#wayOut').addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      this.leave?.();
+    });
   }
   progress(p) {
     $('.load b').style.clipPath = `inset(0 ${100 - p * 100}% 0 0)`;
@@ -180,13 +190,12 @@ export class UI {
     if (n > 1) c.firstElementChild.textContent = n;
   }
   /** Show one line, Amharic above and English below, and resolve once the player advances. */
-  say(name, title, text, { action = 'Continue', original = LINES[text], skip = null } = {}) {
+  say(name, title, text, { action = 'Continue', original = LINES[text] } = {}) {
     if (!original) console.warn('No Amharic for:', text); // tools/check-amharic.mjs lists them all
     const d = $('#dialogue');
     d.querySelector('.original').textContent = original || '';
     this.nameSpeaker(d, name, title);
     d.querySelector('footer').innerHTML = this.g.input.touch ? `Tap: ${action}` : `<kbd>E</kbd> or <kbd>Click</kbd> ${action}`;
-    if (skip) this.addSkip(d.querySelector('footer'), skip);
     d.classList.remove('hidden');
     this.g.voices.say(text);
     const [written, unwritten] = d.querySelectorAll('p span');
@@ -227,16 +236,58 @@ export class UI {
     box.querySelector('strong').textContent = amharic || name;
     box.querySelector('em').textContent = rest.filter((part) => part && part !== amharic).join(' · ');
   }
-  /** A way out of a long story: a key, and a button for fingers. */
-  addSkip(footer, skip) {
-    const button = document.createElement('button');
-    button.className = 'skip';
-    button.innerHTML = this.g.input.touch ? text.tale.skip : `<kbd>Backspace</kbd> ${text.tale.skip}`;
-    button.addEventListener('pointerdown', (event) => {
-      event.stopPropagation();
-      skip();
+  /** Gold marks over people and places, each with its name and its distance. Those out of sight wait at the edge of the screen. */
+  drawMarkers() {
+    const { markers, player } = this.g;
+    while (this.markers.length < markers.length) {
+      const mark = document.createElement('div');
+      mark.className = 'marker';
+      mark.innerHTML = '<b></b><svg viewBox="0 0 20 28"><path d="M10 0 20 10 10 28 0 10Z"/></svg><span></span>';
+      $('#markers').append(mark);
+      this.markers.push(mark);
+    }
+    const taken = [];
+    this.markers.forEach((mark, i) => {
+      const target = markers[i];
+      mark.classList.toggle('hidden', !target);
+      if (target) this.drawMarker(mark, target, Math.hypot(target.x - player.pos.x, target.z - player.pos.z), taken);
     });
-    footer.prepend(button);
+  }
+  /** `taken` holds the places of the marks before this one; a mark that would cover one of them moves toward the middle of the screen. */
+  drawMarker(mark, target, distance, taken) {
+    const EDGE = 46;
+    const [WIDTH, HEIGHT] = [84, 74];
+    let { x, y, front } = this.screen(target, 0);
+    if (!front) {
+      x = innerWidth - x;
+      y = innerHeight * 0.82;
+    }
+    x = Math.round(Math.max(EDGE, Math.min(innerWidth - EDGE, x)));
+    y = Math.round(Math.max(x < 460 ? 170 : EDGE + 60, Math.min(innerHeight - EDGE - 70, y)));
+    const covers = (other) => Math.abs(other.x - x) < WIDTH && Math.abs(other.y - y) < HEIGHT;
+    const step = y > innerHeight / 2 ? -HEIGHT : HEIGHT;
+    for (let tries = 0; tries < taken.length; tries++) {
+      const other = taken.find(covers);
+      if (!other) break;
+      y = other.y + step;
+    }
+    taken.push({ x, y });
+    mark.style.transform = `translate(${x}px,${y - 28}px)`;
+    mark.style.opacity = distance < 2.6 ? 0 : 1;
+    mark.firstElementChild.textContent = target.label ?? '';
+    mark.lastElementChild.textContent = `${Math.round(distance)} m`;
+  }
+  /** A key, and a button for fingers, to leave a scene; `null` takes them away. */
+  offerWayOut(label, leave = null) {
+    const button = $('#wayOut');
+    this.leave = leave;
+    button.classList.toggle('hidden', !label);
+    if (label) button.innerHTML = this.g.input.touch ? label : `<kbd>Backspace</kbd> ${label}`;
+  }
+  /** Shows the whole line and closes it at once. */
+  finishLine() {
+    this.advance?.(); // finishes the typing
+    this.advance?.(); // and closes the line
   }
   endSay() {
     this.g.voices.stop();
@@ -298,8 +349,7 @@ export class UI {
         `<h1>ADWA</h1><span class="ge">አድዋ</span><div class="tib"></div><p class="lede">${introOf(level)}</p>` +
         '<p class="lede small">Belay is named in honour of the Ethiopian patriot Belay Zeleke.</p>';
       nav([
-        [level === TRAINING ? text.training.begin : text.menu.begin(level.number), () => g.begin()],
-        ...(level === TRAINING ? [] : [[TRAINING.name, () => g.playLevel(TRAINING)]]),
+        [text.menu.begin(level.number), () => g.begin()],
         [text.menu.levels, () => this.levelPicker.open(level)],
         ['Controls', () => this.menu('controls')],
         ['Settings', () => this.menu('settings')],
@@ -309,7 +359,6 @@ export class UI {
       p.innerHTML = '<h3>Paused</h3><div class="tib"></div>';
       nav([
         ['Resume', () => g.resume()],
-        ...(g.training?.pauseChoices() ?? []),
         [text.menu.levels, () => this.levelPicker.open(levelOfChapter(g.level))],
         ['Controls', () => this.menu('controls')],
         ['Settings', () => this.menu('settings')],
@@ -320,7 +369,7 @@ export class UI {
       p.innerHTML =
         '<h3>Controls</h3><div class="tib"></div>' +
         (g.input.touch
-          ? '<p class="lede">Left thumb moves; push the stick all the way to run. Right thumb turns the camera. Buttons strike, guard, roll, jump and talk.</p>'
+          ? '<p class="lede">Left thumb moves; push the stick all the way to run. Right thumb turns the camera; two fingers on the right side zoom. Buttons strike, guard, roll, jump and talk.</p>'
           : `<dl class="keys">${HELP.map(([k, d]) => `<dt><kbd>${k}</kbd></dt><dd>${d}</dd>`).join('')}</dl><p class="small">A gamepad works too.</p>`);
       nav([['Back', () => this.menu(g.started ? 'pause' : 'title')]]);
     }
@@ -400,24 +449,9 @@ export class UI {
     }
     this.updateRifle(p.capturedRifle);
     this.updateReticle(p.capturedRifle);
-    const m = $('#marker'),
-      t = g.marker;
-    if (t) {
-      const s = this.screen(t, 0),
-        d = Math.hypot(t.x - p.pos.x, t.z - p.pos.z);
-      let { x, y } = s;
-      const pad = 46;
-      if (!s.front) {
-        x = innerWidth - x;
-        y = innerHeight * 0.82;
-      }
-      x = Math.max(pad, Math.min(innerWidth - pad, x));
-      y = Math.max(x < 460 ? 170 : pad + 60, Math.min(innerHeight - pad - 70, y));
-      m.style.transform = `translate(${x}px,${y - 28}px)`;
-      m.style.opacity = d < 2.6 ? 0 : 1;
-      m.lastElementChild.textContent = `${Math.round(d)} m`;
-    } else m.style.opacity = 0;
-    for (const f of g.foes) {
+    this.drawMarkers();
+    const { threats } = g;
+    for (const f of threats) {
       let b = this.bars.get(f);
       if (!b) {
         b = document.createElement('div');
@@ -427,13 +461,13 @@ export class UI {
       }
       const s = this.screen(f.pos, f.ch.height + 0.22);
       b.style.transform = `translate(${s.x}px,${s.y}px)`;
-      b.style.display = s.front && !f.out ? '' : 'none';
+      b.style.display = s.front && !f.out && !f.holds ? '' : 'none';
       b.firstElementChild.style.transform = `scaleX(${Math.max(0, f.hp / f.maxHp)})`;
       b.classList.toggle('warn', f.warnT > 0);
       if (f.warnT > 0) f.warnT -= dt;
     }
     for (const [f, b] of this.bars)
-      if (!g.foes.includes(f)) {
+      if (!threats.includes(f)) {
         b.remove();
         this.bars.delete(f);
       }

@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { Character } from '../characters/Character.js';
 
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const ALLY_SIGHT = 18; // metres
+const WAKES_AT = 36; // metres
+
 /** Strikes. `hit` is the active window as a fraction of the clip, measured from the animation data (see dev/measure.mjs). */
 export const MOVES = {
   slash1: { clip: 'atkA', rec: 'atkARec', speed: 1.15, hit: [0.42, 0.76], reach: 1.75, arc: 75, dmg: 8, lunge: 3.0, next: 'slash2' },
@@ -267,6 +270,21 @@ export class Npc extends Body {
       this.foe = best;
     }
   }
+  /** Someone who holds his place waits until an enemy comes near, or strikes him. */
+  isThreatened() {
+    const { player, allies } = this.game;
+    return this.hp < this.maxHp || [player, ...allies].some((other) => !other.out && this.distTo(other) < WAKES_AT);
+  }
+  /** Runs after Belay, each friend to a side of their own. */
+  keepUp() {
+    const { player, allies } = this.game;
+    const side = (allies.indexOf(this) - (allies.length - 1) / 2) * 2.6;
+    const x = player.pos.x + side;
+    const z = player.pos.z + 2.5;
+    const away = Math.hypot(x - this.pos.x, z - this.pos.z);
+    this.pace = away > 14 ? 6.4 : undefined;
+    if (away > 5 || this.dest) this.dest = { x, z, run: true, stop: 1.2 };
+  }
   update(dt) {
     if (this.riding) return;
     if (
@@ -284,7 +302,10 @@ export class Npc extends Body {
     if (this.ally && this.state === 'free') {
       let b = null,
         bd = 1e9;
-      for (const f of this.game.foes) {
+      const { battlefield } = this.game;
+      const sight = battlefield ? ALLY_SIGHT : Infinity; // in the great battle friends stay with Belay
+      bd = sight;
+      for (const f of [...this.game.foes, ...(battlefield?.enemiesNear(this.pos, 7) ?? [])]) {
         const d = this.distTo(f);
         if (!f.out && d < bd) {
           bd = d;
@@ -299,13 +320,15 @@ export class Npc extends Body {
         this.foe = b;
         this.ai = { t: 0.3, mode: 'circle', dir: 1 };
       }
+      if (battlefield && !b) this.keepUp();
     }
+    if (this.holds) this.holds = !this.isThreatened();
     this.collider.x = this.pos.x;
     this.collider.z = this.pos.z;
     const far = this.pos.distanceTo(this.game.camera.position);
     this.ch.root.visible = !this.hidden && (far < 95 || !!this.dest);
     this.ch.setDetail(far < 20);
-    if (this.foe && !this.out) this.fight(dt);
+    if (this.foe && !this.out && !this.holds) this.fight(dt);
     else if (this.dest) this.travel(dt);
     else {
       this.vel.multiplyScalar(Math.exp(-dt * 9));

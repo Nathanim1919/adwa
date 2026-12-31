@@ -1,4 +1,5 @@
 import { hold, sabre, headwear, helmet, rifle, Trail } from '../characters/gear.js';
+import { wearItalianKit } from '../characters/italianKit.js';
 import { armRifle } from './Riflemen.js';
 
 /** Eritrean askari in Italian service: white uniform, coloured sash, red tarbush. */
@@ -51,11 +52,12 @@ export async function soldato(g, key, x, z, { hp = 80, skill = 0.5, late = false
     idle: 'idle',
     skill,
     hp,
-    scale: 0.97 + (made % 4) * 0.02,
+    scale: 1.03 + (made % 4) * 0.02,
     mood: { browDown: 0.5 },
     tint: { skin: SKIN[made++ % 4], ...(late ? { tunic: 0x9d9a72, trousers: 0x8c8963 } : {}) },
   });
   helmet(n.ch);
+  if (!late) wearItalianKit(n.ch, { bersagliere: made % 3 === 0 });
   n.trail = new Trail(g.scene);
   n.isEnemy = true;
   return armRifle(n, { range });

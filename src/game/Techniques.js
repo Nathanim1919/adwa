@@ -108,7 +108,7 @@ export const Techniques = {
     this.vel.z = Math.cos(this.yaw) * v;
     const g = this.game;
     if (Math.random() < dt * 40) g.fx.dust(this.pos.x, this.pos.y, this.pos.z, 1, 0.8);
-    for (const f of [...g.foes, ...g.posts])
+    for (const f of g.targetsAround(this.pos))
       if (!f.out && !this.swept.has(f) && this.distTo(f) < 1.35) {
         this.swept.add(f);
         g.resolveHit(this, f, SWEEP);
@@ -190,7 +190,7 @@ export const Techniques = {
       g = this.game,
       I = g.input;
     if (!h || h.k < 1) return;
-    const fight = g.combat && this.control && this.sword;
+    const fight = g.inFight && this.control && this.sword;
     if (this.weapon) this.weapon.visible = fight || this.cutT > 0;
     if (this.out) return;
     this.cutT = Math.max(0, (this.cutT || 0) - dt);
@@ -199,7 +199,7 @@ export const Techniques = {
     this.invuln -= dt;
     const fx = Math.sin(this.yaw),
       fz = Math.cos(this.yaw),
-      near = (r) => g.foes.filter((f) => !f.out && this.distTo(f) < r);
+      near = (r) => [...g.foes, ...(g.battlefield?.enemiesNear(this.pos, r) ?? [])].filter((f) => !f.out && this.distTo(f) < r);
     if (fight && (I.hit('attack') || I.hit('heavy')) && this.cutT <= 0.12) {
       let side = -1,
         b = 1e9;
@@ -251,7 +251,7 @@ export const Techniques = {
           g.unlocked('cavalry');
         }
     }
-    if (g.combat && h.v > 4.8)
+    if (g.inFight && h.v > 4.8)
       for (const f of near(2.2)) {
         const dx = f.pos.x - this.pos.x,
           dz = f.pos.z - this.pos.z,
@@ -312,7 +312,7 @@ export class Spears {
       s.o.position.copy(s.p);
       s.o.quaternion.setFromUnitVectors(V(0, 1, 0), dir);
       let done = false;
-      for (const f of [...g.foes, ...g.posts]) {
+      for (const f of g.targetsAround(s.p, 4)) {
         if (f.out) continue;
         const c = V(f.pos.x, Math.max(f.pos.y + 0.2, Math.min(f.pos.y + 1.8, s.p.y)), f.pos.z),
           ab = s.p.clone().sub(a),

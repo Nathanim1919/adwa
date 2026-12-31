@@ -26,7 +26,8 @@ export class Player extends Body {
   pick(range, dirYaw = null) {
     let b = null,
       s = 1e9;
-    for (const f of this.game.combat ? this.game.foes : this.game.posts) {
+    const { inFight, foes, posts, battlefield } = this.game;
+    for (const f of inFight ? [...foes, ...(battlefield?.enemiesNear(this.pos, range) ?? [])] : posts) {
       if (f.out) continue;
       const d = this.distTo(f);
       if (d > range) continue;
@@ -50,7 +51,7 @@ export class Player extends Body {
       wx = mv.x * Math.cos(cy) + mv.y * Math.sin(cy),
       wz = -mv.x * Math.sin(cy) + mv.y * Math.cos(cy),
       want = mv.l > 0.08 ? Math.atan2(wx, wz) : null;
-    this.target = g.combat ? this.pick(8) : null;
+    this.target = g.inFight ? this.pick(8) : null;
     this.invuln -= dt;
     this.counterT = (this.counterT || 0) - dt;
     if (this.rage && g.combat) this.courage = Math.min(100, this.courage + dt * 5);
@@ -81,7 +82,7 @@ export class Player extends Body {
     this.capturedRifle?.update(dt);
     this.tail?.update(dt);
     this.trail.update(dt, this.weapon);
-    this.carry(dt, !['free', 'dodge'].includes(this.state) || g.combat || this.ch.current === this.ch.actions.swordIdle);
+    this.carry(dt, !['free', 'dodge'].includes(this.state) || g.inFight || this.ch.current === this.ch.actions.swordIdle);
   }
   command(want) {
     const I = this.game.input,
@@ -141,7 +142,7 @@ export class Player extends Body {
       }
     }
     if (this.focusFoe && !this.focusFoe.out && this.ch.actionTime < m.hit[0]) this.face(this.focusFoe.pos, dt * 12);
-    this.updateStrike(dt, [...this.game.foes, ...this.game.posts]);
+    this.updateStrike(dt, this.game.targetsAround(this.pos));
     if (m.phase === 'rec' || (!m.rec && this.ch.actionTime > m.hit[1] + 0.12)) {
       if (this.buffer === 'attack') {
         this.aim(want);
@@ -171,12 +172,12 @@ export class Player extends Body {
     this.game.audio.whoosh(0.7);
     this.game.fx.dust(this.pos.x, this.pos.y, this.pos.z, 5, 0.7);
     this.game.unlocked('dodge');
-    const danger = this.game.foes.some((f) => f.state === 'attack' && f.move?.phase === 'swing' && this.distTo(f) < 2.6);
+    const danger = this.game.threats.some((f) => f.state === 'attack' && f.move?.phase === 'swing' && this.distTo(f) < 2.6);
     if (danger) {
       this.game.slowmo(0.35, 0.5);
       this.gain(12);
       this.game.unlocked('perfectDodge');
-      this.openCounter(this.game.foes.find((f) => f.state === 'attack' && this.distTo(f) < 2.6));
+      this.openCounter(this.game.threats.find((f) => f.state === 'attack' && this.distTo(f) < 2.6));
       this.game.ui.flash('PERFECT DODGE');
     }
     this.ch.once('roll', {
@@ -231,7 +232,7 @@ export class Player extends Body {
     g.audio.slam();
     g.fx.dust(this.pos.x, this.pos.y, this.pos.z, 26, 1.8);
     g.rig.shake(1);
-    for (const f of [...g.foes, ...g.posts])
+    for (const f of g.targetsAround(this.pos))
       if (!f.out && this.distTo(f) < 2.7) g.resolveHit(this, f, { ...MOVES.heavy, dmg: 24, name: 'slam' });
     g.unlocked('slam');
     this.state = 'stun';
@@ -272,7 +273,7 @@ export class Player extends Body {
       this.tick = 0.28;
       this.game.audio.whoosh(1.2);
       this.game.fx.dust(this.pos.x, this.pos.y, this.pos.z, 4, 1);
-      for (const e of [...this.game.foes, ...this.game.posts])
+      for (const e of this.game.targetsAround(this.pos))
         if (!e.out && this.distTo(e) < 2.35)
           this.game.resolveHit(this, e, {
             ...MOVES.slash1,
@@ -305,7 +306,7 @@ export class Player extends Body {
       return;
     }
     const run = on && this.game.input.running && !this.crouch,
-      fight = !!this.target && this.game.combat,
+      fight = !!this.target && this.game.inFight,
       top = this.crouch ? 1.35 : run ? 6.35 : this.game.input.is('walk') ? 1.4 : 3.75,
       v = mv.l < 0.55 && !run && !this.crouch ? 1.4 : top,
       tx = want === null ? 0 : Math.sin(want) * v,

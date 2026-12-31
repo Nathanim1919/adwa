@@ -14,6 +14,7 @@ const KEYS = {
   Enter: 'interact',
   KeyQ: 'dodge',
   KeyC: 'crouch',
+  KeyZ: 'view',
   KeyH: 'call',
   KeyF: 'heavy',
   KeyV: 'kick',
@@ -32,6 +33,7 @@ export class Input {
     this.pressed = new Set();
     this.released = new Set();
     this.lookX = this.lookY = 0;
+    this.zoom = 0; // steps of the mouse wheel: more than 0 moves the camera away
     this.stick = { x: 0, y: 0 };
     this.enabled = false;
     this.sens = 1;
@@ -69,6 +71,15 @@ export class Input {
         this.lookY += Math.max(-90, Math.min(90, e.movementY)) * 0.0021;
       }
     });
+    canvas.addEventListener(
+      'wheel',
+      (e) => {
+        if (!this.enabled) return;
+        e.preventDefault();
+        this.zoom += Math.max(-1, Math.min(1, e.deltaY / (e.deltaMode ? 3 : 100)));
+      },
+      { passive: false },
+    );
     if (this.touch) this.buildTouch();
   }
   capture() {
@@ -151,6 +162,15 @@ export class Input {
         nub.style.transform = `translate(${x * 42}px,${y * 42}px)`;
       } else if (look.has(e.pointerId)) {
         const p = look.get(e.pointerId);
+        if (look.size === 2) {
+          // two fingers: closer together moves the camera away
+          const [other] = [...look].filter(([id]) => id !== e.pointerId).map(([, place]) => place);
+          const before = Math.hypot(p[0] - other[0], p[1] - other[1]);
+          const after = Math.hypot(e.clientX - other[0], e.clientY - other[1]);
+          this.zoom += (before - after) / 45;
+          look.set(e.pointerId, [e.clientX, e.clientY]);
+          return;
+        }
         this.lookX += (e.clientX - p[0]) * 0.0062;
         this.lookY += (e.clientY - p[1]) * 0.0052;
         look.set(e.pointerId, [e.clientX, e.clientY]);
@@ -190,6 +210,7 @@ export class Input {
       ['interact', 12],
       ['crouch', 10],
       ['aim', 11],
+      ['view', 8],
     ].forEach(([a, i]) => {
       const d = g.buttons[i]?.pressed;
       if (d && !this.pad[a]) this.down(a);
@@ -213,6 +234,6 @@ export class Input {
   endFrame() {
     this.pressed.clear();
     this.released.clear();
-    this.lookX = this.lookY = 0;
+    this.lookX = this.lookY = this.zoom = 0;
   }
 }
