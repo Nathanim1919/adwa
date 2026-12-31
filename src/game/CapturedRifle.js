@@ -267,7 +267,8 @@ export class CapturedRifle {
   /* ---------------------------------------------------------------- targets */
 
   targets() {
-    return this.game.combat ? this.game.foes : this.game.posts;
+    const { inFight, foes, posts, battlefield } = this.game;
+    return inFight ? [...foes, ...(battlefield?.enemiesNear(this.player.pos, RANGE) ?? [])] : posts;
   }
 
   /** The enemy closest to where the camera looks, if no hill or wall is in the way. */

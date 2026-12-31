@@ -10,10 +10,12 @@ const TINT = { skin: 0, cloth: 1, coat: 2 };
 const CLOTHES = new Set(['tunic', 'netela', 'trousers', 'sash', 'turban']);
 const TOO_SMALL_TO_SEE = new Set(['teeth', 'lashes', 'brows']);
 const FAR_COARSENESS = 2.1;
+const ONE = THREE.DataUtils.toHalfFloat(1);
 
 /** How far apart, in metres, the points of each part may lie. */
 const PERSON_DETAIL = { skin: 0.038, eyes: 0.012, turban: 0.024, fur: 0.05, hair: 0.024, beard: 0.024, whiskers: 0.024 };
 const HEAD_DETAIL = 0.017;
+export const FINE_HEAD = 0.0065; // for soldiers who may stand face to face with the player
 const CLOTH_DETAIL = 0.046;
 const HORSE_DETAIL = { coat: 0.047, hair: 0.075, blanket: 0.05, saddle: 0.05, straps: 0.045, bridle: 0.036, wool: 0.07 };
 const HORSE_COLORS = { blanket: 0x7c1a16, saddle: 0x7a3a24, straps: 0x4c2819, bridle: 0x4c2819, wool: 0x9c1c14 };
@@ -94,55 +96,81 @@ export class CrowdMesh {
     for (const corner of geometry.index.array) this.index.push(corner + first);
   }
 
+  /** A weapon or a hat that is an object of its own: in every pose it stays wherever the object is. */
+  addTool(object) {
+    object.updateWorldMatrix(true, true);
+    const toObject = object.matrixWorld.clone().invert();
+    const bone = this.addSkeleton({ bones: [object], update() {}, boneMatrices: object.matrixWorld.elements });
+    const local = new THREE.Matrix4();
+    object.traverse((mesh) => {
+      if (!mesh.isMesh) return;
+      const geometry = mesh.geometry.clone().applyMatrix4(local.multiplyMatrices(toObject, mesh.matrixWorld));
+      this.addLoad(geometry, mesh.material.color, bone, { x: 0, y: 0, z: 0 });
+    });
+  }
+
   /**
-   * Bakes one stride into two small textures, so that the graphics card can move hundreds of people by itself.
+   * Bakes movements into two small textures, so that the graphics card can move hundreds of people by itself.
    * `pose(frame)` puts the bodies into that moment and returns how far they have moved from the origin.
    */
-  bake(pose) {
-    const places = new Uint16Array(this.size * FRAMES * 4);
-    const directions = new Uint16Array(this.size * FRAMES * 4);
-    const matrix = new THREE.Matrix4();
-    const part = new THREE.Vector3();
-    const point = new THREE.Vector3();
-    const direction = new THREE.Vector3();
+  bake(pose, frames) {
+    const places = new Uint16Array(this.size * frames * 4);
+    const directions = new Uint16Array(this.size * frames * 4);
     const half = THREE.DataUtils.toHalfFloat;
-    for (let frame = 0; frame < FRAMES; frame++) {
+    const { position, normal, bones, weights } = this;
+    for (let frame = 0; frame < frames; frame++) {
       const moved = pose(frame);
       const matrices = this.skeletons.flatMap((skeleton) => {
         skeleton.update();
-        return Array.from(skeleton.boneMatrices.subarray(0, skeleton.bones.length * 16));
+        return Array.from(skeleton.boneMatrices.slice(0, skeleton.bones.length * 16));
       });
+      // plain numbers instead of vectors: this runs millions of times while the game loads
       for (let i = 0; i < this.size; i++) {
-        point.set(0, 0, 0);
-        direction.set(0, 0, 0);
+        const [px, py, pz] = [position[i * 3], position[i * 3 + 1], position[i * 3 + 2]];
+        const [nx, ny, nz] = [normal[i * 3], normal[i * 3 + 1], normal[i * 3 + 2]];
+        let x = 0;
+        let y = 0;
+        let z = 0;
+        let dx = 0;
+        let dy = 0;
+        let dz = 0;
         let total = 0;
         for (let k = i * 4; k < i * 4 + 4; k++) {
-          const weight = this.weights[k];
+          const weight = weights[k];
           if (!weight) continue;
-          matrix.fromArray(matrices, this.bones[k] * 16);
-          point.addScaledVector(part.fromArray(this.position, i * 3).applyMatrix4(matrix), weight);
-          direction.addScaledVector(part.fromArray(this.normal, i * 3).transformDirection(matrix), weight);
+          const m = bones[k] * 16;
+          x += weight * (matrices[m] * px + matrices[m + 4] * py + matrices[m + 8] * pz + matrices[m + 12]);
+          y += weight * (matrices[m + 1] * px + matrices[m + 5] * py + matrices[m + 9] * pz + matrices[m + 13]);
+          z += weight * (matrices[m + 2] * px + matrices[m + 6] * py + matrices[m + 10] * pz + matrices[m + 14]);
+          dx += weight * (matrices[m] * nx + matrices[m + 4] * ny + matrices[m + 8] * nz);
+          dy += weight * (matrices[m + 1] * nx + matrices[m + 5] * ny + matrices[m + 9] * nz);
+          dz += weight * (matrices[m + 2] * nx + matrices[m + 6] * ny + matrices[m + 10] * nz);
           total += weight;
         }
-        point.divideScalar(total || 1).sub(moved);
-        direction.normalize();
+        const share = 1 / (total || 1);
+        const length = Math.hypot(dx, dy, dz) || 1;
         const at = (frame * this.size + i) * 4;
-        places.set([half(point.x), half(point.y), half(point.z), half(1)], at);
-        directions.set([half(direction.x), half(direction.y), half(direction.z), 0], at);
+        places[at] = half(x * share - moved.x);
+        places[at + 1] = half(y * share - moved.y);
+        places[at + 2] = half(z * share - moved.z);
+        places[at + 3] = ONE;
+        directions[at] = half(dx / length);
+        directions[at + 1] = half(dy / length);
+        directions[at + 2] = half(dz / length);
       }
     }
-    return { places: this.texture(places), directions: this.texture(directions) };
+    return { places: this.texture(places, frames), directions: this.texture(directions, frames) };
   }
 
-  texture(data) {
-    const texture = new THREE.DataTexture(data, this.size, FRAMES, THREE.RGBAFormat, THREE.HalfFloatType);
+  texture(data, frames) {
+    const texture = new THREE.DataTexture(data, this.size, frames, THREE.RGBAFormat, THREE.HalfFloatType);
     texture.needsUpdate = true;
     return texture;
   }
 }
 
 /** Adds a dressed character. Returns the numbers of the bones that can carry something. */
-export function addPerson(crowd, person, isFar) {
+export function addPerson(crowd, person, isFar, headDetail = HEAD_DETAIL) {
   const firstBone = crowd.addSkeleton(person.skel);
   const boneNumber = (name) => person.skel.bones.indexOf(person.bones[name]);
   const head = boneNumber('Head');
@@ -155,7 +183,7 @@ export function addPerson(crowd, person, isFar) {
     crowd.addSkin(mesh, {
       firstBone,
       tint: CLOTHES.has(mesh.name) ? TINT.cloth : TINT.skin,
-      cellAt: (i) => coarseness * (mesh.name === 'skin' && isHead(i) ? HEAD_DETAIL : detail),
+      cellAt: (i) => coarseness * (mesh.name === 'skin' && isHead(i) ? headDetail : detail),
       colorAt: personColors(mesh, LOOKS[person.kind]),
     });
   });
@@ -228,7 +256,7 @@ function coatColors(mesh) {
 }
 
 /** One instanced mesh for up to `limit` people who share a body and a movement. `pose` is described at `bake`. */
-export function createCrowd(parent, crowd, pose, limit) {
+export function createCrowd(parent, crowd, pose, limit, frames = FRAMES) {
   const geometry = new THREE.BufferGeometry();
   const perPoint = (name, values, count) => geometry.setAttribute(name, new THREE.Float32BufferAttribute(values, count));
   perPoint('position', crowd.position, 3);
@@ -243,46 +271,65 @@ export function createCrowd(parent, crowd, pose, limit) {
     geometry.setAttribute(name, attribute);
     return attribute;
   };
-  const stride = perPerson('aStride', 2);
+  const moment = perPerson('aMoment', 4);
   const tone = perPerson('aTone', 3);
   const coat = perPerson('aCoat', 3);
 
-  const baked = crowd.bake(pose);
+  const baked = crowd.bake(pose, frames);
   const mesh = new THREE.InstancedMesh(geometry, crowdMaterial(baked), limit);
   mesh.count = 0;
   mesh.visible = false;
   mesh.frustumCulled = false;
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   parent.add(mesh);
-  return { mesh, limit, stride, tone, coat, baked };
+  return { mesh, limit, moment, tone, coat, baked };
 }
 
-/** Moves every person by the baked stride, and gives each their own skin, cotton and horse. */
+/** Shows person `i` at one moment of a stride; `phase` counts whole strides. */
+export function setStride(moment, i, phase, skin) {
+  const frame = (phase - Math.floor(phase)) * FRAMES;
+  const from = Math.floor(frame) % FRAMES;
+  moment.setXYZW(i, from, (from + 1) % FRAMES, frame - Math.floor(frame), skin);
+}
+
+/** Puts every point where the baked frames say. */
+function readBakedPlaces(shader, places) {
+  shader.uniforms.tPlaces = { value: places };
+  shader.vertexShader = shader.vertexShader
+    .replace(
+      '#include <common>',
+      `#include <common>
+      uniform highp sampler2D tPlaces;
+      attribute float aPoint;
+      attribute vec4 aMoment; // from this frame, to that one, how far between them, shade of the skin
+      vec3 baked(sampler2D frames) {
+        ivec2 from = ivec2(int(aPoint), int(aMoment.x)), to = ivec2(int(aPoint), int(aMoment.y));
+        return mix(texelFetch(frames, from, 0).xyz, texelFetch(frames, to, 0).xyz, aMoment.z);
+      }`,
+    )
+    .replace('#include <begin_vertex>', 'vec3 transformed = baked(tPlaces);');
+}
+
+/** Lets a crowd cast shadows in the pose it is in. */
+export function castCrowdShadow({ mesh, baked }) {
+  mesh.castShadow = true;
+  mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  mesh.customDepthMaterial.onBeforeCompile = (shader) => readBakedPlaces(shader, baked.places);
+}
+
+/** Shows every person between two baked frames, and gives each their own skin, cotton and horse. */
 function crowdMaterial({ places, directions }) {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide });
   material.onBeforeCompile = (shader) => {
-    shader.uniforms.tPlaces = { value: places };
+    readBakedPlaces(shader, places);
     shader.uniforms.tDirections = { value: directions };
     shader.vertexShader = shader.vertexShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-        uniform highp sampler2D tPlaces, tDirections;
-        attribute float aPoint, aTint;
-        attribute vec2 aStride; // moment of the stride, shade of the skin
-        attribute vec3 aTone, aCoat;
-        vec3 baked(sampler2D frames) {
-          float moment = fract(aStride.x) * ${FRAMES}.;
-          int from = int(moment), to = (from + 1) % ${FRAMES};
-          return mix(texelFetch(frames, ivec2(int(aPoint), from), 0).xyz, texelFetch(frames, ivec2(int(aPoint), to), 0).xyz, fract(moment));
-        }`,
-      )
+      .replace('#include <common>', '#include <common>\nuniform highp sampler2D tDirections; attribute float aTint; attribute vec3 aTone, aCoat;')
       .replace(
         '#include <color_vertex>',
-        '#include <color_vertex>\nvColor.rgb *= aTint > 1.5 ? aCoat : mix(vec3(aStride.y), aTone, aTint);',
+        '#include <color_vertex>\nvColor.rgb *= aTint > 1.5 ? aCoat : mix(vec3(aMoment.w), aTone, aTint);',
       )
-      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = baked(tDirections);')
-      .replace('#include <begin_vertex>', 'vec3 transformed = baked(tPlaces);');
+      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = baked(tDirections);');
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <normal_fragment_begin>',
       'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;',

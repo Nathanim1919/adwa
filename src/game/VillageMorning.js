@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import { text } from '../text/index.js';
 import { MOSQUE_DOOR } from '../world/Village.js';
 import { PLACES } from '../world/layout.js';
+import { WayOut } from './WayOut.js';
 
-const CARD_SECONDS = 5;
+const CARD_SECONDS = 4;
 /** The direction the church door faces; like the mosque, it opens toward the village. */
 const CHURCH_DOOR = 1.05;
 
@@ -12,37 +13,31 @@ export class VillageMorning {
   constructor(game, festival) {
     this.g = game;
     this.festival = festival;
-    this.isSkipped = false;
   }
 
   async play() {
     const { g, festival } = this;
     const { card, lines } = text.newYear;
     const scenes = this.planScenes();
+    const wayOut = new WayOut(g);
 
     g.talking = true;
     g.ui.cine(true);
     festival.group.visible = true;
     g.rig.play(scenes.hills.shot);
     g.ui.card(card.native, card.title, card.body);
-    await g.wait(CARD_SECONDS);
+    await wayOut.wait(CARD_SECONDS);
     g.ui.hideCard();
 
     for (const { scene, say } of lines) {
-      if (this.isSkipped) break;
+      if (wayOut.taken) break;
       const { shot, prepare } = scenes[scene];
       prepare?.();
       g.rig.play(shot);
-      await g.ui.say('The story', '', say, { skip: () => this.skip() });
+      await g.ui.say('The story', '', say);
     }
     g.ui.endSay();
-  }
-
-  skip() {
-    if (this.g.paused) return;
-    this.isSkipped = true;
-    this.g.ui.advance?.(); // finishes the typing
-    this.g.ui.advance?.(); // and closes the line
+    wayOut.close();
   }
 
   /** Where the camera goes for each line, and who must be there. */
@@ -74,7 +69,6 @@ export class VillageMorning {
           fov: 46,
         },
       },
-      fire: { shot: this.oldManAtTheFire() },
     };
   }
 
@@ -87,12 +81,6 @@ export class VillageMorning {
         height,
       );
     return { from: at(13.6, 9.4, 2.3), to: at(12.6, 8.7, 2.1), lookFrom: at(0, 0, 5.6), lookTo: at(4, 0, -0.6), time: 5, fov: 52 };
-  }
-
-  oldManAtTheFire() {
-    const { pos, yaw } = this.g.cast.elder;
-    const before = (away, height) => this.over(pos.x + Math.sin(yaw + 0.3) * away, pos.z + Math.cos(yaw + 0.3) * away, height);
-    return { from: before(3.9, 1.55), to: before(3.1, 1.35), lookFrom: this.over(pos.x, pos.z, 0.5), time: 12, fov: 44 };
   }
 
   /** A point this high over the ground. */

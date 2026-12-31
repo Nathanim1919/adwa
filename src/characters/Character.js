@@ -79,14 +79,6 @@ export const LOOKS = {
     whiskers: { dark: 0x1b1714, middle: 0x5a534c, light: 0xb3aba0, strandsPerCard: 5 },
     brows: 0x2a221d,
   },
-  tewodros: {
-    skin: ['skin_old', [1.3, 1.62, 1.9]],
-    tunic: { color: 0xf1e9d8, dirt: 0.15 },
-    trousers: { color: 0xe9e2d2, dirt: 0.25 },
-    sash: { color: 0xf1e9d8, scale: 14 },
-    netela: { color: 0xf6f0e2, border: [0x8e1b16, 0x8e1b16, 0x8e1b16], borderWidth: 0.04, dirt: 0.05 },
-    whiskers: { dark: 0x070504, middle: 0x15100d, light: 0x2c231d, strandsPerCard: 5 },
-  },
   taytu: {
     skin: ['skin_woman', [1.72, 2.06, 2.0]],
     tunic: { color: 0x4a0d12, border: [0xc8922c, 0x6b3423, 0xe3b955], borderWidth: 0.05, dirt: 0 },
@@ -97,8 +89,8 @@ export const LOOKS = {
   },
   soldato: {
     skin: ['skin_recruit', [0.98, 0.84, 0.74]],
-    tunic: { color: 0xcdb784, dirt: 0.45, scale: 14 },
-    trousers: { color: 0xc0aa78, dirt: 0.8, scale: 14 },
+    tunic: { color: 0x8f8b65, dirt: 0.3, scale: 14 }, // the "light bronze" of the Italian army in Africa
+    trousers: { color: 0x7f7b57, dirt: 0.6, scale: 14 },
     boots: 0x2a1a10,
     sash: { color: 0x3a2413, scale: 20 },
     hair: [0x21150d, 0],
@@ -107,8 +99,8 @@ export const LOOKS = {
   },
   capitano: {
     skin: ['skin_italian', [0.88, 0.73, 0.62]],
-    tunic: { color: 0xd9c798, dirt: 0.25, scale: 14 },
-    trousers: { color: 0xcbb888, dirt: 0.5, scale: 14 },
+    tunic: { color: 0x9b9770, dirt: 0.15, scale: 14 },
+    trousers: { color: 0x86825c, dirt: 0.4, scale: 14 },
     boots: 0x1c110a,
     sash: { color: 0x2f5fa0, scale: 16 },
     hair: [0x1a110b, 0.08],

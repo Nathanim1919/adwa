@@ -9,9 +9,6 @@ export const LEVELS = [
   { id: 'sky', chapter: 6, native: 'ሰማዩ' },
 ].map((level) => ({ ...level, ...text.levels[level.id], available: level.chapter !== null }));
 
-/** Lessons outside the story, so it is not one of the levels. */
-export const TRAINING = { id: 'training', chapter: 8, native: 'ልምምድ', ...text.training.menu };
-
 const levelsWithOwnChapter = new Set(LEVELS.map((level) => level.chapter));
 
 /** The first level that can be played after this one. */
@@ -21,12 +18,11 @@ export function levelAfter(id) {
 
 /** The level a page address belongs to. Chapters 1 to 3 are test shortcuts inside Level One. */
 export function levelOfChapter(chapter) {
-  if (chapter === TRAINING.chapter) return TRAINING;
   const wanted = levelsWithOwnChapter.has(chapter) ? chapter : 0;
   return LEVELS.find((level) => level.chapter === wanted);
 }
 
 export const levelLabel = (level) => `Level ${level.number}: ${level.name}`;
 
-/** What the title screen says about a level or the training. */
-export const introOf = (level) => (level === TRAINING ? `${level.name}. ${level.summary}` : `${levelLabel(level)}, ${level.date}. ${level.summary}`);
+/** What the title screen says about a level. */
+export const introOf = (level) => `${levelLabel(level)}, ${level.date}. ${level.summary}`;

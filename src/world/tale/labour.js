@@ -3,7 +3,7 @@ import { Assets } from '../../core/Assets.js';
 import { Character } from '../../characters/Character.js';
 import { ANKLE, UP, bendBack, laidOver, turnBone, viewOf } from '../../characters/posing.js';
 import { aimBone, reach, stepTo } from '../../characters/RifleHold.js';
-import { CrowdMesh, FRAMES, addPerson, createCrowd } from '../crowdMesh.js';
+import { CrowdMesh, FRAMES, addPerson, createCrowd, setStride } from '../crowdMesh.js';
 
 const { clamp, lerp, smoothstep } = THREE.MathUtils;
 /** Holds a tool between two points: its head at `head`, its handle toward `grip`. */
@@ -17,7 +17,7 @@ function holdTool(tool, grip, head, facing) {
 /* ------------------------------------------------------------ pulling */
 
 /** One heave: the gang leans back and the rope comes, then the feet follow and the hands rest. */
-export const HEAVE = { pullFrom: 0.06, pullTo: 0.6 };
+const HEAVE = { pullFrom: 0.06, pullTo: 0.6 };
 export const ROPE_HEIGHT = 1.02;
 export const ROPE_SIDE = 0.2;
 const NOMINAL_STEP = 0.5;
@@ -304,18 +304,18 @@ export class Gang {
   /** `placeOf(person, i)` returns { x, y, z, yaw, phase }. */
   update(placeOf) {
     if (!this.current) return;
-    const { mesh, stride, tone, coat } = this.current;
+    const { mesh, moment, tone, coat } = this.current;
     const [position, rotation, size, matrix] = [new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3(), new THREE.Matrix4()];
     this.people.forEach((person, i) => {
       const { x, y, z, yaw, phase } = placeOf(person, i);
       rotation.setFromAxisAngle(UP, yaw);
       mesh.setMatrixAt(i, matrix.compose(position.set(x, y, z), rotation, size.setScalar(person.scale)));
-      stride.setXY(i, phase, person.skin);
+      setStride(moment, i, phase, person.skin);
       tone.setXYZ(i, ...person.tone);
       coat.setXYZ(i, 1, 1, 1);
     });
     mesh.count = this.people.length;
-    mesh.instanceMatrix.needsUpdate = stride.needsUpdate = tone.needsUpdate = coat.needsUpdate = true;
+    mesh.instanceMatrix.needsUpdate = moment.needsUpdate = tone.needsUpdate = coat.needsUpdate = true;
   }
 
   dispose() {

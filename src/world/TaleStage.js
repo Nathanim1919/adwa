@@ -2,16 +2,12 @@ import * as THREE from 'three';
 import { Assets } from '../core/Assets.js';
 import { Character } from '../characters/Character.js';
 import { gasha, spear } from '../characters/gear.js';
-import { createTewodros } from '../characters/royals.js';
 import { NOISE } from '../characters/materials.js';
 import { SUN_DIR } from './Atmosphere.js';
 import { Particles } from './Effects.js';
 import { createMesob } from './Feast.js';
 import { Aksum } from './tale/Aksum.js';
-import { BurningGondar, Gondar } from './tale/Gondar.js';
 import { Lalibela } from './tale/Lalibela.js';
-import { Maqdala } from './tale/Maqdala.js';
-import { Sebastopol } from './tale/Sebastopol.js';
 import { HOURS, glow, place, stone } from './tale/staging.js';
 
 const { clamp } = THREE.MathUtils;
@@ -20,7 +16,7 @@ const PLAYERS = ['fighter', 'guard', 'woman', 'elder', 'youth', 'fighter', 'woma
 const PLAYERS_ON_SMALL_COMPUTERS = 7;
 
 /**
- * What the children see while the old man tells his story: nine pictures, by day, by night and in a storm.
+ * What the children see while the old man tells his story: five pictures, by day and by night.
  * One troupe of people plays in all of them, as in a theatre.
  */
 export class TaleStage {
@@ -28,20 +24,15 @@ export class TaleStage {
     const kinds = crowded ? PLAYERS : PLAYERS.slice(0, PLAYERS_ON_SMALL_COMPUTERS);
     const [stool] = await Promise.all([Assets.model('stool'), document.fonts.load('200px "Noto Serif Ethiopic"', 'ሀ')]);
     const players = await Promise.all(kinds.map((kind, i) => Character.create(kind, { scale: 0.97 + (i % 4) * 0.02 })));
-    const stage = new TaleStage(players, await createTewodros(), stool.scene);
+    const stage = new TaleStage(players, stool.scene);
     await stage.build(Aksum, 'aksum', crowded);
     await stage.build(Lalibela, 'lalibela', crowded);
-    await stage.build(Gondar, 'gondar', crowded);
-    await stage.build(Sebastopol, 'sebastopol', crowded);
-    await stage.build(BurningGondar, 'burningGondar', crowded, stage.pictures.gondar);
-    await stage.build(Maqdala, 'maqdala', crowded);
     return stage;
   }
 
-  constructor(players, king, stool) {
+  constructor(players, stool) {
     this.group = new THREE.Group();
-    this.king = king;
-    this.players = [...players, king];
+    this.players = players;
     this.time = 0;
     this.sky = createSky();
     this.floor = createFloor();
@@ -59,10 +50,9 @@ export class TaleStage {
   }
 
   /** Adds a picture with a whole country and many people in it. */
-  async build(Picture, name, crowded, earlier) {
-    const picture = await Picture.create(this.players.slice(0, -1), this.dust, crowded, this.lamps, this.king, earlier);
+  async build(Picture, name, crowded) {
+    const picture = await Picture.create(this.players, this.dust, crowded, this.lamps);
     picture.onThud = () => this.onThud?.();
-    picture.onSound = (sound) => this.onSound?.(sound);
     this.pictures[name] = picture;
     this.group.add(picture.group);
   }
@@ -90,9 +80,7 @@ export class TaleStage {
   /** Tells the picture which line of its story begins. */
   turnTo(line) {
     this.current.turnTo?.(line);
-    const { uNight, uStorm } = this.sky.material.uniforms;
-    uNight.value = this.light.night;
-    uStorm.value = this.light.storm ?? 0;
+    this.sky.material.uniforms.uNight.value = this.light.night;
   }
 
   at(x, y, z) {
@@ -104,21 +92,20 @@ export class TaleStage {
     for (const player of this.players) if (player.root.visible) player.update(dt);
     this.current?.update?.(this.time, dt);
     this.dust.update(dt);
-    this.sky.material.uniforms.uFlash.value = this.current?.flash ?? 0;
   }
 }
 
-/** By night: ember light along the horizon, and stars. By day: a high, warm sky with thin clouds. In a storm: dark clouds over a strip of gold. */
+/** By night: ember light along the horizon, and stars. By day: a high, warm sky with thin clouds. */
 function createSky() {
   const material = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
-    uniforms: { uNight: { value: 1 }, uStorm: { value: 0 }, uFlash: { value: 0 } },
+    uniforms: { uNight: { value: 1 } },
     vertexShader:
       'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader: `
       varying vec3 vDir;
-      uniform float uNight, uStorm, uFlash;
+      uniform float uNight;
       ${NOISE}
       float hash(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
       void main() {
@@ -136,13 +123,6 @@ function createSky() {
         float cloud = smoothstep(.5, .78, vn3(wisp) * .55 + vn3(wisp * 2.3 + 4.) * .3 + vn3(wisp * 5.1) * .15);
         day = mix(day, vec3(1.05, .94, .82), cloud * .75 * smoothstep(.02, .16, h));
         day += vec3(1., .72, .4) * (pow(sun, 600.) * 5. + pow(sun, 24.) * .22);
-        vec3 roll = vec3(d.x * 1.7, d.y * 4.2, d.z * 1.7) / (.28 + h) + 40.; // the noise is mirrored around zero
-        float mass = vn3(roll) * .55 + vn3(roll * 2.1 + 7.) * .3 + vn3(roll * 4.6 + 2.) * .15;
-        vec3 storm = mix(vec3(.045, .052, .07), vec3(.27, .27, .30), smoothstep(.3, .75, mass));
-        vec3 opening = mix(vec3(.72, .33, .14), vec3(1.75, 1.0, .42), pow(sun, 4.)) * (.72 + .5 * vn3(vec3(d.x * 3., d.y * 26., d.z * 3.)));
-        float gap = (1. - smoothstep(.0, .06 + .3 * mass * mass, h)) * smoothstep(-.35, .75, dot(normalize(d.xz + 1e-4), normalize(SUN.xz)));
-        storm = mix(storm, opening, gap) + vec3(.75, .85, 1.15) * uFlash * smoothstep(.35, .8, mass) * .9;
-        day = mix(day, storm, smoothstep(0., .9, uStorm));
         gl_FragColor = vec4(mix(day, color, uNight), 1.);
       }`.replaceAll('SUN', `vec3(${SUN_DIR.toArray().map((value) => value.toFixed(4))})`),
   });

@@ -24,10 +24,8 @@ export default {
     lookBehind:
       'I know. The army is passing below the northern ridge, and we are going with it. But you will not go on foot, Belay. Look behind you.',
     flash: ['KOSTER', 'ኮስትር'],
-    forMe: 'A horse? For me, Balambaras?',
     hisName:
       'His name is Koster. Speak to him softly and he will carry you to the end of the world. One day men may call you by his name: Abba Koster.',
-    greeting: 'Selam, Koster. I am only a goat-herd. Be patient with me.',
     goals: {
       mount: {
         title: 'Abba Koster',
@@ -77,14 +75,9 @@ export default {
       body: 'The Ethiopian highlands, September 1895. The rains have ended and the hills are gold with adey abeba.',
     },
     lines: [
-      { scene: 'hills', say: 'In these hills the year begins when the rain ends. This is the first morning of the year.' },
       { scene: 'church', say: 'Some go up to the church, dressed in white, and thank God for the rain.' },
       { scene: 'mosque', say: 'Some go up to the mosque on the other hill, and thank God for the same rain.' },
-      {
-        scene: 'table',
-        say: 'Then they sit down to one bread. In this village a wedding can join a church and a mosque, and a child can have uncles in both.',
-      },
-      { scene: 'fire', say: 'And by the fire the old people tell the children who they are, so that nobody forgets.' },
+      { scene: 'table', say: 'Then they sit down to one bread.' },
     ],
     meadow: [
       {
@@ -92,28 +85,29 @@ export default {
         say: 'Belay! It is the new year, the whole village is dancing, and you are up here with the goats!',
         mood: { smile: 0.8 },
       },
-      { who: 'me', say: 'I was training, Emama. Dalcha does not laugh at me.', mood: { smile: 0.6, browUp: 0.4 } },
-      { who: 'mother', say: 'Dalcha is a wise old mare. Get on her back, and ride! I am coming with the bread.', mood: { smile: 0.9 } },
       { who: 'me', say: 'Come, Dalcha! Can you hear the drum?', mood: { smile: 1 } },
     ],
-    goals: {
-      mount: { title: 'Dalcha', body: 'Climb onto the old mare beside you.' },
-      ride: {
-        title: 'Ride to the feast',
-        body: 'Follow the music down to the village.',
-        hint: '[move] to ride. Hold [run] to gallop, [jump] to leap',
-      },
+    goal: {
+      title: 'The morning is yours',
+      body: 'Dance, hear a story, spar, or gallop where you like. Hear the runner when you want adventure.',
     },
+    rideHint: '[interact] to ride Dalcha. [move] to steer, hold [run] to gallop, [jump] to leap',
+    village: 'The village',
+    /** `name` stands over the place, `label` beside the key. */
+    names: {
+      mare: 'Dalcha',
+      dance: { name: 'Dance', label: 'Dance with Alemu' },
+      story: { name: 'Story', label: 'Hear a story' },
+      lesson: { name: 'Spar', label: 'Spar with Tariku' },
+      runner: { name: 'The runner', label: 'Hear the runner (the feast ends)' },
+    },
+    runner: 'Water... Thank you, brother. Now call everyone together. I bring the Emperor’s word.',
     circle: [
       { who: 'alemu', say: 'Look who has come down from the hill! Can a goat-herd dance?', mood: { smile: 1 } },
       { who: 'me', say: 'Ask my goats. They have never complained.', mood: { smile: 0.8 } },
-      { who: 'alemu', say: 'Then come into the circle, and let your shoulders speak!', mood: { smile: 1 } },
     ],
     hint: { watch: 'Watch Alemu, and listen to the beat', dance: 'Your turn! Press [jump] when the ring closes' },
-    farewell: [
-      { who: 'alemu', say: 'Your shoulders are braver than your staff! Go now. Your grandfather has a story for you.', mood: { smile: 1 } },
-      { who: 'me', say: 'Next year I will dance you into the ground, Alemu.', mood: { smile: 1 } },
-    ],
+    farewell: [{ who: 'alemu', say: 'Your shoulders are braver than your staff!', mood: { smile: 1 } }],
   },
 
   /** The original words are in src/data/call.js; keep the lines in the same order. */
@@ -126,40 +120,37 @@ export default {
     menelik: { name: 'Emperor Menelik II', title: 'ዳግማዊ ምኒልክ' },
     lines: [
       'An enemy has come.',
-      'I saw our cattle dying and our people worn out, so until now I kept silent. But he comes on and on, digging into the earth like a mole.',
       'Now, with God’s help, I will not hand over my country.',
-      'My people, I do not believe I have wronged you before now. And you have never disappointed me.',
       'You who are strong, help me with your strength. You who are not, help me with your prayers, for your children, your wife and your faith.',
     ],
-    travels: {
-      native: 'የክተት አዋጅ',
-      title: 'From drum to drum',
-      body: 'The call goes from market to market and from hill to hill. It has not yet reached one small village in the north.',
-    },
-    messenger: {
-      arrives:
-        'The drums are beating the Emperor’s call in every market! An enemy has come, he says, and digs into our earth like a mole. He will not hand over his country.',
-      asks: 'And he says: “You who are strong, help me with your strength. You who are not, help me with your prayers.”',
-    },
+    asks: 'The Emperor says: “You who are strong, help me with your strength. You who are not, help me with your prayers.”',
   },
+
+  /** The training yard after the news. */
+  yard: {
+    goal: { title: 'A place in the army', body: 'Ask Gebre to take you along. Or show everyone first how you fight.' },
+    sword: { name: 'March', label: 'Ask to march with Gebre' },
+    trial: { name: 'Fight', label: 'Fight Alemu and Tariku' },
+  },
+
+  /** What the first morning gives to those who take it, see src/game/Gifts.js. */
+  gifts: {
+    dance: { flash: ['HEART OF THE FEAST', 'የበዓሉ ልብ'], hint: 'From now on you begin every level with full courage: [fury]' },
+    story: { flash: ['YOUR GRANDFATHER’S BLESSING', 'የአያት ምርቃት'], hint: 'From now on you have more strength to stand' },
+    lesson: { flash: ['A PRACTISED ARM', 'የሠለጠነ ክንድ'], hint: 'From now on every blow lands harder' },
+  },
+
+  wayOut: { scene: 'Skip', story: 'Leave the story', dance: 'Leave the dance' },
 
   /**
    * The old man's story. It is told the Ethiopian way: he calls "teret teret", the children answer, and lines return like a song.
    * The Amharic is in amharic.js; `picture` is one of the pictures in src/world/TaleStage.js.
    */
   tale: {
-    skip: 'Skip the story',
     opening: [
       { who: 'boy', say: 'A story, Ababa! A big one! One with lions in it!', mood: { smile: 1, browUp: 0.6 } },
       { who: 'elder', say: 'Teret, teret! A story, a story!', mood: { smile: 0.8, browUp: 0.5 } },
       { who: 'girl', say: 'Yelam beret! We are listening, Ababa!', mood: { smile: 1 } },
-      { who: 'me', say: 'Selam, Ababa. Is there room for one more at the fire?', mood: { smile: 0.7 } },
-      { who: 'elder', say: 'For you, Belay, always. Sit. This is the oldest story I own, and you are in it.', mood: { smile: 0.6 } },
-      {
-        who: 'elder',
-        say: 'Wake, old fire, and lend me your tongue! Let me tell of the high country, nearest to the sun: of the hands that made it, and the hearts that would not let it go.',
-        mood: { browUp: 0.6 },
-      },
     ],
     pictures: [
       {
@@ -173,8 +164,6 @@ export default {
             who: 'elder',
             say: 'And they said: let us raise one stone higher than fourteen men. They pulled as one ox pulls. They breathed as one chest breathes. Ho! And ho! And the mountain stood up.',
           },
-          { who: 'girl', say: 'Who made it, Ababa?' },
-          { who: 'elder', say: 'Your people made it.' },
         ],
       },
       {
@@ -200,7 +189,6 @@ export default {
             say: 'But a stone can only stand. A word can walk! So our people made letters of their own, and gave to each one seven faces.',
           },
           { who: 'girl', say: 'Ha! Hu! Hi! I know them, Ababa! I know them all!' },
-          { who: 'elder', say: 'Then you are rich. An enemy can burn a house, little one. He cannot burn what you know by heart.' },
         ],
       },
       {
@@ -213,75 +201,6 @@ export default {
           {
             who: 'elder',
             say: 'Once strangers came over the sea, hunted for their faith. Gold was sent to the king of Aksum, to buy them back. He returned the gold. He kept the strangers.',
-          },
-          { who: 'boy', say: 'He gave back the gold?' },
-          { who: 'elder', say: 'All of it. A land is only as great as the people it makes room for.' },
-        ],
-      },
-      {
-        picture: 'gondar',
-        lines: [
-          {
-            who: 'elder',
-            say: 'Then came bad years. In Gondar stood the castles of the great kings, but nobody obeyed the kings who sat in them. Every lord ruled his own hill, and brother barred the door against brother.',
-          },
-          {
-            who: 'elder',
-            say: 'But in Qwara, at the edge of the land, there was a boy named Kassa. He looked toward Gondar, and he dreamed of one house with one roof.',
-          },
-          {
-            who: 'elder',
-            say: 'He had no throne. He had a sword and a stubborn heart. Hill by hill he won that house back, and they crowned him Tewodros, King of Kings.',
-          },
-        ],
-      },
-      {
-        picture: 'sebastopol',
-        lines: [
-          {
-            who: 'elder',
-            say: 'He saw great guns in the hands of strangers, and he said: we shall make our own! They cast one so heavy that hundreds of men had to pull it over the mountains. And when the road was bad, the king got down and moved the stones with his own hands.',
-          },
-          { who: 'boy', say: 'A king, Ababa? Carrying stones?' },
-          {
-            who: 'elder',
-            say: 'A king, carrying stones. And on the last steep road he stood on a rock above them all, leaning on his spear. He lifted one hand, and thousands fell silent.',
-          },
-        ],
-      },
-      {
-        picture: 'burningGondar',
-        lines: [
-          {
-            who: 'elder',
-            say: 'But hear all of it. Grief made him hard, and his anger fell on his own people too. He burned Gondar, the city of kings, and its churches with it. A song that hides the sorrow is only half a song.',
-          },
-        ],
-      },
-      {
-        picture: 'maqdala',
-        lines: [
-          {
-            who: 'elder',
-            say: 'Then an army came from over the sea, to his mountain, Maqdala. In one afternoon its guns broke his soldiers, and Gebriye, his bravest, fell. Most of his friends had left him.',
-          },
-          {
-            who: 'elder',
-            say: 'He let his prisoners from over the sea go home. Now give yourself up, the strangers told him. He would not.',
-          },
-          { who: 'elder', say: 'To the last few beside him he said: “Leave me. I will die alone.” And they would not go.' },
-          {
-            who: 'elder',
-            say: 'When the gate broke, he laid aside his golden robe, and stood in the cloth of a plain soldier. They had come to lead him away in chains. He took his own pistol, and ended his own life. No one ever led Tewodros away in chains.',
-          },
-          { who: 'girl', say: 'Was he alone, Ababa?' },
-          {
-            who: 'elder',
-            say: 'At the end, nearly alone. One servant stayed. Weep for him, little one. It is not his dying that we keep. It is how he loved this land.',
-          },
-          {
-            who: 'elder',
-            say: 'And a boy who had grown up on that same mountain remembered. His name was Menelik. One heart can love a country, little one. It takes all of us to keep it.',
           },
         ],
       },
@@ -296,7 +215,6 @@ export default {
             who: 'elder',
             say: 'Then up rose Yohannes the king, who bent only to pray. Up rose Alula of the swift spears, who fell on Dogali as the storm falls on dry grass. They were afraid, and they stood. That is all that brave means.',
           },
-          { who: 'girl', say: 'And who kept it, Ababa?' },
           { who: 'elder', say: 'Nobody gave it to us, and nobody kept it for us. Your people kept it.' },
         ],
       },
@@ -308,140 +226,15 @@ export default {
         say: 'Everything, Belay. A country is kept in three ways. Learn it, so you know what it is worth. Share it, so that no one stands alone. And if someone comes to take it, stand in front of it.',
         mood: { browUp: 0.4 },
       },
-      { who: 'elder', say: 'Most days, the first two are enough. Now, children! Who made it?', mood: { smile: 0.6 } },
-      { who: 'boy', say: 'Our people made it!', mood: { smile: 1 } },
-      { who: 'elder', say: 'Who kept it?', mood: { smile: 0.7 } },
-      { who: 'girl', say: 'Our people kept it!', mood: { smile: 1 } },
-      { who: 'elder', say: 'And who will keep it now? ... Belay? What do you hear?', mood: { browUp: 0.6, smile: 0.3 } },
+      { who: 'elder', say: 'Listen. What do you hear?', mood: { browUp: 0.6, smile: 0.3 } },
       { who: 'me', say: 'Birds. The fire. Children laughing, and the flag snapping in the wind.', mood: { browUp: 0.5 } },
       {
         who: 'elder',
         say: 'That is what a country sounds like when it is free. Learn the sound well, so you will know if it ever stops.',
         mood: { browDown: 0.3 },
       },
-      {
-        who: 'elder',
-        say: 'My story is told. Give it back to me one day, and wipe my mouth with bread!',
-        mood: { smile: 0.9 },
-      },
-      { who: 'me', say: 'Ababa, is it true that Balambaras Gebre was at Dogali?', mood: { browUp: 0.7 } },
-      {
-        who: 'elder',
-        say: 'He was, and he carries it still. Go and hear it from him. He is in the training yard, and he says you hold that staff like a broom.',
-        mood: { smile: 0.9 },
-      },
+      { who: 'elder', say: 'My story is told. Give it back to me one day, and wipe my mouth with bread!', mood: { smile: 0.9 } },
     ],
-  },
-
-  training: {
-    menu: { name: 'Training', summary: 'Learn to move, fight, shoot and ride, at your own pace.' },
-    begin: 'Begin training',
-    gebreWelcome: 'Nothing in this yard can harm you. Make every mistake here, so that you do not make it out there.',
-    choose: {
-      first: 'Pick a lesson. Each one takes a few minutes, and you can repeat it as often as you like.',
-      next: (name) => `Well done. The next lesson is ${name}.`,
-      allDone: 'You have finished every lesson. Practise freely, or begin the story.',
-      story: 'Start Level One',
-      toTitle: 'Return to title',
-    },
-    pause: { skip: 'Skip this step', lessons: 'Choose a lesson' },
-    step: (name, index, total) => `${name} (${index} of ${total})`,
-    lessonDone: ['WELL DONE', 'ጎበዝ!'],
-    lessons: {
-      moving: {
-        name: 'Moving',
-        steps: {
-          walk: ['Walk', 'Look around and take a few steps.', '[move] to walk. The mouse, or the right thumb, turns the camera'],
-          run: ['Run', 'Running lets you close in fast, or get away.', 'Hold [run] while you move'],
-          jump: ['Jump', 'Jump over low walls and stones.', '[jump]'],
-          crouch: ['Crouch', 'Low walls hide you from rifles when you crouch.', '[crouch] to crouch, then [crouch] again to stand up'],
-          roll: ['Roll', 'For a moment, nothing can hit you.', '[dodge], in the direction you are moving'],
-          slide: ['Slide', 'Go under a bullet and take the legs.', 'Hold [run], then [crouch] while running'],
-        },
-      },
-      striking: {
-        name: 'Striking',
-        steps: {
-          finisher: [
-            'Three strikes',
-            'Hit the straw man three times in a row.',
-            '[attack] [attack] [attack]: the third blow is a finisher',
-          ],
-          heavy: ['Heavy blow', 'Slower, but it breaks a guard.', '[heavy] beside the straw man'],
-          kick: ['Kick', 'A kick opens a guard.', '[kick]'],
-          whirl: ['Whirl', 'A full circle, for when they surround you.', '[attack] then [heavy]'],
-          cleave: ['Cleave', 'A blow that splits any guard.', '[attack] [attack] then [heavy]'],
-          rush: ['Rushing strike', 'Cross the ground and hit in one move.', 'Hold [run], then [attack] while running'],
-          slam: ['Leaping slam', 'Come down on them from above.', '[jump], then [attack] in the air'],
-        },
-      },
-      defending: {
-        name: 'Defending',
-        steps: {
-          guard: ['Guard', 'Alemu will attack. Stop his blow with your weapon.', 'Hold [block] and face him'],
-          parry: [
-            'Parry',
-            'Guard at the last moment, and he loses his balance.',
-            'His health bar flashes before he strikes. Press [block] just as the blow lands',
-          ],
-          counter: ['Counter', 'After a parry he is open for a moment.', 'Parry with [block], then [attack] at once'],
-          evade: ['Roll clear', 'Roll while he is striking. Time slows down when you do it well.', '[dodge] during his blow'],
-          openGuard: [
-            'Open his guard',
-            'A fighter who has been hit a few times starts to guard. Kick him.',
-            '[attack] [attack] then [kick]',
-          ],
-          disarm: ['Disarm', 'Kick right after a parry, and his weapon flies away.', 'Parry with [block], then [kick] at once'],
-          fury: ['Lion’s Fury', 'Fighting well fills the gold bar. It is full now.', '[fury] to let it out'],
-        },
-      },
-      weapons: {
-        name: 'Spear and rifle',
-        steps: {
-          throwSpear: ['Throw a spear', 'Spears reach people your sword cannot.', 'Look at the straw man, then [throw]'],
-          spearBack: ['Take it back', 'A thrown spear is not lost.', 'Walk over the spear'],
-          takeRifle: [
-            'Take a rifle',
-            'In battle, soldiers drop their rifles when they fall.',
-            'Walk to the rifle on the ground, then [interact]',
-          ],
-          focus: [
-            'Aim and focus',
-            'Turn toward the straw man. The ring closes as your hands grow steady.',
-            'Hold [aim] until the ring turns gold',
-          ],
-          fire: [
-            'Fire',
-            'The rifle is strong, but every shot is followed by a slow reload.',
-            'Hold [aim], wait for gold, then let go. [dodge] cancels',
-          ],
-          moreRounds: ['Find more bullets', 'Other fallen rifles still have bullets in them.', 'Walk over the second rifle'],
-          dodgeShot: [
-            'Dodge a bullet',
-            'Zewde will shoot at you. Watch the red line.',
-            'When the line turns bright, move aside or [dodge]',
-          ],
-        },
-      },
-      riding: {
-        name: 'Riding',
-        steps: {
-          mount: ['Mount', 'Koster is waiting beside the yard.', '[interact] beside Koster'],
-          gallop: ['Gallop', 'A galloping horse knocks men down.', '[move] to ride. Hold [run] to gallop'],
-          leap: ['Leap', 'Koster can jump over walls.', '[jump] while riding'],
-          saddleCut: ['Strike from the saddle', 'Ride past Alemu and strike.', '[attack] when he is beside you'],
-          dismount: ['Get down', 'You fight better on foot in tight places.', 'Slow down, then [interact]'],
-          stay: ['Tell him to stay', 'Koster follows you unless you tell him to wait.', '[call] beside Koster'],
-          come: ['Call him', 'He comes from far away when you whistle.', 'Walk a few steps away, then [call]'],
-        },
-      },
-      free: {
-        name: 'Free practice',
-        objective: ['Free practice', 'Everything is yours to try. Speak to Alemu to fight him and Tariku together.'],
-        spar: 'Spar with Alemu and Tariku',
-        bout: ['A friendly bout', 'Use anything you have learned.'],
-      },
-    },
   },
 
   rifle: {

@@ -1,7 +1,7 @@
 // Gives an existing body a face of its own, for the great people of the story.
 // Usage: node tools/build-faces.mjs <raw-dir> <models-dir>
 // Input : <raw-dir>/base.obj and the *.target files of MakeHuman (CC0), all in one folder; <models-dir>/fighter.glb and woman.glb.
-// Output: <models-dir>/menelik.glb, taytu.glb and tewodros.glb.
+// Output: <models-dir>/menelik.glb and taytu.glb.
 import fs from 'node:fs';
 import path from 'node:path';
 import * as THREE from 'three';
@@ -72,28 +72,6 @@ const PEOPLE = {
       'chin-height-decr': 0.25,
       'neck-scale-vert-incr': 0.2,
       ...both({ 'cheek-volume-incr': 0.5, 'cheek-bones-incr': -0.2, 'eye-corner2-up': 0.35, 'eye-height2-incr': 0.2 }),
-    },
-  },
-  // After engravings and written descriptions: lean, with a high forehead, an arched nose and burning eyes.
-  tewodros: {
-    body: 'fighter',
-    scale: 1,
-    sex: 'male',
-    age: 0.22,
-    drop: ['turban', 'belt'],
-    beard: { cards: 2600, length: 0.013, shade: [0, 0.3] },
-    shapes: {
-      'head-fat-decr': 0.35,
-      'head-scale-vert-incr': 0.15,
-      'forehead-scale-vert-incr': 0.4,
-      'nose-hump-incr': 0.25,
-      'nose-scale-vert-incr': 0.25,
-      'nose-point-down': 0.25,
-      'eyebrows-trans-down': 0.25,
-      'eyebrows-trans-forward': 0.35,
-      'chin-prominent-incr': 0.3,
-      'chin-jaw-drop-incr': 0.15,
-      ...both({ 'cheek-bones-incr': 0.4, 'eye-push2-in': 0.2, 'cheek-inner-decr': 0.25 }),
     },
   },
 };

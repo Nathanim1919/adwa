@@ -18,6 +18,7 @@ import { buildVillage } from './world/Village.js';
 import { Grass, plantWorld, wind } from './world/Vegetation.js';
 import { Ambience, Particles } from './world/Effects.js';
 import { Host } from './world/Host.js';
+import { Battlefield } from './game/Battlefield.js';
 import { PLACES } from './world/layout.js';
 import { Character } from './characters/Character.js';
 import { ClothTail, Trail, dula, gasha, hold, mateb, rifle, shotel, spear } from './characters/gear.js';
@@ -30,9 +31,10 @@ import { text } from './text/index.js';
 import { DESTA_SASH } from './characters/outfits.js';
 import { War } from './world/War.js';
 import { FightSounds } from './game/FightSounds.js';
+import { Gifts } from './game/Gifts.js';
 import { Spears } from './game/Techniques.js';
 import { disarm } from './game/Riflemen.js';
-import { LEVELS, TRAINING, levelOfChapter } from './data/levels.js';
+import { LEVELS, levelOfChapter } from './data/levels.js';
 import { ON_CAMPAIGN, WORLD } from './world/layout.js';
 import { buildItalianPosition } from './world/ItalianPosition.js';
 
@@ -43,6 +45,7 @@ const store = JSON.parse(localStorage.getItem('adwa') || '{}'),
 
 const WAR_SUN = new THREE.Color(0xffb069);
 const WAR_HAZE = new THREE.Color(0xc4a07c);
+const ARM_REACH = 2.4; // metres to a person one may speak to
 
 /** Owns the systems, the main loop and the rules that connect them. */
 class Game {
@@ -73,6 +76,9 @@ class Game {
     this.slowT = 0;
     this.stopT = 0;
     this.moodV = this.moodT = 0;
+    this.gifts = new Gifts(this);
+    this.choices = []; // what the player may choose to do here, see src/game/choose.js
+    this.markers = [];
     this.cast = {};
     this.npcs = [];
     this.horses = [];
@@ -88,6 +94,18 @@ class Game {
   /** True while a closed set (see ClosedSet.js) hides the world: what nobody can see does not need to move. */
   get stageOpen() {
     return this.stageFloor !== null;
+  }
+  /** In a duel of the story, or in the middle of a battle. */
+  get inFight() {
+    return this.combat || Boolean(this.battlefield?.isFighting);
+  }
+  /** Enemies who may strike Belay at any moment. */
+  get threats() {
+    return [...this.foes, ...(this.battlefield?.facingBelay ?? [])];
+  }
+  /** Everyone and everything a weapon can hit around a place. */
+  targetsAround(pos, range = 6) {
+    return [...this.foes, ...this.posts, ...(this.battlefield?.enemiesNear(pos, range) ?? [])];
   }
   get part() {
     return query.get('part');
@@ -112,7 +130,7 @@ class Game {
     s.add(this.terrain.group);
     await tick();
     this.collision = new Collision();
-    this.fx = new Particles(s, this.quality === 'low' ? 350 : 700);
+    this.fx = new Particles(s, (this.quality === 'low' ? 350 : 700) * (WORLD === 'adwa' ? 2 : 1));
     this.atmo = await Atmosphere.create(s, this.renderer.gl, this.q);
     await tick();
     const v = await buildVillage(s, this.terrain, this.collision);
@@ -292,7 +310,9 @@ class Game {
     }
     this.fill = new THREE.PointLight(0xffe2bf, 0, 6, 1.4);
     s.add(this.fill);
-    this.host = new Host(s, this.terrain, this.fx, { low: 360, medium: 700, high: 1050, ultra: 1400 }[this.quality]);
+    if (WORLD === 'adwa')
+      this.host = this.battlefield = new Battlefield(this, { low: 200, medium: 400, high: 580, ultra: 780 }[this.quality]);
+    else this.host = new Host(s, this.terrain, this.fx, { low: 360, medium: 700, high: 1050, ultra: 1400 }[this.quality]);
     this.host.onStart = () =>
       ['zewde', 'worku', 'desta'].forEach((k) => {
         this.cast[k].hidden = false;
@@ -300,6 +320,8 @@ class Game {
     await this.host.load();
     this.renderer.setup(s, this.camera);
     this.rig = new CameraRig(this.camera, this.terrain, this.collision);
+    this.rig.zoom = store.zoom ?? 1;
+    this.rig.onZoom = (zoom) => this.save({ zoom });
     this.mission = new Mission(this);
     await this.mission.prepare();
     await tick();
@@ -441,6 +463,7 @@ class Game {
     this.input.enabled = true;
     this.input.capture();
     this.ui.hud(true);
+    this.gifts.carry();
     this.mission.run(chapter).catch((e) => console.error(e));
   }
   pause() {
@@ -496,10 +519,10 @@ class Game {
     this['h' + k] = true;
     this.ui.hint(t, 5);
   }
-  /** From the menus. Levels One, Two and the training share a landscape, so from the title they start without a reload. */
+  /** From the menus. Levels One and Two share a landscape, so from the title they start without a reload. */
   playLevel(level) {
     const loaded = levelOfChapter(this.level);
-    const needsNoReload = level === loaded || (level.id === 'road' && loaded.id === 'village') || (level === TRAINING && WORLD === 'home');
+    const needsNoReload = level === loaded || (level.id === 'road' && loaded.id === 'village');
     if (!this.started && needsNoReload) this.begin(level.chapter);
     else this.goLevel(level.chapter);
   }
@@ -538,6 +561,7 @@ class Game {
       n.state = 'down';
       n.ch.once('knockback', { hold: true, fade: 0.06 });
       if (n.ally) this.rise(n);
+      else this.battlefield?.championFell(n.pos);
     } else {
       this.fightSounds.hurt(n);
       n.state = 'stun';
@@ -568,6 +592,7 @@ class Game {
   }
   /** One place where every blow is judged: guard, parry, damage, and the feedback that sells it. */
   resolveHit(a, b, m) {
+    if (b.isSoldier) return this.battlefield.strike(a, b, m);
     if (!a.ally && a !== this.player && b !== this.player && !m.soft) {
       const s = this.stopT,
         k = this.rig.shakeP,
@@ -588,7 +613,7 @@ class Game {
       this.rig.shakeP = k;
       return;
     } // a friend helps without stealing the fight
-    if (a === this.player && a.sword && !m.soft) m = { ...m, dmg: m.dmg * 1.25 * (a.rage ? 1.35 : 1) };
+    if (a === this.player && a.sword && !m.soft) m = { ...m, dmg: m.dmg * 1.25 * this.gifts.strength * (a.rage ? 1.35 : 1) };
     const pt = b.pos.clone().lerp(a.pos, 0.25);
     pt.y += b.isPost ? 1.15 : b.ch.height * 0.68;
     const mine = a === this.player;
@@ -734,6 +759,7 @@ class Game {
       b.ch.once('knockback', { speed: 1.0, hold: true, fade: 0.06 });
       this.fx.dust(b.pos.x, b.pos.y, b.pos.z, 14, 1.2);
       if (b.ally) this.rise(b);
+      else this.battlefield?.championFell(b.pos);
       if (this.foes.length < 3 || this.foes.every((f) => f.out)) this.slowmo(0.35, 0.5);
     } else {
       b.state = 'stun';
@@ -763,7 +789,7 @@ class Game {
     this.runTimers();
     this.updatePeople(dt);
     this.updateWorld(dt);
-    this.updateMarker();
+    this.updateMarkers();
     this.updatePosts(dt);
     this.updateInteraction();
     this.rig.update(real, this.player, this.input);
@@ -822,17 +848,13 @@ class Game {
     return this.camera.getWorldDirection(new THREE.Vector3());
   }
 
-  /** The gold marker floats over a person or a place. */
-  updateMarker() {
-    const target = this.markT;
-    if (!target) {
-      this.marker = null;
-      return;
-    }
-    const { pos } = target;
-    this.marker = pos
-      ? { x: pos.x, y: pos.y + target.ch.height + 0.55, z: pos.z }
-      : { x: target.x, y: this.terrain.height(target.x, target.z) + (target.h || 2), z: target.z };
+  /** Gold markers float over people and places: one target, several, or a function that gives them anew in every frame. */
+  updateMarkers() {
+    const targets = typeof this.markT === 'function' ? this.markT() : [this.markT];
+    this.markers = targets.filter(Boolean).map((target) => {
+      const { pos, label, ch, x, z, h = 2 } = target;
+      return pos ? { x: pos.x, y: pos.y + ch.height + 0.55, z: pos.z, label } : { x, y: this.terrain.height(x, z) + h, z, label };
+    });
   }
 
   /** Training posts swing back after a hit, like a stiff spring. */
@@ -844,8 +866,7 @@ class Game {
       post.group.quaternion.setFromAxisAngle(new THREE.Vector3(post.dir.z, 0, -post.dir.x), lean);
     }
   }
-
-  /** What the interact key does here. Only the first match counts: a person of the story, a horse, a rifle, a chat. */
+  /** What the interact key does here. Only the first match counts: a person of the story, a free choice, a horse, a rifle, a chat. */
   updateInteraction() {
     const { player, input, interact } = this;
     const pressed = () => input.hit('interact');
@@ -855,7 +876,13 @@ class Game {
       interact.npc.met = true;
       personNear = false;
     }
-    const horse = this.horseNear(personNear);
+    const choice = personNear ? null : this.choiceNear();
+    if (choice && pressed()) {
+      choice.take();
+      input.pressed.delete('interact');
+      return this.ui.prompt('');
+    }
+    const horse = this.horseNear(personNear || choice);
     if (horse && pressed()) {
       horse.mount(player);
       input.pressed.delete('interact');
@@ -865,22 +892,33 @@ class Game {
       else if (!this.combat || this.cavalry) this.callHorse();
     }
 
-    const rifle = personNear || horse ? null : player.capturedRifle?.takeable();
+    const rifle = personNear || choice || horse ? null : player.capturedRifle?.takeable();
     if (rifle && pressed()) player.capturedRifle.take(rifle);
 
-    const chatKey = personNear || horse || rifle || player.riding ? null : this.mission.chatWith();
+    const chatKey = personNear || choice || horse || rifle || player.riding ? null : this.mission.chatWith();
     if (chatKey && pressed()) this.mission.chat(chatKey);
 
-    this.ui.prompt(this.promptFor({ personNear, horse, rifle, chatKey }));
+    this.ui.prompt(this.promptFor({ personNear, choice, horse, rifle, chatKey }));
   }
 
-  promptFor({ personNear, horse, rifle, chatKey }) {
+  /** The nearest thing within reach that the player may choose to do. */
+  choiceNear() {
+    const { player } = this;
+    if (this.talking || this.combat || player.riding || !player.control || player.state !== 'free') return null;
+    const distance = ({ at }) => Math.hypot((at.pos ?? at).x - player.pos.x, (at.pos ?? at).z - player.pos.z);
+    const [nearest] = this.choices
+      .filter((choice) => !choice.at.walking && distance(choice) < (choice.reach ?? ARM_REACH))
+      .sort((a, b) => distance(a) - distance(b));
+    return nearest ?? null;
+  }
+  promptFor({ personNear, choice, horse, rifle, chatKey }) {
     const { player } = this;
     if (player.riding) {
       const canGetDown = player.control && !this.talking && player.riding.k >= 1 && player.riding.v < 1;
       return canGetDown ? 'Get down' : '';
     }
     if (personNear) return this.interact.label;
+    if (choice) return choice.label;
     if (horse) return `Ride ${horse.name}`;
     if (rifle) return text.rifle.take;
     if (chatKey && !this.talking) return `Talk to ${this.cast[chatKey].name}`;

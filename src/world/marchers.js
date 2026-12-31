@@ -121,21 +121,27 @@ function emptyGround() {
   };
 }
 
-/** A warrior in the saddle. The game's own horse walks one stride, and we keep it. */
-async function rider(climbing) {
+/** A warrior in the saddle of the game's own horse. `step(dt, speed)` lets them ride. */
+export async function saddledRider() {
   const game = emptyGround();
   const person = await Character.create('warrior');
   const horse = await Horse.create(game, { name: '', x: 0, z: 0, coat: COATS.bay, master: { isNpc: true } });
   const seated = { ch: person, pos: new THREE.Vector3(), vel: new THREE.Vector3(), yaw: 0, isNpc: true, free() {} };
   horse.mount(seated, true);
   person.mixer.timeScale = 0;
-
-  const speed = climbing ? RIDING_SPEED.climb : RIDING_SPEED.march;
-  const step = (dt) => {
+  const step = (dt, speed) => {
     horse.move(dt, 0, speed);
     horse.pose(dt);
     horse.seat(dt);
   };
+  return { person, horse, step };
+}
+
+/** A rider at a walk. We keep one stride. */
+async function rider(climbing) {
+  const { person, horse, step: ride } = await saddledRider();
+  const speed = climbing ? RIDING_SPEED.climb : RIDING_SPEED.march;
+  const step = (dt) => ride(dt, speed);
   for (let time = 0; time < 3; time += TIME_STEP) step(TIME_STEP); // until the walk is steady
 
   const start = { cycle: 0, z: 0 };

@@ -147,7 +147,7 @@ kbd {
   font-size: 17px;
   min-height: 24px;
 }
-#marker {
+.marker {
   position: absolute;
   left: 0;
   top: 0;
@@ -155,14 +155,22 @@ kbd {
   text-align: center;
   transition: opacity 0.3s;
 }
-#marker svg {
+.marker b {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  transform: translate(-50%, -4px);
+  font-size: 17px;
+  white-space: nowrap;
+}
+.marker svg {
   width: 15px;
   margin-left: -7.5px;
   fill: var(--gold);
   filter: drop-shadow(0 1px 4px #000);
   display: block;
 }
-#marker span {
+.marker span {
   position: absolute;
   transform: translateX(-50%);
   left: 0;
@@ -895,15 +903,17 @@ input[type='range'] {
 #dialogue .original:empty {
   display: none;
 }
-#dialogue footer:has(.skip) {
-  padding-top: 12px;
+#wayOut {
+  position: fixed;
+  right: calc(76px + env(safe-area-inset-right));
+  top: 14px;
+  height: 46px;
+  padding: 0 14px;
+  font-size: 17px;
+  background: rgba(23, 16, 10, 0.6);
+  touch-action: manipulation;
 }
-#dialogue .skip {
-  float: left;
-  color: var(--dim);
-  font-size: inherit;
-}
-#dialogue .skip:hover {
+#wayOut:hover {
   color: var(--gold);
 }
 

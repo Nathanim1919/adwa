@@ -56,11 +56,7 @@ export class RideToWar {
     g.ui.flash(...lines.flash);
     g.audio.drum(0.9, 55);
     await g.wait(2.8);
-    await m.talk(gebre, [
-      ['me', lines.forMe, { mood: { browUp: 1, smile: 0.9, wide: 0.5 } }],
-      [gebre, lines.hisName, { mood: { smile: 0.7 } }],
-      ['me', lines.greeting, { mood: { smile: 0.9 } }],
-    ]);
+    await m.talk(gebre, [[gebre, lines.hisName, { mood: { smile: 0.7 } }]]);
   }
 
   /** Waits until Belay is in the saddle; Gebre mounts with him. */
